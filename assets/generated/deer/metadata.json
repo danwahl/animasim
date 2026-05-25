@@ -1,0 +1,31 @@
+{
+  "animal": "deer",
+  "source_stem": "Deer",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.792779,
+      -0.013107,
+      -1.642179
+    ],
+    "max": [
+      0.655616,
+      4.302751,
+      2.751915
+    ],
+    "size": [
+      1.448395,
+      4.3158579999999995,
+      4.394094
+    ]
+  },
+  "real_height_m": 1.4,
+  "scale_to_meters": 0.32438509330010395,
+  "bbox_m": [
+    0.5,
+    1.8,
+    1.4
+  ]
+}

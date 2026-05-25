@@ -95,31 +95,45 @@ ASSETS_DIR = REPO_ROOT / "assets"
 VENDORED_SOURCE_DIR = ASSETS_DIR / "source"
 GENERATED_DIR = ASSETS_DIR / "generated"
 
-# Default location of the original (un-vendored) Quaternius pack on this machine.
-_DEFAULT_PACK = (
-    Path.home()
-    / "Downloads"
-    / "Ultimate Animated Animals - July 2021-20260525T041324Z-3-001"
-    / "Ultimate Animated Animals - July 2021"
-)
+# Source files are vendored in-repo (Git LFS) so the project never depends on upstream
+# hosting. The original pack is only needed to add *new* animals; point at it with the
+# ANIMASIM_SOURCE_PACK environment variable.
+_SOURCE_KINDS: dict[str, tuple[str, str, str]] = {
+    # kind: (vendored subdir, pack subdir, extension)
+    "gltf": ("gltf", "glTF", ".gltf"),
+    "obj": ("obj", "OBJ", ".obj"),
+    "fbx": ("fbx", "FBX", ".fbx"),
+}
 
 
-def source_pack_dir() -> Path:
-    """Original source pack dir, overridable via ANIMASIM_SOURCE_PACK."""
+def source_pack_dir() -> Path | None:
+    """The original Quaternius pack directory from ANIMASIM_SOURCE_PACK, or None."""
     env = os.environ.get("ANIMASIM_SOURCE_PACK")
-    return Path(env).expanduser() if env else _DEFAULT_PACK
+    return Path(env).expanduser() if env else None
 
 
-def source_gltf(animal: Animal) -> Path:
-    """Resolve the source glTF for an animal.
+def vendored_path(animal: Animal, kind: str) -> Path:
+    vsub, _, ext = _SOURCE_KINDS[kind]
+    return VENDORED_SOURCE_DIR / vsub / f"{animal.source_stem}{ext}"
 
-    Prefer the vendored copy (assets/source/gltf/) so conversions reproduce offline; fall
-    back to the original pack (or ANIMASIM_SOURCE_PACK).
-    """
-    vendored = VENDORED_SOURCE_DIR / "gltf" / f"{animal.source_stem}.gltf"
+
+def source_file(animal: Animal, kind: str, pack_override: Path | None = None) -> Path:
+    """Resolve a source file: vendored copy first, else the source pack, else error."""
+    vendored = vendored_path(animal, kind)
     if vendored.exists():
         return vendored
-    return source_pack_dir() / "glTF" / f"{animal.source_stem}.gltf"
+    _, psub, ext = _SOURCE_KINDS[kind]
+    pack = Path(pack_override).expanduser() if pack_override else source_pack_dir()
+    if pack is not None:
+        candidate = pack / psub / f"{animal.source_stem}{ext}"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        f"No {kind} source for {animal.name!r}: not vendored at "
+        f"{vendored.relative_to(REPO_ROOT)} and ANIMASIM_SOURCE_PACK is unset or missing it. "
+        "Vendored assets cover the committed animals; set ANIMASIM_SOURCE_PACK to the "
+        "Quaternius pack directory to convert additional animals."
+    )
 
 
 def generated_dir(animal: Animal) -> Path:

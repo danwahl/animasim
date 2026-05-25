@@ -1,0 +1,177 @@
+"""Conversion pipeline: source animal -> per-platform assets.
+
+Most of the work is pure Python (run via uv); only the OBJ -> .osgb step needs a
+container (OpenSceneGraph's ``osgconv``, see docker/pipeline.Dockerfile). USD is
+produced separately by the Isaac Sim container's glTF importer (platforms/isaacsim/).
+
+Source files are vendored under ``assets/source/`` (Git LFS) and the derived artifacts
+land in ``assets/generated/<animal>/``:
+  <animal>.glb   interchange mesh + skeleton + ALL animation clips (from source glTF)
+  <animal>.osgb  esmini scene-graph model (from the source OBJ)
+  metadata.json  source bounding box, up axis, and scale-to-meters factor
+
+The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/obj/<Stem>.obj``.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+from . import config
+from .config import Animal
+
+IMAGE = "animasim/pipeline:latest"
+DOCKERFILE = config.REPO_ROOT / "docker" / "pipeline.Dockerfile"
+
+
+def _log(msg: str) -> None:
+    print(f"[animasim] {msg}")
+
+
+def _rel(path: Path) -> str:
+    return str(path.relative_to(config.REPO_ROOT))
+
+
+# --- vendoring ---------------------------------------------------------------------
+
+
+def _ensure_vendored(animal: Animal, kind: str, override: Path | None) -> Path:
+    """Copy a source file (and OBJ's .mtl sidecar) into assets/source/ if not present."""
+    vendored = config.vendored_path(animal, kind)
+    if vendored.exists():
+        return vendored
+    src = config.source_file(animal, kind, override)
+    vendored.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, vendored)
+    _log(f"vendored {_rel(vendored)}")
+    if kind == "obj":
+        src_mtl = src.with_suffix(".mtl")
+        if src_mtl.exists():
+            shutil.copyfile(src_mtl, vendored.with_suffix(".mtl"))
+            _log(f"vendored {_rel(vendored.with_suffix('.mtl'))}")
+    return vendored
+
+
+# --- conversion steps --------------------------------------------------------------
+
+
+def _gltf_to_glb(src_gltf: Path, dst_glb: Path) -> None:
+    """Repackage a (self-contained) .gltf into a binary .glb. Preserves all clips."""
+    from pygltflib import GLTF2, BufferFormat
+
+    gltf = GLTF2().load(str(src_gltf))
+    gltf.convert_buffers(BufferFormat.BINARYBLOB)
+    gltf.save_binary(str(dst_glb))
+    _log(f"glb  -> {dst_glb.name} ({dst_glb.stat().st_size // 1024} KiB)")
+
+
+def obj_bounds(obj_path: Path) -> tuple[list[float], list[float]]:
+    """Return (min_xyz, max_xyz) over the OBJ vertex positions."""
+    lo = [float("inf")] * 3
+    hi = [float("-inf")] * 3
+    with obj_path.open() as fh:
+        for line in fh:
+            if line.startswith("v "):
+                x, y, z = (float(v) for v in line.split()[1:4])
+                for i, c in enumerate((x, y, z)):
+                    lo[i] = min(lo[i], c)
+                    hi[i] = max(hi[i], c)
+    return lo, hi
+
+
+def _write_metadata(animal: Animal, obj_path: Path, dst: Path) -> dict:
+    lo, hi = obj_bounds(obj_path)
+    size = [hi[i] - lo[i] for i in range(3)]
+    height_units = size[1]  # source is Y-up
+    scale = animal.real_height_m / height_units if height_units else 1.0
+    meta = {
+        "animal": animal.name,
+        "source_stem": animal.source_stem,
+        "rig": animal.rig,
+        "clip_count": animal.clip_count,
+        "up_axis": "Y",
+        "source_bbox_units": {"min": lo, "max": hi, "size": size},
+        "real_height_m": animal.real_height_m,
+        "scale_to_meters": scale,
+        "bbox_m": list(animal.bbox_m),
+    }
+    dst.write_text(json.dumps(meta, indent=2) + "\n")
+    _log(f"meta -> {dst.name} (scale_to_meters={scale:.4f})")
+    return meta
+
+
+def docker_available() -> bool:
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        return False
+
+
+def _ensure_image() -> None:
+    inspect = subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True)
+    if inspect.returncode != 0:
+        _log(f"building docker image {IMAGE} ...")
+        subprocess.run(
+            ["docker", "build", "-f", str(DOCKERFILE), "-t", IMAGE, str(DOCKERFILE.parent)],
+            check=True,
+        )
+
+
+def _osgconv(obj_path: Path, osgb_path: Path) -> None:
+    """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work)."""
+    _ensure_image()
+    root = config.REPO_ROOT
+    src = f"/work/{obj_path.relative_to(root)}"
+    dst = f"/work/{osgb_path.relative_to(root)}"
+    subprocess.run(
+        ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE, "osgconv", src, dst],
+        check=True,
+    )
+    _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
+
+
+# --- entry point -------------------------------------------------------------------
+
+
+def convert_animal(
+    animal: Animal,
+    platforms: list[str] | None = None,
+    source_override: Path | None = None,
+) -> dict:
+    """Convert one animal into per-platform assets. Returns the metadata dict."""
+    platforms = platforms or ["esmini", "mujoco", "isaac"]
+    gen = config.generated_dir(animal)
+    gen.mkdir(parents=True, exist_ok=True)
+    _log(f"converting {animal.name} (platforms: {', '.join(platforms)})")
+
+    # Vendor source, then derive artifacts from the vendored copies.
+    gltf = _ensure_vendored(animal, "gltf", source_override)
+    obj = _ensure_vendored(animal, "obj", source_override)
+
+    _gltf_to_glb(gltf, gen / f"{animal.name}.glb")
+    meta = _write_metadata(animal, obj, gen / "metadata.json")
+
+    if "esmini" in platforms:
+        if docker_available():
+            _osgconv(obj, gen / f"{animal.name}.osgb")
+        else:
+            _log("docker unavailable; skipping .osgb (run `animasim convert` on a docker host)")
+
+    # CARLA needs the FBX as its import artifact; vendor it for the pilot animal.
+    if "carla" in platforms or animal.name == "deer":
+        try:
+            _ensure_vendored(animal, "fbx", source_override)
+        except FileNotFoundError:
+            _log("FBX not found; skipping (CARLA artifact)")
+
+    if "isaac" in platforms:
+        _log(
+            "USD: run platforms/isaacsim/convert_deer.sh inside the Isaac container "
+            f"to import {animal.name}.glb -> USD (preserves all {animal.clip_count} clips)."
+        )
+
+    _log(f"done: {_rel(gen)}")
+    return meta
