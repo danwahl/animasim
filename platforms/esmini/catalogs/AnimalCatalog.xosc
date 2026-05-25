@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AnimaSim animal catalog. Animals are modelled as OpenSCENARIO Pedestrians with
+     pedestrianCategory="animal" (the same pattern esmini uses for its bundled moose).
+     scaleMode=ModelToBB scales the oversized source model down to the real-world
+     BoundingBox, so no manual scale factor is needed. -->
+<OpenSCENARIO>
+    <FileHeader revMajor="1" revMinor="1" date="2026-05-25T00:00:00"
+        description="AnimaSim animal catalog" author="AnimaSim" />
+    <Catalog name="AnimalCatalog">
+        <Pedestrian name="deer" mass="80" model="deer" pedestrianCategory="animal"
+            model3d="../models/deer.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.7" />
+                <Dimensions width="0.5" length="1.8" height="1.4" />
+            </BoundingBox>
+            <Properties>
+                <Property name="model_id" value="100" />
+                <Property name="scaleMode" value="ModelToBB" />
+            </Properties>
+        </Pedestrian>
+    </Catalog>
+</OpenSCENARIO>

@@ -8,3 +8,7 @@ __pycache__/
 # Scratch conversion output (committed Deer artifacts live under assets/generated/<animal>/)
 assets/generated/_scratch/
 platforms/**/out/
+
+# esmini runtime: staged models + logs (the engine itself lives in a container)
+platforms/esmini/models/
+log.txt
