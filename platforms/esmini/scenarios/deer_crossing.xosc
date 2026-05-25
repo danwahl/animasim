@@ -125,7 +125,7 @@
                                 <ConditionGroup>
                                     <Condition name="CrossStart" delay="0" conditionEdge="none">
                                         <ByValueCondition>
-                                            <SimulationTimeCondition value="6" rule="greaterThan" />
+                                            <SimulationTimeCondition value="5" rule="greaterThan" />
                                         </ByValueCondition>
                                     </Condition>
                                 </ConditionGroup>

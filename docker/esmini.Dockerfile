@@ -6,10 +6,10 @@ ARG ESMINI_VERSION=v3.1.0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl ca-certificates unzip \
-        libgl1 libglu1-mesa libglib2.0-0 fontconfig libxml2 libgomp1 \
+        libgl1 libgl1-mesa-dri libglu1-mesa libglib2.0-0 fontconfig libxml2 libgomp1 \
         libx11-6 libxrandr2 libxi6 libxinerama1 libxcursor1 libxext6 \
         libsm6 libice6 libxrender1 libxfixes3 \
-        xvfb xauth \
+        xvfb xauth mesa-utils ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \

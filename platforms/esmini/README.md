@@ -29,6 +29,7 @@ host. First generate the asset, then run:
 uv run animasim convert deer        # produces assets/generated/deer/deer.osgb
 ./run.sh                            # headless — runs the scenario and exits 0 (CI)
 ./run.sh window                     # open a viewer window (needs a local X server)
+./run.sh record                     # offscreen render -> out/deer_crossing.{mp4,gif,png}
 ```
 
 `run.sh` stages `deer.osgb` into `models/` (where the catalog's `model3d` points) and
@@ -36,9 +37,13 @@ mounts the repo into the container.
 
 ## Notes
 
-- The deer crosses from ~t=6 s to t=12 s (mid-road ≈ t=9 s), timed to meet the 10 m/s car
-  near s≈90 m — a deer–vehicle encounter.
+- The deer starts crossing at ~t=5 s and is in the ego's lane (s≈90 m) just as the 10 m/s
+  car arrives (~t=9 s) — a deer–vehicle conflict.
 - The car renders as a bounding box unless `car_white.osgb` is on esmini's model path; the
   deer is the asset of interest here.
 - esmini logs a benign `moose_cc0.osgb not located` line — that is esmini probing its
   default pedestrian model; the deer object itself uses `deer.osgb`.
+- `./run.sh record` renders **headlessly with software GL** — a virtual display (Xvfb) plus
+  Mesa **llvmpipe** inside the container, so no GPU or host X server is needed. It runs
+  esmini windowed, captures frames with `--capture_screen`, and stitches them with ffmpeg.
+  The README gallery clip comes from this.

@@ -30,7 +30,7 @@ uv run animasim convert deer        # -> assets/generated/deer/{deer.glb,deer.os
 | Platform | Status | How it runs | Example |
 |----------|--------|-------------|---------|
 | **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane — [`platforms/mujoco`](platforms/mujoco) |
-| **esmini** | ✅ verified (headless run) | esmini container | deer crosses a road (OpenSCENARIO) — [`platforms/esmini`](platforms/esmini) |
+| **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO) — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | 🟡 scripts ready (NVIDIA GPU) | Isaac Sim container (NGC) | spawn + pilot the deer — [`platforms/isaacsim`](platforms/isaacsim) |
 | **CARLA** | 📄 documented (future work) | needs an Unreal source build | [`platforms/carla`](platforms/carla) |
 
@@ -45,12 +45,14 @@ validators, MuJoCo) runs in the **uv** environment.
 
 ## Gallery
 
-| MuJoCo |
-|:------:|
-| ![Deer in MuJoCo](docs/images/mujoco_deer.png) |
+| MuJoCo | esmini |
+|:------:|:------:|
+| ![Deer in MuJoCo](docs/images/mujoco_deer.png) | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
-esmini and Isaac Sim render to a display/GPU — view them with `platforms/esmini/run.sh
-window` and `platforms/isaacsim/run.sh spawn` on a workstation.
+The esmini clip is rendered headlessly with **software GL** (`platforms/esmini/run.sh
+record`) — no GPU or X server needed. The car shows as a bounding box (no vehicle model on
+the path); the deer is the asset of interest. Isaac Sim renders on a GPU workstation —
+`platforms/isaacsim/run.sh spawn`.
 
 ## Animation fidelity
 

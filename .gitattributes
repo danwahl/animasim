@@ -12,9 +12,11 @@
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.bin   filter=lfs diff=lfs merge=lfs -text
 
-# Textures / preview images (the source pack ships none today, but keep robust)
+# Textures / preview images + rendered gallery clips (README media)
 *.png   filter=lfs diff=lfs merge=lfs -text
 *.jpg   filter=lfs diff=lfs merge=lfs -text
+*.gif   filter=lfs diff=lfs merge=lfs -text
+*.mp4   filter=lfs diff=lfs merge=lfs -text
 
 # Treat MTL as text (tiny, diffable material sidecars)
 *.mtl   text

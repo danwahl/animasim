@@ -120,6 +120,11 @@ def _ensure_image() -> None:
         )
 
 
+# Yaw +90deg about the up (Z) axis so the model's nose-to-tail axis points along esmini's
+# forward (+X), which scaleMode="ModelToBB" maps to the BoundingBox length.
+_OSGCONV_ORIENT = "90-0,0,1"
+
+
 def _osgconv(obj_path: Path, osgb_path: Path) -> None:
     """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work)."""
     _ensure_image()
@@ -127,7 +132,8 @@ def _osgconv(obj_path: Path, osgb_path: Path) -> None:
     src = f"/work/{obj_path.relative_to(root)}"
     dst = f"/work/{osgb_path.relative_to(root)}"
     subprocess.run(
-        ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE, "osgconv", src, dst],
+        ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE,
+         "osgconv", "-o", _OSGCONV_ORIENT, src, dst],
         check=True,
     )
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")

@@ -48,9 +48,11 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 ## Asset gotchas
 
 - Source models are **Y-up** and ~3× oversized. Scale/orient **per platform**, not by
-  editing the mesh: esmini `scaleMode=ModelToBB`; MuJoCo mesh `scale` + `euler` +90° X;
-  Isaac/USD rotate +90° X if it spawns lying down. The factor (~0.32 for Deer) and source
-  bbox are in `assets/generated/<animal>/metadata.json`.
+  editing the mesh: esmini `scaleMode=ModelToBB` **+ osgconv `-o 90-0,0,1`** (yaw so the
+  model's nose points along esmini's forward +X, which ModelToBB maps to the BoundingBox
+  length); MuJoCo mesh `scale` + `euler` +90° X; Isaac/USD
+  rotate +90° X if it spawns lying down. The factor (~0.32 for Deer) and source bbox are in
+  `assets/generated/<animal>/metadata.json`.
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
   `SkelAnimation` prim per clip (validated). esmini and MuJoCo are static by design (no
   skeletal animation).
