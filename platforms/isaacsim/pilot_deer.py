@@ -2,6 +2,9 @@
 a path. This is the "actor" demo for a quadruped — using UsdSkel + the timeline directly,
 NOT omni.anim.people (which is biped-only/deprecated).
 
+Uses only the base Isaac Sim API (``isaacsim.core``); runs in NVIDIA's stock Isaac Sim
+container, no IsaacLab required.
+
     ./run.sh pilot                       # headless, walks the deer forward, saves a screenshot
     ./run.sh pilot --clip Gallop --windowed
 
@@ -10,8 +13,6 @@ The deer USD (one SkelAnimation prim per clip) comes from `./run.sh convert`.
 
 import argparse
 from pathlib import Path
-
-from isaaclab.app import AppLauncher
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_USD = REPO / "assets/generated/usd/animals/deer/deer.usd"
@@ -23,26 +24,18 @@ parser.add_argument("--speed", type=float, default=1.0, help="Forward speed (m/s
 parser.add_argument("--steps", type=int, default=400)
 parser.add_argument("--windowed", action="store_true")
 parser.add_argument("--screenshot", default=str(REPO / "platforms/isaacsim/out/deer_pilot.png"))
-AppLauncher.add_app_launcher_args(parser)
-args_cli = parser.parse_args()
-if not args_cli.windowed:
-    args_cli.headless = True
+args = parser.parse_args()
 
-app_launcher = AppLauncher(args_cli)
-simulation_app = app_launcher.app
+from isaacsim import SimulationApp  # noqa: E402
 
-import isaaclab.sim as sim_utils  # noqa: E402
+simulation_app = SimulationApp({"headless": not args.windowed})
+
 import omni.timeline  # noqa: E402
 import omni.usd  # noqa: E402
-from pxr import Gf, UsdGeom, UsdSkel  # noqa: E402
-
-
-def _design(usd_path: str) -> None:
-    sim_utils.GroundPlaneCfg().func("/World/defaultGroundPlane", sim_utils.GroundPlaneCfg())
-    light = sim_utils.DistantLightCfg(intensity=3000.0, color=(0.9, 0.9, 0.9))
-    light.func("/World/Light", light, translation=(1.0, 0.0, 10.0))
-    deer = sim_utils.UsdFileCfg(usd_path=usd_path)
-    deer.func("/World/Deer", deer, translation=(0.0, 0.0, 0.0))
+from isaacsim.core.api import World  # noqa: E402
+from isaacsim.core.utils.stage import add_reference_to_stage  # noqa: E402
+from isaacsim.core.utils.viewports import set_camera_view  # noqa: E402
+from pxr import Gf, UsdGeom, UsdLux, UsdSkel  # noqa: E402
 
 
 def _bind_clip(stage, clip: str) -> str | None:
@@ -63,8 +56,7 @@ def _bind_clip(stage, clip: str) -> str | None:
 
 
 def _set_x(stage, x: float) -> None:
-    prim = stage.GetPrimAtPath("/World/Deer")
-    xform = UsdGeom.Xformable(prim)
+    xform = UsdGeom.Xformable(stage.GetPrimAtPath("/World/Deer"))
     for op in xform.GetOrderedXformOps():
         if op.GetOpType() == UsdGeom.XformOp.TypeTranslate:
             op.Set(Gf.Vec3d(x, 0.0, 0.0))
@@ -73,37 +65,39 @@ def _set_x(stage, x: float) -> None:
 
 
 def main() -> None:
-    sim_cfg = sim_utils.SimulationCfg(dt=1.0 / 60.0, device=args_cli.device)
-    sim = sim_utils.SimulationContext(sim_cfg)
-    sim.set_camera_view([5.0, 5.0, 2.5], [2.0, 0.0, 0.6])
-    _design(args_cli.usd)
-    sim.reset()
+    world = World(stage_units_in_meters=1.0)
+    world.scene.add_default_ground_plane()
+    add_reference_to_stage(usd_path=args.usd, prim_path="/World/Deer")
 
     stage = omni.usd.get_context().get_stage()
-    bound = _bind_clip(stage, args_cli.clip)
+    UsdLux.DistantLight.Define(stage, "/World/Light").CreateIntensityAttr(3000.0)
+    set_camera_view(eye=[5.0, 5.0, 2.5], target=[2.0, 0.0, 0.6])
+
+    bound = _bind_clip(stage, args.clip)
     print(f"[animasim] bound animation: {bound}")
 
+    world.reset()
     timeline = omni.timeline.get_timeline_interface()
     timeline.set_looping(True)
     timeline.play()
 
     dt = 1.0 / 60.0
-    steps = args_cli.steps if not args_cli.windowed else 10**9
+    steps = args.steps if not args.windowed else 10**9
     for i in range(steps):
         if not simulation_app.is_running():
             break
-        _set_x(stage, args_cli.speed * i * dt)
-        sim.step()
+        _set_x(stage, args.speed * i * dt)
+        world.step(render=True)
 
-    if not args_cli.windowed:
+    if not args.windowed:
         try:
             import omni.kit.viewport.utility as vp
 
-            Path(args_cli.screenshot).parent.mkdir(parents=True, exist_ok=True)
-            vp.capture_viewport_to_file(vp.get_active_viewport(), args_cli.screenshot)
+            Path(args.screenshot).parent.mkdir(parents=True, exist_ok=True)
+            vp.capture_viewport_to_file(vp.get_active_viewport(), args.screenshot)
             for _ in range(60):
                 simulation_app.update()
-            print(f"[animasim] screenshot -> {args_cli.screenshot}")
+            print(f"[animasim] screenshot -> {args.screenshot}")
         except Exception as exc:  # noqa: BLE001
             print(f"[animasim] screenshot skipped: {exc!r}")
 

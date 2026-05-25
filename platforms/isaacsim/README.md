@@ -12,10 +12,24 @@ spawned and "piloted" on a ground plane.
 | `pilot_deer.py` | The **actor demo**: play a clip (UsdSkel) and drive the deer along a path. |
 | `run.sh` | Run any of the above inside the IsaacLab container. |
 
+## Getting the Isaac Sim image
+
+The scripts run inside NVIDIA's stock **Isaac Sim** container (no IsaacLab needed — they
+use only the base `isaacsim.core` API). Pull it once from NGC (free account, accept the
+Isaac Sim license):
+
+```bash
+docker pull nvcr.io/nvidia/isaac-sim:6.0.0-dev2
+```
+
+Any recent `isaac-sim` tag works; override with `ISAAC_IMAGE=<repo:tag> ./run.sh ...`. We
+don't ship a Dockerfile here because the base is NVIDIA's licensed image — you pull it
+directly rather than rebuild it. An NVIDIA GPU is required.
+
 ## Run (local NVIDIA GPU)
 
-The engine runs in the IsaacLab container (`isaac-lab-base`), so nothing is installed on
-the host. First launch is slow (Isaac compiles shaders).
+Nothing is installed on the host; the engine runs in the container. First launch is slow
+(Isaac compiles shaders; the cache persists in named volumes for later runs).
 
 ```bash
 uv run animasim convert deer          # produce assets/generated/deer/deer.glb

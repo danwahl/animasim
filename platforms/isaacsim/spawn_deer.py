@@ -1,6 +1,7 @@
 """Spawn the deer USD into an Isaac Sim scene.
 
-Run inside the IsaacLab container via run.sh:
+Uses only the base Isaac Sim API (``isaacsim.core``), so it runs in NVIDIA's stock Isaac
+Sim container — no IsaacLab required. Run via run.sh:
 
     ./run.sh spawn               # headless: spawn, step, save a screenshot, exit
     ./run.sh spawn --windowed    # interactive session (needs display / livestream)
@@ -10,8 +11,6 @@ The deer USD is produced by `./run.sh convert` (glb -> UsdSkel, all clips preser
 
 import argparse
 from pathlib import Path
-
-from isaaclab.app import AppLauncher
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_USD = REPO / "assets/generated/usd/animals/deer/deer.usd"
@@ -25,23 +24,17 @@ parser.add_argument(
     default=str(REPO / "platforms/isaacsim/out/deer_spawn.png"),
     help="Where to save a headless screenshot.",
 )
-AppLauncher.add_app_launcher_args(parser)
-args_cli = parser.parse_args()
-if not args_cli.windowed:
-    args_cli.headless = True
+args = parser.parse_args()
 
-app_launcher = AppLauncher(args_cli)
-simulation_app = app_launcher.app
+from isaacsim import SimulationApp  # noqa: E402
 
-import isaaclab.sim as sim_utils  # noqa: E402
+simulation_app = SimulationApp({"headless": not args.windowed})
 
-
-def design_scene(usd_path: str) -> None:
-    sim_utils.GroundPlaneCfg().func("/World/defaultGroundPlane", sim_utils.GroundPlaneCfg())
-    light = sim_utils.DistantLightCfg(intensity=3000.0, color=(0.9, 0.9, 0.9))
-    light.func("/World/Light", light, translation=(1.0, 0.0, 10.0))
-    deer = sim_utils.UsdFileCfg(usd_path=usd_path)
-    deer.func("/World/Deer", deer, translation=(0.0, 0.0, 0.0))
+import omni.usd  # noqa: E402
+from isaacsim.core.api import World  # noqa: E402
+from isaacsim.core.utils.stage import add_reference_to_stage  # noqa: E402
+from isaacsim.core.utils.viewports import set_camera_view  # noqa: E402
+from pxr import UsdLux  # noqa: E402
 
 
 def _screenshot(path: str) -> None:
@@ -49,8 +42,7 @@ def _screenshot(path: str) -> None:
         import omni.kit.viewport.utility as vp
 
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        viewport = vp.get_active_viewport()
-        vp.capture_viewport_to_file(viewport, path)
+        vp.capture_viewport_to_file(vp.get_active_viewport(), path)
         for _ in range(60):  # let the capture flush
             simulation_app.update()
         print(f"[animasim] screenshot -> {path}")
@@ -59,19 +51,24 @@ def _screenshot(path: str) -> None:
 
 
 def main() -> None:
-    sim = sim_utils.SimulationContext(sim_utils.SimulationCfg(dt=0.01, device=args_cli.device))
-    sim.set_camera_view([3.5, 3.5, 2.0], [0.0, 0.0, 0.6])
-    design_scene(args_cli.usd)
-    sim.reset()
-    print(f"[animasim] spawned deer from {args_cli.usd}")
+    world = World(stage_units_in_meters=1.0)
+    world.scene.add_default_ground_plane()
+    add_reference_to_stage(usd_path=args.usd, prim_path="/World/Deer")
 
-    for _ in range(args_cli.steps):
-        sim.step()
-    if not args_cli.windowed:
-        _screenshot(args_cli.screenshot)
+    stage = omni.usd.get_context().get_stage()
+    UsdLux.DistantLight.Define(stage, "/World/Light").CreateIntensityAttr(3000.0)
+    set_camera_view(eye=[3.5, 3.5, 2.0], target=[0.0, 0.0, 0.6])
+
+    world.reset()
+    print(f"[animasim] spawned deer from {args.usd}")
+
+    for _ in range(args.steps):
+        world.step(render=True)
+    if not args.windowed:
+        _screenshot(args.screenshot)
     else:
         while simulation_app.is_running():
-            sim.step()
+            world.step(render=True)
 
 
 if __name__ == "__main__":

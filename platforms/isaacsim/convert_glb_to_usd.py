@@ -40,7 +40,9 @@ async def _convert(src: str, dst: str) -> None:
     task = asset_converter.get_instance().create_converter_task(src, dst, None, _context())
     ok = await task.wait_until_finished()
     if not ok:
-        raise RuntimeError(f"asset conversion failed: {task.get_status()}: {task.get_error_message()}")
+        raise RuntimeError(
+            f"asset conversion failed: {task.get_status()}: {task.get_error_message()}"
+        )
 
 
 def main() -> None:
