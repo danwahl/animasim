@@ -169,8 +169,8 @@ def convert_animal(
 
     if "isaac" in platforms:
         _log(
-            "USD: run platforms/isaacsim/convert_deer.sh inside the Isaac container "
-            f"to import {animal.name}.glb -> USD (preserves all {animal.clip_count} clips)."
+            "USD: run `platforms/isaacsim/run.sh convert` (Isaac container) to import "
+            f"{animal.name}.glb -> USD (preserves all {animal.clip_count} clips)."
         )
 
     _log(f"done: {_rel(gen)}")
