@@ -1,0 +1,18 @@
+[project]
+name = "animasim"
+version = "0.1.0"
+description = "Port CC0 animal models/animations into robotics simulators (esmini, MuJoCo, Isaac Sim, CARLA)."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Dan Wahl", email = "hi@danwahl.net" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+animasim = "animasim:main"
+
+[build-system]
+requires = ["uv_build>=0.11.6,<0.12.0"]
+build-backend = "uv_build"

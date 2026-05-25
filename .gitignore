@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Scratch conversion output (committed Deer artifacts live under assets/generated/<animal>/)
+assets/generated/_scratch/
+platforms/**/out/
