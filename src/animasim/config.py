@@ -138,3 +138,11 @@ def source_file(animal: Animal, kind: str, pack_override: Path | None = None) ->
 
 def generated_dir(animal: Animal) -> Path:
     return GENERATED_DIR / animal.name
+
+
+def generated_glb(animal: Animal) -> Path:
+    return generated_dir(animal) / f"{animal.name}.glb"
+
+
+def generated_usd(animal: Animal) -> Path:
+    return GENERATED_DIR / "usd" / "animals" / animal.name / f"{animal.name}.usd"
