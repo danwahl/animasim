@@ -1,0 +1,15 @@
+<mujoco model="deer">
+  <!-- Reusable deer asset, included by scene.xml (MuJoCo's composition mechanism).
+       scale ~= real_height / source_height (see assets/generated/deer/metadata.json).
+       The source mesh is Y-up; rotate +90deg about X to stand it up in MuJoCo's Z-up world.
+       MuJoCo is a physics engine with no skeletal animation, so this is a static mesh
+       (no joint -> welded to the world). Add a <freejoint/> to make it a rigid body. -->
+  <asset>
+    <mesh name="deer_mesh" file="Deer.obj" scale="0.3244 0.3244 0.3244"/>
+  </asset>
+  <worldbody>
+    <body name="deer" pos="0 0 0" euler="1.5708 0 0">
+      <geom name="deer" type="mesh" mesh="deer_mesh" rgba="0.55 0.30 0.14 1"/>
+    </body>
+  </worldbody>
+</mujoco>

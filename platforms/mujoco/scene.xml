@@ -1,0 +1,24 @@
+<mujoco model="deer_scene">
+  <!-- Example MuJoCo scene: the deer on a ground plane. Run with run.py. -->
+  <compiler meshdir="../../assets/source/obj" angle="radian" autolimits="true"/>
+  <option gravity="0 0 -9.81"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.5 0.7 1.0" rgb2="0.1 0.2 0.4"
+             width="256" height="256"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.20 0.30 0.20" rgb2="0.25 0.35 0.25"
+             width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="10 10" reflectance="0.1"/>
+  </asset>
+
+  <worldbody>
+    <light name="sun" pos="2 -2 4" dir="-0.4 0.4 -1" diffuse="1 1 1"/>
+    <geom name="floor" type="plane" size="10 10 0.1" material="grid"/>
+  </worldbody>
+
+  <include file="deer.xml"/>
+</mujoco>
