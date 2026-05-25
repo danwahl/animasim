@@ -1,0 +1,24 @@
+name: Sim Integration (gated)
+
+# Heavy, container-based integration. Run manually — not on every push.
+on:
+  workflow_dispatch:
+
+jobs:
+  esmini:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+
+      # Regenerate the .osgb (osgconv runs in the pipeline container) and play the
+      # deer-crossing scenario headless (esmini runs in its own container).
+      - name: Convert deer (osgconv)
+        run: uv run animasim convert deer --platforms esmini
+      - name: Run esmini scenario headless
+        run: bash platforms/esmini/run.sh headless

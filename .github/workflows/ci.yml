@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      MUJOCO_GL: osmesa  # software offscreen render (no GPU on CI runners)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true  # pull vendored/generated assets used by the tests
+
+      - name: Install OSMesa (MuJoCo offscreen render)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libosmesa6 libgl1
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+      - run: uv run ruff check
+      - run: uv run pytest -q
