@@ -1,0 +1,72 @@
+"""AnimaSim command-line interface."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import typer
+
+from . import config
+
+app = typer.Typer(
+    name="animasim",
+    help="Port animal assets into robotics simulators.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+
+
+def _resolve(name: str) -> config.Animal:
+    try:
+        return config.get(name)
+    except KeyError as exc:
+        raise typer.BadParameter(str(exc)) from None
+
+
+@app.command("list")
+def list_animals() -> None:
+    """List the animals known to the conversion pipeline."""
+    header = f"{'NAME':<12} {'RIG':<18} {'CLIPS':>5} {'HEIGHT_M':>9}  BBOX_WxLxH_M"
+    typer.echo(header)
+    typer.echo("-" * len(header))
+    for animal in config.all_animals():
+        w, length, h = animal.bbox_m
+        typer.echo(
+            f"{animal.name:<12} {animal.rig:<18} {animal.clip_count:>5} "
+            f"{animal.real_height_m:>9.2f}  {w:.2f} x {length:.2f} x {h:.2f}"
+        )
+
+
+@app.command()
+def convert(
+    animal: str = typer.Argument(..., help="Animal name (see `animasim list`)."),
+    platforms: str = typer.Option(
+        "esmini,mujoco,isaac", help="Comma-separated targets: esmini, mujoco, isaac."
+    ),
+    source: Path | None = typer.Option(None, help="Override the source pack directory."),
+) -> None:
+    """Convert a source animal into per-platform assets (runs Blender + osgconv in Docker)."""
+    target = _resolve(animal)
+    from . import pipeline
+
+    pipeline.convert_animal(
+        target,
+        platforms=[p.strip() for p in platforms.split(",") if p.strip()],
+        source_override=source,
+    )
+
+
+@app.command()
+def validate(
+    animal: str = typer.Argument(..., help="Animal name (see `animasim list`)."),
+) -> None:
+    """Validate generated artifacts (glTF/USD clip counts, MJCF, OpenSCENARIO)."""
+    target = _resolve(animal)
+    from . import validators
+
+    ok = validators.validate_animal(target)
+    raise typer.Exit(code=0 if ok else 1)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    app()

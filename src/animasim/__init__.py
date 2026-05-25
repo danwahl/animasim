@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from animasim!")
+"""AnimaSim: animal assets for robotics simulators."""
+
+__version__ = "0.1.0"

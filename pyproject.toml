@@ -1,18 +1,41 @@
 [project]
 name = "animasim"
 version = "0.1.0"
-description = "Port CC0 animal models/animations into robotics simulators (esmini, MuJoCo, Isaac Sim, CARLA)."
+description = "Animal models and animations for robotics simulators (esmini, MuJoCo, Isaac Sim, CARLA)."
 readme = "README.md"
 license = "MIT"
 authors = [
     { name = "Dan Wahl", email = "hi@danwahl.net" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "typer>=0.25.1",
+]
 
 [project.scripts]
-animasim = "animasim:main"
+animasim = "animasim.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.11.6,<0.12.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.15.14",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Typer's idiom is to call Option/Argument in parameter defaults.
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
