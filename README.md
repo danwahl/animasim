@@ -31,17 +31,11 @@ uv run animasim convert deer        # -> assets/generated/deer/{deer.glb,deer.os
 |----------|--------|-------------|---------|
 | **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane — [`platforms/mujoco`](platforms/mujoco) |
 | **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO) — [`platforms/esmini`](platforms/esmini) |
-| **Isaac Sim** | 🟡 scripts ready (NVIDIA GPU) | Isaac Sim container (NGC) | spawn + pilot the deer — [`platforms/isaacsim`](platforms/isaacsim) |
+| **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer — [`platforms/isaacsim`](platforms/isaacsim) |
 | **CARLA** | 📄 documented (future work) | needs an Unreal source build | [`platforms/carla`](platforms/carla) |
 
 Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI,
 validators, MuJoCo) runs in the **uv** environment.
-
-> Isaac Sim status: the glb→USD conversion and spawn/pilot scripts are complete and use
-> NVIDIA's public image + base `isaacsim.core` API, but the GPU run was not verified
-> end-to-end in the development sandbox (cold Isaac Sim startup exceeded the time budget).
-> The interchange `glb` is verified to carry all 13 animation clips; the USD clip-count
-> validator runs once the conversion is done on a GPU workstation.
 
 ## Gallery
 
