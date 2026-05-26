@@ -32,7 +32,7 @@ uv run animasim convert deer        # -> assets/generated/deer/{deer.glb,deer.os
 | **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane — [`platforms/mujoco`](platforms/mujoco) |
 | **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO) — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer — [`platforms/isaacsim`](platforms/isaacsim) |
-| **CARLA** | 📄 documented (future work) | needs an Unreal source build | [`platforms/carla`](platforms/carla) |
+| **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | [`platforms/carla`](platforms/carla) |
 
 Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI,
 validators, MuJoCo) runs in the **uv** environment.
@@ -42,6 +42,7 @@ validators, MuJoCo) runs in the **uv** environment.
 | Simulator | Deer |
 |:---------:|:-----|
 | **Isaac Sim** | ![Deer walking in Isaac Sim](docs/images/isaac_deer.gif) |
+| **CARLA** | ![Deer in CARLA](docs/images/carla_deer.png) |
 | **MuJoCo** | ![Deer in MuJoCo](docs/images/mujoco_deer.png) |
 | **esmini** | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
@@ -61,6 +62,7 @@ Gallop, Eating, …). Clips are preserved where the target supports skeletal ani
 | Isaac Sim / USD | yes (UsdSkel) | **all** — one `SkelAnimation` prim per clip, CI-validated |
 | esmini (`.osgb`) | no (static scene-graph model) | n/a |
 | MuJoCo (mesh) | no (physics engine) | n/a |
+| CARLA (`.fbx` prop) | no (static prop) | n/a |
 
 ## How it fits together
 

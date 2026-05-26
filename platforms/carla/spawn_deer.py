@@ -1,9 +1,7 @@
 """Spawn the deer prop in CARLA via the Python API.
 
-This is a CLIENT script: it assumes a CARLA server is already running and that the deer
-prop has been imported into that build (see README.md — importing new props requires an
-Unreal Engine source build). It will not work against a stock CARLA release that lacks the
-deer asset.
+Client script. Requires a running CARLA server with the AnimaSim package imported —
+see `README.md` for the drop-in steps.
 
     python spawn_deer.py --host 127.0.0.1 --port 2000
 """
@@ -23,7 +21,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=2000)
     parser.add_argument("--x", type=float, default=0.0)
     parser.add_argument("--y", type=float, default=0.0)
-    parser.add_argument("--z", type=float, default=0.5)
+    parser.add_argument("--z", type=float, default=0.0)  # prop origin is at the feet
     parser.add_argument("--yaw", type=float, default=0.0)
     args = parser.parse_args()
 

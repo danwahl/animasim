@@ -12,6 +12,9 @@
 *.blend filter=lfs diff=lfs merge=lfs -text
 *.bin   filter=lfs diff=lfs merge=lfs -text
 
+# Cooked CARLA standalone asset packages (drop-in for a prebuilt CARLA)
+*.tar.gz filter=lfs diff=lfs merge=lfs -text
+
 # Textures / preview images + rendered gallery clips (README media)
 *.png   filter=lfs diff=lfs merge=lfs -text
 *.jpg   filter=lfs diff=lfs merge=lfs -text

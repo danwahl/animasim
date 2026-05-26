@@ -154,6 +154,12 @@ def generated_metadata(animal: Animal) -> Path:
     return GENERATED_DIR / "metadata" / f"{animal.name}.json"
 
 
+def generated_fbx(animal: Animal) -> Path:
+    # CARLA-ready static-mesh FBX (real-world scale, Z-up, origin at the feet), baked from
+    # the vendored source FBX by platforms/carla/prep.sh.
+    return GENERATED_DIR / "fbx" / f"{animal.name}.fbx"
+
+
 def generated_mjcf(animal: Animal) -> Path:
     # A tree (like usd/): the MJCF plus one split mesh per material live together.
     return GENERATED_DIR / "mjcf" / animal.name / f"{animal.name}.xml"

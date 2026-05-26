@@ -229,6 +229,12 @@ def convert_animal(
         except FileNotFoundError:
             _log("FBX not found; skipping (CARLA artifact)")
 
+    if "carla" in platforms:
+        _log(
+            "CARLA: run `platforms/carla/prep.sh` (Blender) to bake the vendored FBX into a "
+            "CARLA-ready static prop (generated separately, like USD)."
+        )
+
     if "isaac" in platforms:
         _log(
             "USD: run `platforms/isaacsim/run.sh convert` (Isaac container) to import "

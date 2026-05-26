@@ -1,0 +1,11 @@
+{
+  "maps": [],
+  "props": [
+    {
+      "name": "Deer",
+      "source": "./Props/Deer/SM_Deer.fbx",
+      "size": "medium",
+      "tag": "Dynamic"
+    }
+  ]
+}

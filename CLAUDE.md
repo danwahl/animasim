@@ -68,7 +68,9 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 **Verified:** MuJoCo (loads, steps, renders), esmini (headless run exits 0, deer.osgb
 loads via the AnimalCatalog), Isaac Sim on GPU (`run.sh convert`→13 SkelAnimation prims;
 `spawn` renders an upright real-world deer; `pilot` plays the Walk clip while driving the
-deer along a path — both headless screenshots), the pipeline, validators/tests, CI.
+deer along a path — both headless screenshots), CARLA on GPU (cooked `AnimaSim.tar.gz`
+drops into the public `carlasim/carla:0.9.16` image, `static.prop.deer` spawns and
+renders), the pipeline, validators/tests, CI.
 
 **Open / next:**
 1. **Shared quadruped skeleton + animation library** in USD (one skeleton + clip library
@@ -77,12 +79,10 @@ deer along a path — both headless screenshots), the pipeline, validators/tests
    for this.
 2. **More animals / example scenes** (registry already supports all 12; only Deer has
    example scenes).
-3. **CARLA** prop import (requires an Unreal source build — documented in
-   `platforms/carla`).
-4. **README gallery**: esmini gif is in; add the Isaac spawn/pilot stills (Isaac's headless
-   GPU capture works — `platforms/isaacsim/out/deer_{spawn,pilot}.png`). esmini offscreen
-   capture under llvmpipe needs no GPU.
-5. **Richer Isaac "actor" layer** for quadrupeds (behaviour/commands), and optionally a
+3. **CARLA animation tiers** — current static prop is Tier 1; Tier 2 (`walker.pedestrian.*`
+   variant with quadruped AnimBP, content-only) and Tier 3 (new `walker.animal.*` family,
+   CARLA fork + upstream PR) are open. See platforms/carla/README.md for the staircase.
+4. **Richer Isaac "actor" layer** for quadrupeds (behaviour/commands), and optionally a
    physics-articulated animal (joints/actuators) — distinct from skeletal animation.
 
 The approved plan lives at `~/.claude/plans/hey-claude-so-the-concurrent-starfish.md`.
