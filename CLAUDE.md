@@ -25,8 +25,11 @@ src/animasim/
   cli.py           `animasim` CLI: list / convert / validate
   pipeline.py      glTF->glb (pygltflib), OBJ vendor, osgconv (docker), metadata
   validators/      gltf (clip count), usd (SkelAnimation count), mjcf, openscenario
-assets/source/     vendored source: gltf/ obj/ fbx/ (LFS) — no upstream dependency
-assets/generated/  derived: <animal>/{glb,osgb,metadata.json} + usd/animals/<animal>/
+assets/source/     vendored source by format: gltf/ obj/ fbx/ (LFS) — no upstream dependency
+assets/generated/  derived, grouped by format (mirrors source/): glb/ osgb/ metadata/ usd/
+                   usd/ is a tree — animals/<animal>/ (per-animal meshes) + rigs/<variant>/
+                   (reserved for the shared rig library; see "shared quadruped skeleton" in
+                   next steps), kept siblings for clean relative references
 platforms/<name>/  per-platform assets + example scene + run.sh + README
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)
@@ -50,9 +53,10 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 - Source models are **Y-up** and ~3× oversized. Scale/orient **per platform**, not by
   editing the mesh: esmini `scaleMode=ModelToBB` **+ osgconv `-o 90-0,0,1`** (yaw so the
   model's nose points along esmini's forward +X, which ModelToBB maps to the BoundingBox
-  length); MuJoCo mesh `scale` + `euler` +90° X; Isaac/USD
-  rotate +90° X if it spawns lying down. The factor (~0.32 for Deer) and source bbox are in
-  `assets/generated/<animal>/metadata.json`.
+  length); MuJoCo mesh `scale` + `euler` +90° X; Isaac/USD the asset converter already
+  stands the deer upright (Y-up→Z-up), so the spawn/pilot scripts only apply the real-world
+  `scale`. The factor (~0.32 for Deer) and source bbox are in
+  `assets/generated/metadata/<animal>.json`.
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
   `SkelAnimation` prim per clip (validated). esmini and MuJoCo are static by design (no
   skeletal animation).
@@ -62,25 +66,23 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 ## Status & next steps
 
 **Verified:** MuJoCo (loads, steps, renders), esmini (headless run exits 0, deer.osgb
-loads via the AnimalCatalog), the pipeline, validators/tests (8 pass, 1 skip), CI.
+loads via the AnimalCatalog), Isaac Sim on GPU (`run.sh convert`→13 SkelAnimation prims;
+`spawn` renders an upright real-world deer; `pilot` plays the Walk clip while driving the
+deer along a path — both headless screenshots), the pipeline, validators/tests, CI.
 
 **Open / next:**
-1. **Isaac Sim GPU verification.** Scripts (`convert`/`spawn`/`pilot`) are complete and use
-   the public `nvcr.io/nvidia/isaac-sim` image + base `isaacsim.core` API, but the cold
-   Isaac startup exceeded the dev sandbox's time budget, so the end-to-end GPU run wasn't
-   verified. On a workstation: run `run.sh convert` (warm shader cache helps a lot), then
-   `uv run animasim validate deer` (expect 13 `SkelAnimation` prims), then `run.sh spawn`/
-   `pilot`. The `run.sh` mounts named cache volumes so only the first run is slow.
-2. **Shared quadruped skeleton + animation library** in USD (one skeleton + clip library
+1. **Shared quadruped skeleton + animation library** in USD (one skeleton + clip library
    reused across all animals, mirroring Isaac's human-character pattern) — currently each
-   animal converts to a self-contained UsdSkel.
-3. **More animals / example scenes** (registry already supports all 12; only Deer has
+   animal converts to a self-contained UsdSkel. The `usd/rigs/<variant>/` tree is reserved
+   for this.
+2. **More animals / example scenes** (registry already supports all 12; only Deer has
    example scenes).
-4. **CARLA** prop import (requires an Unreal source build — documented in
+3. **CARLA** prop import (requires an Unreal source build — documented in
    `platforms/carla`).
-5. **Screenshots/clips** for esmini & Isaac in the README gallery — these need a display or
-   GPU EGL context (offscreen capture didn't work under llvmpipe in the sandbox).
-6. **Richer Isaac "actor" layer** for quadrupeds (behaviour/commands), and optionally a
+4. **README gallery**: esmini gif is in; add the Isaac spawn/pilot stills (Isaac's headless
+   GPU capture works — `platforms/isaacsim/out/deer_{spawn,pilot}.png`). esmini offscreen
+   capture under llvmpipe needs no GPU.
+5. **Richer Isaac "actor" layer** for quadrupeds (behaviour/commands), and optionally a
    physics-articulated animal (joints/actuators) — distinct from skeletal animation.
 
 The approved plan lives at `~/.claude/plans/hey-claude-so-the-concurrent-starfish.md`.

@@ -20,24 +20,45 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 IMAGE="${ISAAC_IMAGE:-nvcr.io/nvidia/isaac-sim:6.0.0-dev2}"
-GLB="/work/assets/generated/deer/deer.glb"
+GLB="/work/assets/generated/glb/deer.glb"
 USD="/work/assets/generated/usd/animals/deer/deer.usd"
 
 run_py() {
-    # Persist Isaac's shader/asset caches across runs so only the first launch is slow.
+    # Run the script through python.sh as root (the image's default entrypoint/user won't run
+    # a passed script or write the mounted repo); outputs are chowned back to the host user.
+    # Named cache volumes keep only the first launch slow.
     docker run --rm --gpus all \
+        --entrypoint bash --user root \
         -e ACCEPT_EULA=Y -e PRIVACY_CONSENT=Y -e OMNI_KIT_ALLOW_ROOT=1 \
+        -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
         -v animasim-isaac-ovcache:/root/.cache/ov \
         -v animasim-isaac-glcache:/root/.cache/nvidia/GLCache \
         -v animasim-isaac-computecache:/root/.nv/ComputeCache \
         -v animasim-isaac-kitcache:/isaac-sim/kit/cache \
-        -v "$REPO:/work" -w /work "$IMAGE" /isaac-sim/python.sh "$@"
+        -v "$REPO:/work" -w /work "$IMAGE" \
+        -c 'set -e
+            /isaac-sim/python.sh "$@"
+            chown -R "$HOST_UID:$HOST_GID" \
+                /work/assets/generated /work/platforms/isaacsim/out 2>/dev/null || true' \
+        bash "$@"
 }
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
     convert) run_py /work/platforms/isaacsim/convert_glb_to_usd.py "$GLB" "$USD" ;;
     spawn)   run_py /work/platforms/isaacsim/spawn_deer.py "$@" ;;
-    pilot)   run_py /work/platforms/isaacsim/pilot_deer.py "$@" ;;
+    pilot)
+        run_py /work/platforms/isaacsim/pilot_deer.py "$@"
+        # --record wrote PNG frames; stitch them into mp4/gif with the host's ffmpeg.
+        if [[ " $* " == *" --record "* ]]; then
+            out="$HERE/out"; frames="$out/frames"
+            ffmpeg -loglevel error -y -framerate 30 -i "$frames/deer_pilot_%04d.png" \
+                   -vf format=yuv420p -c:v libx264 -movflags +faststart "$out/deer_pilot.mp4"
+            ffmpeg -loglevel error -y -framerate 30 -i "$frames/deer_pilot_%04d.png" \
+                   -vf "fps=15,scale=420:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=48[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5" \
+                   "$out/deer_pilot.gif"
+            echo "wrote $out/deer_pilot.{mp4,gif}"
+        fi
+        ;;
     *)       echo "usage: $0 {convert|spawn|pilot} [args]" >&2; exit 2 ;;
 esac

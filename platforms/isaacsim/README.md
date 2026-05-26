@@ -32,12 +32,15 @@ Nothing is installed on the host; the engine runs in the container. First launch
 (Isaac compiles shaders; the cache persists in named volumes for later runs).
 
 ```bash
-uv run animasim convert deer          # produce assets/generated/deer/deer.glb
+uv run animasim convert deer          # produce assets/generated/glb/deer.glb
 ./run.sh convert                      # glb -> assets/generated/usd/animals/deer/deer.usd
 ./run.sh spawn                        # spawn the deer (headless screenshot to out/)
-./run.sh pilot --clip Walk            # play a clip and walk the deer forward
+./run.sh pilot --clip Walk            # play a clip and walk the deer forward (still to out/)
+./run.sh pilot --record               # also capture frames -> out/deer_pilot.{mp4,gif}
 ./run.sh spawn --windowed             # interactive (needs display / Omniverse livestream)
 ```
+
+`--record` writes PNG frames and `run.sh` encodes them into the mp4/gif with `ffmpeg`.
 
 Then validate that no animation clips were dropped:
 

@@ -21,8 +21,8 @@ try:
 except ImportError:  # older Isaac Sim layout
     from omni.isaac.kit import SimulationApp
 
-# Asset conversion needs no rendering, so launch the lightweight base app (skips the slow
-# RTX shader compile) and enable just the converter extension.
+# Asset conversion needs no rendering, so launch the lightweight base app (faster startup)
+# and enable just the converter extension.
 simulation_app = SimulationApp(
     {"headless": True}, experience="/isaac-sim/apps/isaacsim.exp.base.kit"
 )
