@@ -45,11 +45,18 @@ mesh.modifiers.clear()
 mesh.parent = None
 mesh.matrix_world = mathutils.Matrix()
 
-# Rename two materials whose source names CARLA's prop importer rejects.
+# Rename materials whose source names CARLA's prop importer rejects (substring "light"
+# or "sign", case-insensitive — known to hit the Quaternius hoofed-rig materials). The
+# sanity check after raises hard if any new offender slips through, so a future animal
+# can't silently drop on import.
 for old, new in {"Eye_Lighter": "Eye_Glint", "Main_Light": "Main_Pale"}.items():
     mat = bpy.data.materials.get(old)
     if mat:
         mat.name = new
+_FORBIDDEN = ("light", "sign")
+remaining = [m.name for m in bpy.data.materials if any(s in m.name.lower() for s in _FORBIDDEN)]
+if remaining:
+    raise SystemExit(f"materials still triggering CARLA's substring filter: {remaining}")
 
 # Scale to real-world height, then apply so the size lives in the mesh data (no factor left).
 lo, hi = mesh_bbox(mesh)

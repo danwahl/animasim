@@ -1,11 +1,17 @@
 {
   "maps": [],
   "props": [
-    {
-      "name": "Deer",
-      "source": "./Props/Deer/SM_Deer.fbx",
-      "size": "medium",
-      "tag": "Dynamic"
-    }
+    { "name": "Alpaca",      "source": "./Props/Alpaca/SM_Alpaca.fbx",           "size": "medium", "tag": "Dynamic" },
+    { "name": "Bull",        "source": "./Props/Bull/SM_Bull.fbx",               "size": "medium", "tag": "Dynamic" },
+    { "name": "Cow",         "source": "./Props/Cow/SM_Cow.fbx",                 "size": "medium", "tag": "Dynamic" },
+    { "name": "Deer",        "source": "./Props/Deer/SM_Deer.fbx",               "size": "medium", "tag": "Dynamic" },
+    { "name": "Donkey",      "source": "./Props/Donkey/SM_Donkey.fbx",           "size": "medium", "tag": "Dynamic" },
+    { "name": "Horse",       "source": "./Props/Horse/SM_Horse.fbx",             "size": "medium", "tag": "Dynamic" },
+    { "name": "Horse_White", "source": "./Props/Horse_White/SM_Horse_White.fbx", "size": "medium", "tag": "Dynamic" },
+    { "name": "Stag",        "source": "./Props/Stag/SM_Stag.fbx",               "size": "medium", "tag": "Dynamic" },
+    { "name": "Fox",         "source": "./Props/Fox/SM_Fox.fbx",                 "size": "small",  "tag": "Dynamic" },
+    { "name": "Husky",       "source": "./Props/Husky/SM_Husky.fbx",             "size": "small",  "tag": "Dynamic" },
+    { "name": "ShibaInu",    "source": "./Props/ShibaInu/SM_ShibaInu.fbx",       "size": "small",  "tag": "Dynamic" },
+    { "name": "Wolf",        "source": "./Props/Wolf/SM_Wolf.fbx",               "size": "small",  "tag": "Dynamic" }
   ]
 }

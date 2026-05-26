@@ -1,11 +1,12 @@
 # AnimaSim — CARLA
 
-The deer as a CARLA **static prop** (`static.prop.deer`), packaged as a drop-in **standalone
-asset package**.
+All 12 animals as CARLA **static props** (`static.prop.{alpaca,bull,cow,deer,donkey,horse,
+horse_white,stag,fox,husky,shibainu,wolf}`), packaged as a drop-in **standalone asset
+package** (`AnimaSim-0.9.16.tar.gz`).
 
 CARLA can't ingest a new mesh at runtime: an FBX has to be *cooked* into an Unreal asset by
 a CARLA build. But that build is a one-time cost, and its output is redistributable — so the
-deliverable here is a cooked `AnimaSim.tar.gz` that drops into a **prebuilt** CARLA with no
+deliverable here is the cooked `AnimaSim.tar.gz` that drops into a **prebuilt** CARLA with no
 build on the consumer's side, mirroring how the other platforms ship a ready `.osgb`/`.glb`/
 `.usd`.
 
@@ -35,13 +36,15 @@ ever does.
 ### Phase 0 — prep the asset (no CARLA needed)
 
 ```bash
-BLENDER=/path/to/blender bash platforms/carla/prep.sh
+BLENDER=/path/to/blender bash platforms/carla/prep.sh             # all 12 animals
+BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific animals
 ```
 
-Bakes `assets/generated/fbx/deer.fbx` (1.4 m tall, Z-up, origin at the feet, materials
-preserved, skeleton dropped — a static mesh) and assembles the import tree at
-`platforms/carla/out/import/AnimaSim/`. The FBX is committed, so this only reruns when the
-source changes.
+Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet,
+materials preserved, skeleton dropped — a static mesh) and assembles the import tree at
+`platforms/carla/out/import/AnimaSim/`. Only the deer's source FBX is vendored; for the
+other 11 animals point `ANIMASIM_SOURCE_PACK` at the Quaternius pack on disk. The generated
+FBXs are committed, so this only reruns when the source changes.
 
 ### Phase 1 — build a CARLA cooker
 
@@ -96,10 +99,10 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- The deer is a **static** prop — like esmini and MuJoCo, it carries no skeletal animation
-  (the 13 clips live in the `glb`/USD outputs). It spawns standing on the ground because the
-  origin is baked at the feet; set `--yaw` to face it.
-- The manifest tags the deer `Dynamic` (a movable object) for semantic segmentation —
+- All 12 animals are **static** props — like esmini and MuJoCo, they carry no skeletal
+  animation (the 12–13 clips per animal live in the `glb`/USD outputs). They spawn standing
+  on the ground because the origin is baked at the feet; set `--yaw` to face them.
+- The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation —
   CARLA has no animal class, so this is the closest fit.
 
 ## Animation roadmap
