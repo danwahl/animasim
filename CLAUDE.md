@@ -50,13 +50,13 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 
 ## Asset gotchas
 
-- Source models are **Y-up** and ~3× oversized. Scale/orient **per platform**, not by
-  editing the mesh: esmini `scaleMode=ModelToBB` **+ osgconv `-o 90-0,0,1`** (yaw so the
-  model's nose points along esmini's forward +X, which ModelToBB maps to the BoundingBox
-  length); MuJoCo mesh `scale` + `euler` +90° X; Isaac/USD the asset converter already
-  stands the deer upright (Y-up→Z-up), so the spawn/pilot scripts only apply the real-world
-  `scale`. The factor (~0.32 for Deer) and source bbox are in
-  `assets/generated/metadata/<animal>.json`.
+- Source models are **Y-up** and ~3× oversized. **Scale is baked once per animal at
+  pipeline-generation time** — into the glb root node (pygltflib), into the osgb (osgconv
+  `-s`), into the MJCF mesh `scale` attribute. Consumers (Isaac spawn, esmini scenarios,
+  MuJoCo scenes) just load the artifact at unit scale. Orientation is still per-platform:
+  esmini osgconv `-o 90-0,0,1` yaw; MuJoCo `euler` +90° X; Isaac USD-converter handles
+  Y-up→Z-up automatically. The per-animal scale factor + source bbox are in
+  `assets/generated/metadata/<animal>.json` as a record of what was baked in.
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
   `SkelAnimation` prim per clip (validated). esmini and MuJoCo are static by design (no
   skeletal animation).

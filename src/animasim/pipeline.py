@@ -60,11 +60,18 @@ def _ensure_vendored(animal: Animal, kind: str, override: Path | None) -> Path:
 # --- conversion steps --------------------------------------------------------------
 
 
-def _gltf_to_glb(src_gltf: Path, dst_glb: Path) -> None:
-    """Repackage a (self-contained) .gltf into a binary .glb. Preserves all clips."""
+def _gltf_to_glb(src_gltf: Path, dst_glb: Path, scale: float) -> None:
+    """Repackage a (self-contained) .gltf into a binary .glb. Multiplies the scene's root
+    node scale by `scale` so the glb (and anything derived from it, like Isaac's USD) is
+    already at real-world size — no downstream scale step needed. Preserves all clips."""
     from pygltflib import GLTF2, BufferFormat
 
     gltf = GLTF2().load(str(src_gltf))
+    for scene in gltf.scenes:
+        for node_idx in scene.nodes:
+            node = gltf.nodes[node_idx]
+            existing = node.scale or [1.0, 1.0, 1.0]
+            node.scale = [existing[i] * scale for i in range(3)]
     gltf.convert_buffers(BufferFormat.BINARYBLOB)
     gltf.save_binary(str(dst_glb))
     _log(f"glb  -> {dst_glb.name} ({dst_glb.stat().st_size // 1024} KiB)")
@@ -123,19 +130,20 @@ def _ensure_image() -> None:
 
 
 # Yaw +90deg about the up (Z) axis so the model's nose-to-tail axis points along esmini's
-# forward (+X), which scaleMode="ModelToBB" maps to the BoundingBox length.
+# forward (+X).
 _OSGCONV_ORIENT = "90-0,0,1"
 
 
-def _osgconv(obj_path: Path, osgb_path: Path) -> None:
-    """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work)."""
+def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
+    """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work). Applies
+    real-world scale so the .osgb consumer (esmini) doesn't need scaleMode=ModelToBB."""
     _ensure_image()
     root = config.REPO_ROOT
     src = f"/work/{obj_path.relative_to(root)}"
     dst = f"/work/{osgb_path.relative_to(root)}"
     subprocess.run(
         ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE,
-         "osgconv", "-o", _OSGCONV_ORIENT, src, dst],
+         "osgconv", "-o", _OSGCONV_ORIENT, "-s", f"{scale},{scale},{scale}", src, dst],
         check=True,
     )
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
@@ -210,12 +218,13 @@ def convert_animal(
     gltf = _ensure_vendored(animal, "gltf", source_override)
     obj = _ensure_vendored(animal, "obj", source_override)
 
-    _gltf_to_glb(gltf, glb)
     meta = _write_metadata(animal, obj, meta_path)
+    scale = meta["scale_to_meters"]
+    _gltf_to_glb(gltf, glb, scale)
 
     if "esmini" in platforms:
         if docker_available():
-            _osgconv(obj, osgb)
+            _osgconv(obj, osgb, scale)
         else:
             _log("docker unavailable; skipping .osgb (run `animasim convert` on a docker host)")
 
