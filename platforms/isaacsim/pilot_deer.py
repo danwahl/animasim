@@ -14,7 +14,6 @@ writes frames that run.sh encodes into an mp4/gif on the host.
 """
 
 import argparse
-import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -22,7 +21,7 @@ DEFAULT_USD = REPO / "assets/generated/usd/animals/deer/deer.usd"
 OUT = REPO / "platforms/isaacsim/out"
 
 # The deer is referenced under a rig Xform we control: the rig carries the world pose
-# (heading yaw + translation along the path), the child carries the asset's own scale.
+# (heading yaw + translation along the path), the child carries the asset itself.
 RIG = "/World/DeerRig"
 DEER = "/World/DeerRig/Deer"
 
@@ -39,7 +38,6 @@ _CAM_TARGET = [0.0, 0.0, 0.6]
 parser = argparse.ArgumentParser(description="Pilot the deer (animation + motion) in Isaac Sim.")
 parser.add_argument("--usd", default=str(DEFAULT_USD))
 parser.add_argument("--clip", default="Walk", help="Animation clip name to play.")
-parser.add_argument("--scale", type=float, default=0.0, help="Scale (0 = real-world).")
 parser.add_argument("--speed", type=float, default=1.0, help="Forward speed (m/s).")
 parser.add_argument("--heading", type=float, default=_HEADING_DEG, help="Yaw (deg) to face +X.")
 parser.add_argument("--record", action="store_true", help="Capture a frame sequence.")
@@ -59,26 +57,6 @@ from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.utils.stage import add_reference_to_stage  # noqa: E402
 from isaacsim.core.utils.viewports import set_camera_view  # noqa: E402
 from pxr import Gf, UsdGeom, UsdLux, UsdSkel  # noqa: E402
-
-
-def _real_world_scale(usd_path: str, override: float) -> float:
-    """Source models are oversized; scale per platform. The factor lives in
-    assets/generated/metadata/<animal>.json (scale_to_meters)."""
-    if override > 0:
-        return override
-    meta = REPO / "assets/generated/metadata" / f"{Path(usd_path).stem}.json"
-    return float(json.loads(meta.read_text())["scale_to_meters"]) if meta.exists() else 1.0
-
-
-def _apply_scale(stage, prim_path: str, s: float) -> None:
-    """Set the deer's scale to real-world size. add_reference_to_stage already authors an
-    xformOp:scale, so set it in place rather than adding a second one."""
-    xform = UsdGeom.Xformable(stage.GetPrimAtPath(prim_path))
-    for op in xform.GetOrderedXformOps():
-        if op.GetOpName() == "xformOp:scale":
-            op.Set(Gf.Vec3f(s, s, s))
-            return
-    xform.AddScaleOp().Set(Gf.Vec3f(s, s, s))
 
 
 def _aim_light(stage, path: str, emission) -> None:
@@ -159,7 +137,6 @@ def main() -> None:
 
     UsdGeom.Xform.Define(stage, RIG)
     add_reference_to_stage(usd_path=args.usd, prim_path=DEER)
-    _apply_scale(stage, DEER, _real_world_scale(args.usd, args.scale))
     rig = UsdGeom.Xformable(stage.GetPrimAtPath(RIG))
     rig.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, 0.0))  # order: translate then heading
     rig.AddRotateZOp().Set(args.heading)

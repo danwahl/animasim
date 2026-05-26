@@ -10,40 +10,14 @@ The deer USD is produced by `./run.sh convert` (glb -> UsdSkel, all clips preser
 """
 
 import argparse
-import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_USD = REPO / "assets/generated/usd/animals/deer/deer.usd"
 
 
-def real_world_scale(usd_path: str, override: float) -> float:
-    """Source models are oversized; scale per platform (not by editing the mesh). The factor
-    lives in assets/generated/metadata/<animal>.json (scale_to_meters)."""
-    if override > 0:
-        return override
-    meta = REPO / "assets/generated/metadata" / f"{Path(usd_path).stem}.json"
-    if meta.exists():
-        return float(json.loads(meta.read_text())["scale_to_meters"])
-    return 1.0
-
-
-def apply_scale(stage, prim_path: str, s: float) -> None:
-    """Set the prim's scale to real-world size. add_reference_to_stage already authors an
-    xformOp:scale, so set that op rather than adding a second one (which errors)."""
-    from pxr import Gf, UsdGeom
-
-    xform = UsdGeom.Xformable(stage.GetPrimAtPath(prim_path))
-    for op in xform.GetOrderedXformOps():
-        if op.GetOpName() == "xformOp:scale":
-            op.Set(Gf.Vec3f(s, s, s))
-            return
-    xform.AddScaleOp().Set(Gf.Vec3f(s, s, s))
-
-
 parser = argparse.ArgumentParser(description="Spawn the deer USD into an Isaac Sim scene.")
 parser.add_argument("--usd", default=str(DEFAULT_USD), help="Path to the deer USD.")
-parser.add_argument("--scale", type=float, default=0.0, help="Scale (0 = real-world).")
 parser.add_argument("--steps", type=int, default=200, help="Steps to simulate (headless).")
 parser.add_argument("--windowed", action="store_true", help="Run with a viewer window.")
 parser.add_argument(
@@ -83,7 +57,6 @@ def main() -> None:
     add_reference_to_stage(usd_path=args.usd, prim_path="/World/Deer")
 
     stage = omni.usd.get_context().get_stage()
-    apply_scale(stage, "/World/Deer", real_world_scale(args.usd, args.scale))
     UsdLux.DistantLight.Define(stage, "/World/Light").CreateIntensityAttr(3000.0)
     set_camera_view(eye=[3.5, 3.5, 2.0], target=[0.0, 0.0, 0.6])
 
