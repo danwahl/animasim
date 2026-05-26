@@ -31,4 +31,4 @@ Choose the offscreen renderer with `MUJOCO_GL=egl` (GPU, default) or `osmesa` (C
   has no joint, so it is welded to the world; add a `<freejoint/>` to drop it in as a rigid
   body.
 - The source mesh is Y-up; `deer.xml` rotates it +90° about X for MuJoCo's Z-up world and
-  scales it (~0.32) to a real-world ~1.4 m, per `assets/generated/deer/metadata.json`.
+  scales it (~0.32) to a real-world ~1.4 m, per `assets/generated/metadata/deer.json`.

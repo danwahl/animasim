@@ -25,7 +25,7 @@ CARLA's idiomatic mechanism for reusable assets is a **standalone prop package**
    `./util/ImportAssets.sh` (or `make import`). See
    <https://carla.readthedocs.io/en/latest/tuto_A_add_props/>.
 3. Confirm scale (~1.4 m), origin at the feet, and Z-up before importing — the source
-   model is oversized and Y-up (see `assets/generated/deer/metadata.json`).
+   model is oversized and Y-up (see `assets/generated/metadata/deer.json`).
 4. The prop becomes available as the blueprint `static.prop.deer`.
 
 ## Running the client (after import)

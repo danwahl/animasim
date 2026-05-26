@@ -4,11 +4,12 @@ Most of the work is pure Python (run via uv); only the OBJ -> .osgb step needs a
 container (OpenSceneGraph's ``osgconv``, see docker/pipeline.Dockerfile). USD is
 produced separately by the Isaac Sim container's glTF importer (platforms/isaacsim/).
 
-Source files are vendored under ``assets/source/`` (Git LFS) and the derived artifacts
-land in ``assets/generated/<animal>/``:
-  <animal>.glb   interchange mesh + skeleton + ALL animation clips (from source glTF)
-  <animal>.osgb  esmini scene-graph model (from the source OBJ)
-  metadata.json  source bounding box, up axis, and scale-to-meters factor
+Source files are vendored under ``assets/source/<format>/`` (Git LFS) and the derived
+artifacts land in ``assets/generated/<format>/``, mirroring that grouping:
+  glb/<animal>.glb       interchange mesh + skeleton + ALL animation clips (from source glTF)
+  osgb/<animal>.osgb     esmini scene-graph model (from the source OBJ)
+  metadata/<animal>.json source bounding box, up axis, and scale-to-meters factor
+  usd/animals/<animal>/  Isaac UsdSkel (produced by the Isaac container; see below)
 
 The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/obj/<Stem>.obj``.
 """
@@ -149,20 +150,25 @@ def convert_animal(
 ) -> dict:
     """Convert one animal into per-platform assets. Returns the metadata dict."""
     platforms = platforms or ["esmini", "mujoco", "isaac"]
-    gen = config.generated_dir(animal)
-    gen.mkdir(parents=True, exist_ok=True)
+    glb, osgb, meta_path = (
+        config.generated_glb(animal),
+        config.generated_osgb(animal),
+        config.generated_metadata(animal),
+    )
+    for p in (glb, osgb, meta_path):
+        p.parent.mkdir(parents=True, exist_ok=True)
     _log(f"converting {animal.name} (platforms: {', '.join(platforms)})")
 
     # Vendor source, then derive artifacts from the vendored copies.
     gltf = _ensure_vendored(animal, "gltf", source_override)
     obj = _ensure_vendored(animal, "obj", source_override)
 
-    _gltf_to_glb(gltf, gen / f"{animal.name}.glb")
-    meta = _write_metadata(animal, obj, gen / "metadata.json")
+    _gltf_to_glb(gltf, glb)
+    meta = _write_metadata(animal, obj, meta_path)
 
     if "esmini" in platforms:
         if docker_available():
-            _osgconv(obj, gen / f"{animal.name}.osgb")
+            _osgconv(obj, osgb)
         else:
             _log("docker unavailable; skipping .osgb (run `animasim convert` on a docker host)")
 
@@ -179,5 +185,5 @@ def convert_animal(
             f"{animal.name}.glb -> USD (preserves all {animal.clip_count} clips)."
         )
 
-    _log(f"done: {_rel(gen)}")
+    _log(f"done: {_rel(config.GENERATED_DIR)} ({animal.name})")
     return meta

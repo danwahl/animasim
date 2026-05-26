@@ -26,7 +26,7 @@ The engine runs in a container (`docker/esmini.Dockerfile`); nothing is installe
 host. First generate the asset, then run:
 
 ```bash
-uv run animasim convert deer        # produces assets/generated/deer/deer.osgb
+uv run animasim convert deer        # produces assets/generated/osgb/deer.osgb
 ./run.sh                            # headless — runs the scenario and exits 0 (CI)
 ./run.sh window                     # open a viewer window (needs a local X server)
 ./run.sh record                     # offscreen render -> out/deer_crossing.{mp4,gif,png}

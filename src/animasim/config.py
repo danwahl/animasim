@@ -136,12 +136,22 @@ def source_file(animal: Animal, kind: str, pack_override: Path | None = None) ->
     )
 
 
-def generated_dir(animal: Animal) -> Path:
-    return GENERATED_DIR / animal.name
-
-
+# Generated artifacts are grouped by format (mirroring assets/source/<format>/), so each
+# format is its own top-level dir under generated/. USD is itself a tree: animals/<animal>/
+# holds per-animal meshes and rigs/<variant>/ is reserved for the planned shared rig library
+# (one skeleton + clip set per rig variant), kept siblings so animal USD references
+# ../../rigs/<variant>/ with clean relative paths. See the shared-quadruped-skeleton next
+# step in CLAUDE.md.
 def generated_glb(animal: Animal) -> Path:
-    return generated_dir(animal) / f"{animal.name}.glb"
+    return GENERATED_DIR / "glb" / f"{animal.name}.glb"
+
+
+def generated_osgb(animal: Animal) -> Path:
+    return GENERATED_DIR / "osgb" / f"{animal.name}.osgb"
+
+
+def generated_metadata(animal: Animal) -> Path:
+    return GENERATED_DIR / "metadata" / f"{animal.name}.json"
 
 
 def generated_usd(animal: Animal) -> Path:

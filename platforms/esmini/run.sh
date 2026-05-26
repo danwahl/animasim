@@ -24,12 +24,12 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
 fi
 
 # 2. Stage the deer model (run `uv run animasim convert deer` first to generate it).
-if [[ ! -f "$REPO/assets/generated/deer/deer.osgb" ]]; then
-    echo "Missing assets/generated/deer/deer.osgb — run 'uv run animasim convert deer'." >&2
+if [[ ! -f "$REPO/assets/generated/osgb/deer.osgb" ]]; then
+    echo "Missing assets/generated/osgb/deer.osgb — run 'uv run animasim convert deer'." >&2
     exit 1
 fi
 mkdir -p "$HERE/models"
-cp -f "$REPO/assets/generated/deer/deer.osgb" "$HERE/models/deer.osgb"
+cp -f "$REPO/assets/generated/osgb/deer.osgb" "$HERE/models/deer.osgb"
 
 # 3. Run the scenario in the container (repo mounted at /work).
 common=(--rm -v "$REPO:/work" -w /work "$IMAGE"
