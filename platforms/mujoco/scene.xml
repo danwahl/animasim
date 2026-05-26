@@ -5,6 +5,8 @@
   <option gravity="0 0 -9.81"/>
 
   <visual>
+    <!-- Lift the default (dim) ambient/headlight so the scene isn't dark. -->
+    <headlight ambient="0.75 0.75 0.75" diffuse="0.9 0.9 0.9" specular="0.2 0.2 0.2"/>
     <global offwidth="1280" offheight="720"/>
   </visual>
 
