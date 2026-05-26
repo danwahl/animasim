@@ -9,6 +9,7 @@ artifacts land in ``assets/generated/<format>/``, mirroring that grouping:
   glb/<animal>.glb       interchange mesh + skeleton + ALL animation clips (from source glTF)
   osgb/<animal>.osgb     esmini scene-graph model (from the source OBJ)
   metadata/<animal>.json source bounding box, up axis, and scale-to-meters factor
+  mjcf/<animal>/         MuJoCo model split by material (from the source OBJ, via obj2mjcf)
   usd/animals/<animal>/  Isaac UsdSkel (produced by the Isaac container; see below)
 
 The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/obj/<Stem>.obj``.
@@ -140,6 +141,52 @@ def _osgconv(obj_path: Path, osgb_path: Path) -> None:
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
 
 
+def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
+    """OBJ -> MuJoCo MJCF via obj2mjcf, split by material so the source's per-material colors
+    survive (a single mesh would flatten them to one). Bakes in real-world scale and Z-up
+    orientation, and keeps only the visual geoms (the deer is a static prop)."""
+    import shutil
+    import tempfile
+    import xml.etree.ElementTree as ET
+
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        shutil.copy(obj_path, work / obj_path.name)
+        mtl = obj_path.with_suffix(".mtl")
+        if mtl.exists():
+            shutil.copy(mtl, work / mtl.name)
+        subprocess.run(
+            ["obj2mjcf", "--obj-dir", str(work), "--save-mjcf"],
+            check=True, capture_output=True, text=True,
+        )
+
+        out = work / obj_path.stem  # obj2mjcf writes <stem>/ with split meshes + <stem>.xml
+        xml = out / f"{obj_path.stem}.xml"
+        tree = ET.parse(xml)
+        root = tree.getroot()
+        for mesh in root.iter("mesh"):
+            mesh.set("scale", f"{scale:.6f} {scale:.6f} {scale:.6f}")
+        body = root.find(".//body")
+        body.set("euler", "1.5708 0 0")  # source is Y-up; +90deg X stands it up in MuJoCo's Z-up
+        for geom in body.findall("geom"):
+            if geom.get("class") == "collision":
+                body.remove(geom)
+        defaults = root.find("default")
+        for d in defaults.findall("default"):
+            if d.get("class") == "collision":
+                defaults.remove(d)
+        ET.indent(tree)
+        tree.write(xml)
+
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        for old in dst.parent.iterdir():
+            old.unlink()
+        for f in out.iterdir():
+            shutil.move(str(f), dst.parent / f.name)
+        (dst.parent / f"{obj_path.stem}.xml").rename(dst)
+    _log(f"mjcf -> {dst.name} (+{len(list(dst.parent.glob('*.obj')))} material meshes)")
+
+
 # --- entry point -------------------------------------------------------------------
 
 
@@ -171,6 +218,9 @@ def convert_animal(
             _osgconv(obj, osgb)
         else:
             _log("docker unavailable; skipping .osgb (run `animasim convert` on a docker host)")
+
+    if "mujoco" in platforms:
+        _obj_to_mjcf(obj, config.generated_mjcf(animal), meta["scale_to_meters"])
 
     # CARLA needs the FBX as its import artifact; vendor it for the pilot animal.
     if "carla" in platforms or animal.name == "deer":

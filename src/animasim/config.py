@@ -154,5 +154,10 @@ def generated_metadata(animal: Animal) -> Path:
     return GENERATED_DIR / "metadata" / f"{animal.name}.json"
 
 
+def generated_mjcf(animal: Animal) -> Path:
+    # A tree (like usd/): the MJCF plus one split mesh per material live together.
+    return GENERATED_DIR / "mjcf" / animal.name / f"{animal.name}.xml"
+
+
 def generated_usd(animal: Animal) -> Path:
     return GENERATED_DIR / "usd" / "animals" / animal.name / f"{animal.name}.usd"
