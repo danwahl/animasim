@@ -53,6 +53,18 @@ async def _convert(src: str, dst: str) -> None:
         )
 
 
+# Known follow-up: the stag's antlers (Cube.001 in Stag.gltf) are a non-skinned mesh
+# parented to the Head joint node — a "rigid attachment" rather than a vertex-skinned
+# accessory. Isaac's converter preserves this as a separate static Xform chain that
+# the SkelAnimation never drives, so the antlers freeze at rest pose while the head
+# bobs around them. Stag is the only animal in the pack with this rigging shortcut
+# (verified by scanning all 12 glTFs for primitives with no JOINTS_0 attribute). The
+# clean fix is at the glb step (skin the antlers to Head with weight=1 before Isaac
+# sees them); a USD post-process to UsdSkel.BindingAPI-bind the mesh works for joint
+# selection but the geomBindTransform / Xform-inheritance interaction needs careful
+# math we haven't nailed yet.
+
+
 def main() -> None:
     src = os.path.abspath(args.input)
     dst = os.path.abspath(args.output)
