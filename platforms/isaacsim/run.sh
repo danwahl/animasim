@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run AnimaSim Isaac Sim scripts inside NVIDIA's Isaac Sim container (GPU).
 #
-#   ./run.sh convert        # deer.glb -> deer.usd (preserves all animation clips)
-#   ./run.sh spawn          # spawn the deer USD on a ground plane (headless; screenshot)
-#   ./run.sh pilot          # play a clip and drive the deer along a path
+#   ./run.sh convert [animal]   # <animal>.glb -> <animal>.usd (preserves all clips); default deer
+#   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
+#   ./run.sh pilot              # play a clip and drive the deer along a path
 #
 # Append --windowed to spawn/pilot for an interactive session (needs display/livestream).
 #
@@ -20,8 +20,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 IMAGE="${ISAAC_IMAGE:-nvcr.io/nvidia/isaac-sim:6.0.0-dev2}"
-GLB="/work/assets/generated/glb/deer.glb"
-USD="/work/assets/generated/usd/animals/deer/deer.usd"
 
 run_py() {
     # Run the script through python.sh as root (the image's default entrypoint/user won't run
@@ -45,7 +43,12 @@ run_py() {
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
-    convert) run_py /work/platforms/isaacsim/convert_glb_to_usd.py "$GLB" "$USD" ;;
+    convert)
+        animal="${1:-deer}"
+        run_py /work/platforms/isaacsim/convert_glb_to_usd.py \
+            "/work/assets/generated/glb/${animal}.glb" \
+            "/work/assets/generated/usd/animals/${animal}/${animal}.usd"
+        ;;
     spawn)   run_py /work/platforms/isaacsim/spawn_deer.py "$@" ;;
     pilot)
         run_py /work/platforms/isaacsim/pilot_deer.py "$@"

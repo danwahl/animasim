@@ -1,0 +1,31 @@
+{
+  "animal": "wolf",
+  "source_stem": "Wolf",
+  "rig": "quadruped_canine",
+  "clip_count": 12,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.528282,
+      -0.010203,
+      -2.714728
+    ],
+    "max": [
+      0.528282,
+      2.690819,
+      2.557616
+    ],
+    "size": [
+      1.056564,
+      2.701022,
+      5.272344
+    ]
+  },
+  "real_height_m": 0.8,
+  "scale_to_meters": 0.2961841850973446,
+  "bbox_m": [
+    0.35,
+    1.3,
+    0.8
+  ]
+}

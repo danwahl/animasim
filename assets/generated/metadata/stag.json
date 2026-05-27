@@ -1,0 +1,31 @@
+{
+  "animal": "stag",
+  "source_stem": "Stag",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -1.285198,
+      0.009703,
+      -1.802323
+    ],
+    "max": [
+      1.270834,
+      5.376416,
+      3.043427
+    ],
+    "size": [
+      2.556032,
+      5.366713,
+      4.84575
+    ]
+  },
+  "real_height_m": 1.5,
+  "scale_to_meters": 0.2795006925095492,
+  "bbox_m": [
+    0.5,
+    1.9,
+    1.5
+  ]
+}

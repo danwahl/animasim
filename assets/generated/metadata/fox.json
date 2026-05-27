@@ -1,0 +1,31 @@
+{
+  "animal": "fox",
+  "source_stem": "Fox",
+  "rig": "quadruped_canine",
+  "clip_count": 12,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.527528,
+      -0.001931,
+      -2.887134
+    ],
+    "max": [
+      0.594822,
+      2.690183,
+      2.704064
+    ],
+    "size": [
+      1.12235,
+      2.692114,
+      5.591198
+    ]
+  },
+  "real_height_m": 0.5,
+  "scale_to_meters": 0.18572764749189669,
+  "bbox_m": [
+    0.2,
+    0.9,
+    0.5
+  ]
+}

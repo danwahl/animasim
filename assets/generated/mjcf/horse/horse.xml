@@ -1,0 +1,37 @@
+<mujoco model="Horse">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.389514 0.389514 0.389514 1.000000" />
+    <material name="Hair" specular="0.5" shininess="0.09607843099999999" rgba="0.031743 0.031743 0.031743 1.000000" />
+    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.117849 0.105401 0.087212 1.000000" />
+    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.156788 0.071284 0.025623 1.000000" />
+    <material name="Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.088549 0.041881 0.016524 1.000000" />
+    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.261097 0.116293 0.040180 1.000000" />
+    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.037568 0.027516 0.015406 1.000000" />
+    <mesh file="Horse_0.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_1.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_2.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_3.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_4.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_5.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_6.obj" scale="0.331012 0.331012 0.331012" />
+    <mesh file="Horse_7.obj" scale="0.331012 0.331012 0.331012" />
+  </asset>
+  <worldbody>
+    <body name="Horse" euler="1.5708 0 0">
+      <geom mesh="Horse_0" material="Eye_Black" class="visual" />
+      <geom mesh="Horse_1" material="Eye_White" class="visual" />
+      <geom mesh="Horse_2" material="Muzzle" class="visual" />
+      <geom mesh="Horse_3" material="Hair" class="visual" />
+      <geom mesh="Horse_4" material="Hooves" class="visual" />
+      <geom mesh="Horse_5" material="Main_Light" class="visual" />
+      <geom mesh="Horse_6" material="Main_Dark" class="visual" />
+      <geom mesh="Horse_7" material="Main" class="visual" />
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,31 @@
+{
+  "animal": "bull",
+  "source_stem": "Bull",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -1.303737,
+      -0.055506,
+      -2.986615
+    ],
+    "max": [
+      1.350891,
+      4.548747,
+      5.15556
+    ],
+    "size": [
+      2.6546279999999998,
+      4.604253,
+      8.142175
+    ]
+  },
+  "real_height_m": 1.5,
+  "scale_to_meters": 0.3257857463523399,
+  "bbox_m": [
+    0.7,
+    2.4,
+    1.5
+  ]
+}

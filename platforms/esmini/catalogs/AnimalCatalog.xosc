@@ -2,21 +2,118 @@
 <!-- AnimaSim animal catalog. Animals are modelled as OpenSCENARIO Pedestrians with
      pedestrianCategory="animal" (the same pattern esmini uses for its bundled moose).
      The .osgb is already at real-world scale (baked at conversion time); BoundingBox
-     is kept for collision/sensor extents. -->
+     is kept for collision/sensor extents. Mass is approximate per species. -->
 <OpenSCENARIO>
-    <FileHeader revMajor="1" revMinor="1" date="2026-05-25T00:00:00"
+    <FileHeader revMajor="1" revMinor="1" date="2026-05-26T00:00:00"
         description="AnimaSim animal catalog" author="AnimaSim" />
     <Catalog name="AnimalCatalog">
+        <Pedestrian name="alpaca" mass="70" model="alpaca" pedestrianCategory="animal"
+            model3d="../models/alpaca.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.75" />
+                <Dimensions width="0.45" length="1.30" height="1.50" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="100" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="bull" mass="700" model="bull" pedestrianCategory="animal"
+            model3d="../models/bull.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.75" />
+                <Dimensions width="0.70" length="2.40" height="1.50" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="101" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="cow" mass="600" model="cow" pedestrianCategory="animal"
+            model3d="../models/cow.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.75" />
+                <Dimensions width="0.70" length="2.40" height="1.50" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="102" /></Properties>
+        </Pedestrian>
         <Pedestrian name="deer" mass="80" model="deer" pedestrianCategory="animal"
             model3d="../models/deer.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.7" />
-                <Dimensions width="0.5" length="1.8" height="1.4" />
+                <Center x="0.0" y="0.0" z="0.70" />
+                <Dimensions width="0.50" length="1.80" height="1.40" />
             </BoundingBox>
-            <Properties>
-                <Property name="model_id" value="100" />
-            </Properties>
+            <Properties><Property name="model_id" value="103" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="donkey" mass="250" model="donkey" pedestrianCategory="animal"
+            model3d="../models/donkey.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.625" />
+                <Dimensions width="0.50" length="1.80" height="1.25" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="104" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="horse" mass="500" model="horse" pedestrianCategory="animal"
+            model3d="../models/horse.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.80" />
+                <Dimensions width="0.60" length="2.40" height="1.60" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="105" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="horse_white" mass="500" model="horse_white" pedestrianCategory="animal"
+            model3d="../models/horse_white.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.80" />
+                <Dimensions width="0.60" length="2.40" height="1.60" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="106" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="stag" mass="200" model="stag" pedestrianCategory="animal"
+            model3d="../models/stag.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.75" />
+                <Dimensions width="0.50" length="1.90" height="1.50" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="107" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="fox" mass="6" model="fox" pedestrianCategory="animal"
+            model3d="../models/fox.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.25" />
+                <Dimensions width="0.20" length="0.90" height="0.50" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="108" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="husky" mass="25" model="husky" pedestrianCategory="animal"
+            model3d="../models/husky.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.30" />
+                <Dimensions width="0.30" length="1.10" height="0.60" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="109" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="shibainu" mass="10" model="shibainu" pedestrianCategory="animal"
+            model3d="../models/shibainu.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.20" />
+                <Dimensions width="0.25" length="0.80" height="0.40" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="110" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="wolf" mass="40" model="wolf" pedestrianCategory="animal"
+            model3d="../models/wolf.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.40" />
+                <Dimensions width="0.35" length="1.30" height="0.80" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="111" /></Properties>
         </Pedestrian>
     </Catalog>
 </OpenSCENARIO>

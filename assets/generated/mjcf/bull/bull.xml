@@ -1,0 +1,34 @@
+<mujoco model="Bull">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
+    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.138681 0.079120 0.024847 1.000000" />
+    <material name="Horns" specular="0.5" shininess="0.09607843099999999" rgba="0.328748 0.285149 0.141177 1.000000" />
+    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.021768 0.021768 0.021768 1.000000" />
+    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.074341 0.078803 0.066452 1.000000" />
+    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.035563 0.024662 0.016688 1.000000" />
+    <mesh file="Bull_0.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_1.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_2.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_3.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_4.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_5.obj" scale="0.325786 0.325786 0.325786" />
+    <mesh file="Bull_6.obj" scale="0.325786 0.325786 0.325786" />
+  </asset>
+  <worldbody>
+    <body name="Bull" euler="1.5708 0 0">
+      <geom mesh="Bull_0" material="Horns" class="visual" />
+      <geom mesh="Bull_1" material="Eye_White" class="visual" />
+      <geom mesh="Bull_2" material="Eye_Black" class="visual" />
+      <geom mesh="Bull_3" material="Muzzle" class="visual" />
+      <geom mesh="Bull_4" material="Hooves" class="visual" />
+      <geom mesh="Bull_5" material="Main_Light" class="visual" />
+      <geom mesh="Bull_6" material="Main" class="visual" />
+    </body>
+  </worldbody>
+</mujoco>

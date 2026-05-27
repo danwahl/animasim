@@ -1,0 +1,34 @@
+<mujoco model="Cow">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
+    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.138681 0.079120 0.024847 1.000000" />
+    <material name="Horns" specular="0.5" shininess="0.09607843099999999" rgba="0.328748 0.285149 0.141177 1.000000" />
+    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.086914 0.021723 1.000000" />
+    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
+    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.343377 0.142639 0.064915 1.000000" />
+    <mesh file="Cow_0.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_1.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_2.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_3.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_4.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_5.obj" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_6.obj" scale="0.327035 0.327035 0.327035" />
+  </asset>
+  <worldbody>
+    <body name="Cow" euler="1.5708 0 0">
+      <geom mesh="Cow_0" material="Horns" class="visual" />
+      <geom mesh="Cow_1" material="Eye_White" class="visual" />
+      <geom mesh="Cow_2" material="Eye_Black" class="visual" />
+      <geom mesh="Cow_3" material="Muzzle" class="visual" />
+      <geom mesh="Cow_4" material="Hooves" class="visual" />
+      <geom mesh="Cow_5" material="Main_Light" class="visual" />
+      <geom mesh="Cow_6" material="Main" class="visual" />
+    </body>
+  </worldbody>
+</mujoco>

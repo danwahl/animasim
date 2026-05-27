@@ -65,20 +65,22 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 
 ## Status & next steps
 
-**Verified:** MuJoCo (loads, steps, renders), esmini (headless run exits 0, deer.osgb
-loads via the AnimalCatalog), Isaac Sim on GPU (`run.sh convert`→13 SkelAnimation prims;
-`spawn` renders an upright real-world deer; `pilot` plays the Walk clip while driving the
-deer along a path — both headless screenshots), CARLA on GPU (cooked `AnimaSim.tar.gz`
-drops into the public `carlasim/carla:0.9.16` image, `static.prop.deer` spawns and
-renders), the pipeline, validators/tests, CI.
+**Verified:** All 12 animals import cleanly across esmini/MuJoCo/Isaac/CARLA — glTF clip
+counts and USD SkelAnimation counts preserved by the validators. Runtime renders verified
+for Deer specifically: MuJoCo (loads, steps, renders), esmini (headless run exits 0,
+deer.osgb loads via the AnimalCatalog), Isaac Sim on GPU (`run.sh convert`→13
+SkelAnimation prims; `spawn` renders an upright real-world deer; `pilot` plays the Walk
+clip while driving the deer along a path — both headless screenshots), CARLA on GPU
+(cooked `AnimaSim.tar.gz` drops into the public `carlasim/carla:0.9.16` image, all 12
+`static.prop.<animal>` spawn and render). Pipeline, validators/tests, CI green.
 
 **Open / next:**
 1. **Shared quadruped skeleton + animation library** in USD (one skeleton + clip library
    reused across all animals, mirroring Isaac's human-character pattern) — currently each
    animal converts to a self-contained UsdSkel. The `usd/rigs/<variant>/` tree is reserved
    for this.
-2. **More animals / example scenes** (registry already supports all 12; only Deer has
-   example scenes).
+2. **Example scenes for non-Deer animals** (all 12 are imported and discoverable via each
+   platform's idiomatic mechanism; only Deer has runnable example scenes).
 3. **CARLA animation tiers** — current static prop is Tier 1; Tier 2 (`walker.pedestrian.*`
    variant with quadruped AnimBP, content-only) and Tier 3 (new `walker.animal.*` family,
    CARLA fork + upstream PR) are open. See platforms/carla/README.md for the staircase.

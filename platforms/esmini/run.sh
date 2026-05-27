@@ -23,13 +23,13 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
     docker build -f "$REPO/docker/esmini.Dockerfile" -t "$IMAGE" "$REPO/docker"
 fi
 
-# 2. Stage the deer model (run `uv run animasim convert deer` first to generate it).
+# 2. Stage every .osgb the catalog references (run `uv run animasim convert <animal>` first).
 if [[ ! -f "$REPO/assets/generated/osgb/deer.osgb" ]]; then
     echo "Missing assets/generated/osgb/deer.osgb — run 'uv run animasim convert deer'." >&2
     exit 1
 fi
 mkdir -p "$HERE/models"
-cp -f "$REPO/assets/generated/osgb/deer.osgb" "$HERE/models/deer.osgb"
+cp -f "$REPO/assets/generated/osgb/"*.osgb "$HERE/models/"
 
 # 3. Run the scenario in the container (repo mounted at /work).
 common=(--rm -v "$REPO:/work" -w /work "$IMAGE"

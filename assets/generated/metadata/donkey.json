@@ -1,0 +1,31 @@
+{
+  "animal": "donkey",
+  "source_stem": "Donkey",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.58242,
+      0.004989,
+      -1.7072
+    ],
+    "max": [
+      0.58242,
+      4.022491,
+      3.04199
+    ],
+    "size": [
+      1.16484,
+      4.0175019999999995,
+      4.7491900000000005
+    ]
+  },
+  "real_height_m": 1.25,
+  "scale_to_meters": 0.31113861299882367,
+  "bbox_m": [
+    0.5,
+    1.8,
+    1.25
+  ]
+}

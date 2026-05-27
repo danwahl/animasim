@@ -1,0 +1,31 @@
+{
+  "animal": "shibainu",
+  "source_stem": "ShibaInu",
+  "rig": "quadruped_canine",
+  "clip_count": 12,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.535509,
+      0.004425,
+      -1.668527
+    ],
+    "max": [
+      0.535509,
+      3.093366,
+      2.496237
+    ],
+    "size": [
+      1.071018,
+      3.088941,
+      4.164764
+    ]
+  },
+  "real_height_m": 0.4,
+  "scale_to_meters": 0.12949421824502313,
+  "bbox_m": [
+    0.25,
+    0.8,
+    0.4
+  ]
+}

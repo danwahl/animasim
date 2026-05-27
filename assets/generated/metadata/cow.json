@@ -1,0 +1,31 @@
+{
+  "animal": "cow",
+  "source_stem": "Cow",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -1.156094,
+      -0.055506,
+      -2.979616
+    ],
+    "max": [
+      1.156094,
+      4.531166,
+      5.087369
+    ],
+    "size": [
+      2.312188,
+      4.586672,
+      8.066984999999999
+    ]
+  },
+  "real_height_m": 1.5,
+  "scale_to_meters": 0.3270345034482518,
+  "bbox_m": [
+    0.7,
+    2.4,
+    1.5
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "animal": "horse",
+  "source_stem": "Horse",
+  "rig": "quadruped_hoofed",
+  "clip_count": 13,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.705696,
+      -0.011219,
+      -2.223445
+    ],
+    "max": [
+      0.705695,
+      4.822446,
+      3.467699
+    ],
+    "size": [
+      1.411391,
+      4.833665,
+      5.6911439999999995
+    ]
+  },
+  "real_height_m": 1.6,
+  "scale_to_meters": 0.3310117685027821,
+  "bbox_m": [
+    0.6,
+    2.4,
+    1.6
+  ]
+}

@@ -1,0 +1,34 @@
+<mujoco model="Horse_White">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0" />
+    </default>
+  </default>
+  <asset>
+    <material name="Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.389514 0.389514 0.389514 1.000000" />
+    <material name="Hair" specular="0.5" shininess="0.09607843099999999" rgba="0.328750 0.279918 0.196766 1.000000" />
+    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.230637 0.182521 0.066493 1.000000" />
+    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.354313 0.358383 0.291150 1.000000" />
+    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.230637 0.221227 0.228263 1.000000" />
+    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.248650 0.161762 0.097714 1.000000" />
+    <mesh file="Horse_White_0.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_1.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_2.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_3.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_4.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_5.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_6.obj" scale="0.329306 0.329306 0.329306" />
+  </asset>
+  <worldbody>
+    <body name="Horse_White" euler="1.5708 0 0">
+      <geom mesh="Horse_White_0" material="Eye_Black" class="visual" />
+      <geom mesh="Horse_White_1" material="Eye_White" class="visual" />
+      <geom mesh="Horse_White_2" material="Muzzle" class="visual" />
+      <geom mesh="Horse_White_3" material="Hair" class="visual" />
+      <geom mesh="Horse_White_4" material="Hooves" class="visual" />
+      <geom mesh="Horse_White_5" material="Main_Light" class="visual" />
+      <geom mesh="Horse_White_6" material="Main" class="visual" />
+    </body>
+  </worldbody>
+</mujoco>
