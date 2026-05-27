@@ -11,12 +11,12 @@
     <material name="Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
     <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.254828 0.129053 0.036392 1.000000" />
     <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
-    <mesh file="ShibaInu_0.obj" scale="0.129494 0.129494 0.129494" />
-    <mesh file="ShibaInu_1.obj" scale="0.129494 0.129494 0.129494" />
-    <mesh file="ShibaInu_2.obj" scale="0.129494 0.129494 0.129494" />
-    <mesh file="ShibaInu_3.obj" scale="0.129494 0.129494 0.129494" />
-    <mesh file="ShibaInu_4.obj" scale="0.129494 0.129494 0.129494" />
-    <mesh file="ShibaInu_5.obj" scale="0.129494 0.129494 0.129494" />
+    <mesh file="ShibaInu_0.obj" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_1.obj" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_2.obj" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_3.obj" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_4.obj" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_5.obj" scale="0.171580 0.171580 0.171580" />
   </asset>
   <worldbody>
     <body name="ShibaInu" euler="1.5708 0 0">

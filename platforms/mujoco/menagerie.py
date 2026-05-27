@@ -27,9 +27,9 @@ IMG_W, IMG_H = 1280, 720
 # 4x3 world-XY grid: four columns at uniform X spacing, three rows at increasing depth.
 COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
-    {"y": +2.0, "animals": ("cow", "bull", "horse", "horse_white")},
-    {"y":  0.0, "animals": ("alpaca", "stag", "deer", "donkey")},
-    {"y": -1.5, "animals": ("wolf", "fox", "husky", "shibainu")},
+    {"y": +2.0, "animals": ("horse", "horse_white", "bull", "cow")},
+    {"y": -0.5, "animals": ("stag", "deer", "alpaca", "donkey")},
+    {"y": -2.0, "animals": ("wolf", "husky", "shibainu", "fox")},
 )
 
 

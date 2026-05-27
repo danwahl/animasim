@@ -36,16 +36,17 @@ RIG_CLIPS: dict[str, tuple[str, ...]] = {
 class Animal:
     """One source animal and the metadata needed to port it.
 
-    real_height_m and bbox_m are approximate real-world dimensions (the source models are
-    ~3x oversized and unitless). They drive scale-to-meters in the pipeline and the esmini
-    ``scaleMode=ModelToBB`` bounding box. Approximations are fine for a proof-of-concept.
+    real_height_m drives the uniform scale baked into every generated artifact (glb/osgb
+    /mjcf/usd/fbx): the pipeline picks ``s = real_height_m / source_bbox_height``. bbox_m
+    is the resulting world-space (width, length, height) and is also published in the
+    esmini Pedestrian catalog.
     """
 
     name: str  # lowercase key used on the CLI, e.g. "deer"
     source_stem: str  # filename stem in the source pack, e.g. "Deer"
     rig: str  # RIG_HOOFED | RIG_CANINE
-    real_height_m: float  # approx standing height (top of head), metres
-    bbox_m: tuple[float, float, float]  # (width, length, height), metres
+    real_height_m: float  # baked bbox height after scaling, metres (see _ANIMALS)
+    bbox_m: tuple[float, float, float]  # (width, length, height) after scaling, metres
 
     @property
     def clips(self) -> tuple[str, ...]:
@@ -56,20 +57,23 @@ class Animal:
         return len(self.clips)
 
 
-# Approximate dimensions; refine per-animal as needed. Deer (the pilot) is measured-ish.
+# real_height_m and bbox_m are the geometric-mean compromise between matching real-world
+# head-top height and real-world head-and-body length under the pipeline's single uniform
+# scale factor: ratios in the source meshes don't always match real proportions, so we
+# split the difference instead of nailing one dimension and grossly missing the other.
 _ANIMALS: tuple[Animal, ...] = (
-    Animal("alpaca", "Alpaca", RIG_HOOFED, 1.50, (0.45, 1.30, 1.50)),
-    Animal("bull", "Bull", RIG_HOOFED, 1.50, (0.70, 2.40, 1.50)),
-    Animal("cow", "Cow", RIG_HOOFED, 1.50, (0.70, 2.40, 1.50)),
-    Animal("deer", "Deer", RIG_HOOFED, 1.40, (0.50, 1.80, 1.40)),
-    Animal("donkey", "Donkey", RIG_HOOFED, 1.25, (0.50, 1.80, 1.25)),
-    Animal("horse", "Horse", RIG_HOOFED, 1.60, (0.60, 2.40, 1.60)),
-    Animal("horse_white", "Horse_White", RIG_HOOFED, 1.60, (0.60, 2.40, 1.60)),
-    Animal("stag", "Stag", RIG_HOOFED, 1.50, (0.50, 1.90, 1.50)),
-    Animal("fox", "Fox", RIG_CANINE, 0.50, (0.20, 0.90, 0.50)),
-    Animal("husky", "Husky", RIG_CANINE, 0.60, (0.30, 1.10, 0.60)),
-    Animal("shibainu", "ShibaInu", RIG_CANINE, 0.40, (0.25, 0.80, 0.40)),
-    Animal("wolf", "Wolf", RIG_CANINE, 0.80, (0.35, 1.30, 0.80)),
+    Animal("alpaca", "Alpaca", RIG_HOOFED, 1.69, (0.39, 1.33, 1.69)),
+    Animal("bull", "Bull", RIG_HOOFED, 1.62, (0.93, 2.86, 1.62)),
+    Animal("cow", "Cow", RIG_HOOFED, 1.50, (0.76, 2.64, 1.50)),
+    Animal("deer", "Deer", RIG_HOOFED, 1.53, (0.51, 1.56, 1.53)),
+    Animal("donkey", "Donkey", RIG_HOOFED, 1.42, (0.41, 1.68, 1.42)),
+    Animal("horse", "Horse", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07)),
+    Animal("horse_white", "Horse_White", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07)),
+    Animal("stag", "Stag", RIG_HOOFED, 2.11, (1.00, 1.90, 2.11)),
+    Animal("fox", "Fox", RIG_CANINE, 0.45, (0.19, 0.93, 0.45)),
+    Animal("husky", "Husky", RIG_CANINE, 0.78, (0.24, 0.96, 0.78)),
+    Animal("shibainu", "ShibaInu", RIG_CANINE, 0.53, (0.18, 0.71, 0.53)),
+    Animal("wolf", "Wolf", RIG_CANINE, 0.80, (0.31, 1.57, 0.80)),
 )
 
 REGISTRY: dict[str, Animal] = {a.name: a for a in _ANIMALS}

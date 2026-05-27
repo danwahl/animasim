@@ -2,17 +2,18 @@
 <!-- AnimaSim animal catalog. Animals are modelled as OpenSCENARIO Pedestrians with
      pedestrianCategory="animal" (the same pattern esmini uses for its bundled moose).
      The .osgb is already at real-world scale (baked at conversion time); BoundingBox
-     is kept for collision/sensor extents. Mass is approximate per species. -->
+     is kept for collision/sensor extents and matches the registry's bbox_m (the world
+     dims left after the pipeline's uniform scale). Mass is approximate per species. -->
 <OpenSCENARIO>
-    <FileHeader revMajor="1" revMinor="1" date="2026-05-26T00:00:00"
+    <FileHeader revMajor="1" revMinor="1" date="2026-05-27T00:00:00"
         description="AnimaSim animal catalog" author="AnimaSim" />
     <Catalog name="AnimalCatalog">
         <Pedestrian name="alpaca" mass="70" model="alpaca" pedestrianCategory="animal"
             model3d="../models/alpaca.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.75" />
-                <Dimensions width="0.45" length="1.30" height="1.50" />
+                <Center x="0.0" y="0.0" z="0.845" />
+                <Dimensions width="0.39" length="1.33" height="1.69" />
             </BoundingBox>
             <Properties><Property name="model_id" value="100" /></Properties>
         </Pedestrian>
@@ -20,8 +21,8 @@
             model3d="../models/bull.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.75" />
-                <Dimensions width="0.70" length="2.40" height="1.50" />
+                <Center x="0.0" y="0.0" z="0.81" />
+                <Dimensions width="0.93" length="2.86" height="1.62" />
             </BoundingBox>
             <Properties><Property name="model_id" value="101" /></Properties>
         </Pedestrian>
@@ -30,7 +31,7 @@
             <ParameterDeclarations />
             <BoundingBox>
                 <Center x="0.0" y="0.0" z="0.75" />
-                <Dimensions width="0.70" length="2.40" height="1.50" />
+                <Dimensions width="0.76" length="2.64" height="1.50" />
             </BoundingBox>
             <Properties><Property name="model_id" value="102" /></Properties>
         </Pedestrian>
@@ -38,8 +39,8 @@
             model3d="../models/deer.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.70" />
-                <Dimensions width="0.50" length="1.80" height="1.40" />
+                <Center x="0.0" y="0.0" z="0.765" />
+                <Dimensions width="0.51" length="1.56" height="1.53" />
             </BoundingBox>
             <Properties><Property name="model_id" value="103" /></Properties>
         </Pedestrian>
@@ -47,8 +48,8 @@
             model3d="../models/donkey.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.625" />
-                <Dimensions width="0.50" length="1.80" height="1.25" />
+                <Center x="0.0" y="0.0" z="0.71" />
+                <Dimensions width="0.41" length="1.68" height="1.42" />
             </BoundingBox>
             <Properties><Property name="model_id" value="104" /></Properties>
         </Pedestrian>
@@ -56,8 +57,8 @@
             model3d="../models/horse.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.80" />
-                <Dimensions width="0.60" length="2.40" height="1.60" />
+                <Center x="0.0" y="0.0" z="1.035" />
+                <Dimensions width="0.60" length="2.44" height="2.07" />
             </BoundingBox>
             <Properties><Property name="model_id" value="105" /></Properties>
         </Pedestrian>
@@ -65,8 +66,8 @@
             model3d="../models/horse_white.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.80" />
-                <Dimensions width="0.60" length="2.40" height="1.60" />
+                <Center x="0.0" y="0.0" z="1.035" />
+                <Dimensions width="0.60" length="2.44" height="2.07" />
             </BoundingBox>
             <Properties><Property name="model_id" value="106" /></Properties>
         </Pedestrian>
@@ -74,8 +75,8 @@
             model3d="../models/stag.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.75" />
-                <Dimensions width="0.50" length="1.90" height="1.50" />
+                <Center x="0.0" y="0.0" z="1.055" />
+                <Dimensions width="1.00" length="1.90" height="2.11" />
             </BoundingBox>
             <Properties><Property name="model_id" value="107" /></Properties>
         </Pedestrian>
@@ -83,8 +84,8 @@
             model3d="../models/fox.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.25" />
-                <Dimensions width="0.20" length="0.90" height="0.50" />
+                <Center x="0.0" y="0.0" z="0.225" />
+                <Dimensions width="0.19" length="0.93" height="0.45" />
             </BoundingBox>
             <Properties><Property name="model_id" value="108" /></Properties>
         </Pedestrian>
@@ -92,8 +93,8 @@
             model3d="../models/husky.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.30" />
-                <Dimensions width="0.30" length="1.10" height="0.60" />
+                <Center x="0.0" y="0.0" z="0.39" />
+                <Dimensions width="0.24" length="0.96" height="0.78" />
             </BoundingBox>
             <Properties><Property name="model_id" value="109" /></Properties>
         </Pedestrian>
@@ -101,8 +102,8 @@
             model3d="../models/shibainu.osgb">
             <ParameterDeclarations />
             <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.20" />
-                <Dimensions width="0.25" length="0.80" height="0.40" />
+                <Center x="0.0" y="0.0" z="0.265" />
+                <Dimensions width="0.18" length="0.71" height="0.53" />
             </BoundingBox>
             <Properties><Property name="model_id" value="110" /></Properties>
         </Pedestrian>
@@ -111,7 +112,7 @@
             <ParameterDeclarations />
             <BoundingBox>
                 <Center x="0.0" y="0.0" z="0.40" />
-                <Dimensions width="0.35" length="1.30" height="0.80" />
+                <Dimensions width="0.31" length="1.57" height="0.80" />
             </BoundingBox>
             <Properties><Property name="model_id" value="111" /></Properties>
         </Pedestrian>

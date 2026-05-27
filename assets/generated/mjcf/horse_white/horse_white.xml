@@ -12,13 +12,13 @@
     <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.354313 0.358383 0.291150 1.000000" />
     <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.230637 0.221227 0.228263 1.000000" />
     <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.248650 0.161762 0.097714 1.000000" />
-    <mesh file="Horse_White_0.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_1.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_2.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_3.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_4.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_5.obj" scale="0.329306 0.329306 0.329306" />
-    <mesh file="Horse_White_6.obj" scale="0.329306 0.329306 0.329306" />
+    <mesh file="Horse_White_0.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_1.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_2.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_3.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_4.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_5.obj" scale="0.426040 0.426040 0.426040" />
+    <mesh file="Horse_White_6.obj" scale="0.426040 0.426040 0.426040" />
   </asset>
   <worldbody>
     <body name="Horse_White" euler="1.5708 0 0">
