@@ -41,15 +41,18 @@ validators, MuJoCo) runs in the **uv** environment.
 
 | Simulator | Deer |
 |:---------:|:-----|
-| **Isaac Sim** | ![Deer walking in Isaac Sim](docs/images/isaac_deer.gif) |
+| **Isaac Sim** | ![12 animals marching in Isaac Sim](docs/images/isaac_menagerie.gif) |
 | **CARLA** | ![Deer in CARLA](docs/images/carla_deer.png) |
 | **MuJoCo** | ![12 animals in MuJoCo](docs/images/mujoco_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
-The Isaac Sim clip is the deer playing its **Walk** animation while moving
-(`platforms/isaacsim/run.sh pilot --record`, GPU). The esmini clip is rendered headlessly
-with **software GL** (`platforms/esmini/run.sh record`) — no GPU or X server needed; the car
-shows as a bounding box (no vehicle model on the path), the deer is the asset of interest.
+The Isaac Sim clip is all 12 animals marching together
+(`platforms/isaacsim/run.sh menagerie --record`, GPU), each Walk cycle paced relative to the
+animal's body length (the canines visibly cycle their legs faster than the horses). The
+single-deer pilot still runs at `platforms/isaacsim/run.sh pilot --record`. The esmini clip
+is rendered headlessly with **software GL** (`platforms/esmini/run.sh record`) — no GPU or
+X server needed; the car shows as a bounding box (no vehicle model on the path), the deer
+is the asset of interest.
 
 ## Animation fidelity
 
