@@ -49,11 +49,13 @@ PLACEMENTS = (
 )
 CLIP = "Walk"
 
-# Walk cycle frequency by body length: natural cycle period (s) = body_length / GAIT_X.
-# GAIT_X≈2 puts a 2.86m bull at ~1.4s/cycle (leisurely big-animal walk) and a 0.71m
-# shibainu at ~0.36s/cycle (brisk trot). Cached body lengths so this script stays
-# self-contained inside the Isaac container (no animasim import required).
-GAIT_X = 2.0
+# Walk cycle period derived from a "no foot slide" assumption: one cycle of the Walk
+# clip covers one stride, and a stride is a fixed fraction of body length. So
+#     cycle_period = STRIDE_FACTOR * body_length / walking_speed
+# Smaller bodies → shorter cycles, and the user-tunable ``--speed`` scales the whole
+# herd uniformly. STRIDE_FACTOR≈0.5 (a half-body-length stride per cycle) lines up
+# with Alexander's quadruped-locomotion biomechanics for walking gaits.
+STRIDE_FACTOR = 0.524
 BODY_LENGTH_M = {
     "alpaca": 1.33, "bull": 2.86, "cow": 2.64, "deer": 1.56, "donkey": 1.68,
     "fox": 0.93, "horse": 2.44, "horse_white": 2.44, "husky": 0.96,
@@ -148,10 +150,11 @@ def _set_pos(stage, rig_path: str, x: float, y: float) -> None:
             return
 
 
-def _walk_cycles(animal: str, loop_t: float) -> int:
-    """Number of Walk cycles for `animal` to fit in `loop_t` seconds, derived from its
-    body length so that smaller animals cycle proportionately faster."""
-    period = BODY_LENGTH_M[animal] / GAIT_X
+def _walk_cycles(animal: str, loop_t: float, walking_speed: float) -> int:
+    """Number of Walk cycles for `animal` to fit in `loop_t` seconds, computed from
+    its body length and the herd's walking speed via STRIDE_FACTOR so that one cycle
+    covers a body-length-proportional stride at the given speed (no foot slide)."""
+    period = STRIDE_FACTOR * BODY_LENGTH_M[animal] / max(walking_speed, 1e-6)
     return max(1, round(loop_t / period))
 
 
@@ -213,7 +216,8 @@ def main() -> None:
     for animal, _x, _y in grid:
         prim = _bind_clip_under(stage, f"/World/Menagerie/{animal}", CLIP)
         if prim is not None:
-            _rebake_walk_to_loop(prim, _walk_cycles(animal, loop_t), loop_t, tps)
+            n = _walk_cycles(animal, loop_t, args.speed)
+            _rebake_walk_to_loop(prim, n, loop_t, tps)
 
     world.reset()
     timeline = omni.timeline.get_timeline_interface()
