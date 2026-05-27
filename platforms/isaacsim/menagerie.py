@@ -76,7 +76,7 @@ parser = argparse.ArgumentParser(description="Render the AnimaSim menagerie in I
 parser.add_argument("--time", type=float, default=0.5, help="Timeline time (s) for the still.")
 parser.add_argument("--record", action="store_true", help="Capture a frame sequence.")
 parser.add_argument("--fps", type=int, default=30, help="Capture frame rate.")
-parser.add_argument("--seconds", type=float, default=4.0, help="Recording length (s).")
+parser.add_argument("--seconds", type=float, default=8.0, help="Recording length (s).")
 parser.add_argument("--speed", type=float, default=0.7, help="March speed along +X (m/s).")
 parser.add_argument("--windowed", action="store_true")
 parser.add_argument("--screenshot", default=str(OUT / "menagerie.png"))
@@ -249,16 +249,21 @@ def main() -> None:
         frames.mkdir(parents=True, exist_ok=True)
         for old in frames.glob("menagerie_*.png"):
             old.unlink()
-        # Centre the march on the rest grid: at t=0 the herd starts left of rest, at
-        # t=seconds it ends the same distance right of rest.
-        _march(-args.speed * args.seconds / 2)
+        # Bias the march toward the "back" half of the path so the smaller animals
+        # (which sit ahead of the rest of the herd along +X) stay in frame instead of
+        # walking past the camera by the end of the gif. At t=0 the herd is at
+        # START_BIAS * walk_distance behind its rest grid; at t=seconds it ends at
+        # (1-START_BIAS) * walk_distance ahead.
+        START_BIAS = 0.75
+        start_offset = -args.speed * args.seconds * START_BIAS
+        _march(start_offset)
         for _ in range(20):  # let the new starting pose settle
             simulation_app.update()
         n = int(args.fps * args.seconds)
         for f in range(n):
             t = f / args.fps
             _scrub(timeline, t, loop_t)
-            _march(args.speed * (t - args.seconds / 2))
+            _march(start_offset + args.speed * t)
             for _ in range(2):
                 simulation_app.update()
             png_path = str(frames / f"menagerie_{f:04d}.png")

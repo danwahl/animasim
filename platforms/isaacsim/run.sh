@@ -53,6 +53,8 @@ case "$cmd" in
     spawn)   run_py /work/platforms/isaacsim/spawn_deer.py "$@" ;;
     menagerie)
         run_py /work/platforms/isaacsim/menagerie.py "$@"
+        # menagerie.py captures at 30 fps; the mp4 keeps 30, the gif decimates to 15
+        # via its palette filter to keep the file size sane.
         if [[ " $* " == *" --record "* ]]; then
             out="$HERE/out"; frames="$out/frames"
             ffmpeg -loglevel error -y -framerate 30 -i "$frames/menagerie_%04d.png" \
