@@ -4,8 +4,9 @@
 #   ./run.sh convert [animal]   # <animal>.glb -> <animal>.usd (preserves all clips); default deer
 #   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
 #   ./run.sh pilot              # play a clip and drive the deer along a path
+#   ./run.sh menagerie          # all 12 animals in a row, each in a different clip
 #
-# Append --windowed to spawn/pilot for an interactive session (needs display/livestream).
+# Append --windowed to spawn/pilot/menagerie for an interactive session (needs display/livestream).
 #
 # Image: NVIDIA's Isaac Sim container from NGC. Pull it once (free NGC account, accept the
 # Isaac Sim license), then this script just runs it:
@@ -50,6 +51,18 @@ case "$cmd" in
             "/work/assets/generated/usd/animals/${animal}/${animal}.usd"
         ;;
     spawn)   run_py /work/platforms/isaacsim/spawn_deer.py "$@" ;;
+    menagerie)
+        run_py /work/platforms/isaacsim/menagerie.py "$@"
+        if [[ " $* " == *" --record "* ]]; then
+            out="$HERE/out"; frames="$out/frames"
+            ffmpeg -loglevel error -y -framerate 30 -i "$frames/menagerie_%04d.png" \
+                   -vf format=yuv420p -c:v libx264 -movflags +faststart "$out/menagerie.mp4"
+            ffmpeg -loglevel error -y -framerate 30 -i "$frames/menagerie_%04d.png" \
+                   -vf "fps=15,scale=560:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=64[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5" \
+                   "$out/menagerie.gif"
+            echo "wrote $out/menagerie.{mp4,gif}"
+        fi
+        ;;
     pilot)
         run_py /work/platforms/isaacsim/pilot_deer.py "$@"
         # --record wrote PNG frames; stitch them into mp4/gif with the host's ffmpeg.
@@ -63,5 +76,5 @@ case "$cmd" in
             echo "wrote $out/deer_pilot.{mp4,gif}"
         fi
         ;;
-    *)       echo "usage: $0 {convert|spawn|pilot} [args]" >&2; exit 2 ;;
+    *)       echo "usage: $0 {convert|spawn|pilot|menagerie} [args]" >&2; exit 2 ;;
 esac
