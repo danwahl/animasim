@@ -14,6 +14,10 @@ import sys
 import bpy
 import mathutils
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "src", "animasim", "blender"))
+from rig import weld_bone_parented_meshes  # noqa: E402
+
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument("--src", required=True)
@@ -36,14 +40,29 @@ def mesh_bbox(obj):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=args.src)  # Blender stands the Y-up source up to Z-up
 
-# A static prop is geometry only; drop the armature (else UE imports a skeletal mesh).
+# Rebind any rigidly bone-parented mesh (the stag's antlers) as a weight-1 skin of its bone, so
+# it's carried + correctly placed here and a future skinned CARLA export would animate it.
+weld_bone_parented_meshes()
+
+# A static prop is geometry only at rest pose: bake every mesh to world space, merge them into
+# one, then drop the armature (else UE imports a skeletal mesh). For a single-mesh animal this
+# bakes an identity transform (a no-op) and skips the join.
+meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+bpy.ops.object.select_all(action="DESELECT")
+for m in meshes:
+    m.modifiers.clear()
+    world = m.matrix_world.copy()
+    m.parent = None
+    m.matrix_world = world
+    m.select_set(True)
+bpy.context.view_layer.objects.active = meshes[0]
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+if len(meshes) > 1:
+    bpy.ops.object.join()
+mesh = bpy.context.view_layer.objects.active
 for obj in list(bpy.data.objects):
     if obj.type == "ARMATURE":
         bpy.data.objects.remove(obj, do_unlink=True)
-mesh = next(o for o in bpy.data.objects if o.type == "MESH")
-mesh.modifiers.clear()
-mesh.parent = None
-mesh.matrix_world = mathutils.Matrix()
 
 # Rename materials whose source names CARLA's prop importer rejects (substring "light"
 # or "sign", case-insensitive — known to hit the Quaternius hoofed-rig materials). The

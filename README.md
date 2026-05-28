@@ -42,7 +42,7 @@ validators, MuJoCo) runs in the **uv** environment.
 | Simulator | Deer |
 |:---------:|:-----|
 | **Isaac Sim** | ![12 animals marching in Isaac Sim](docs/images/isaac_menagerie.gif) |
-| **CARLA** | ![Deer in CARLA](docs/images/carla_deer.png) |
+| **CARLA** | ![12 animals in CARLA](docs/images/carla_menagerie.png) |
 | **MuJoCo** | ![12 animals in MuJoCo](docs/images/mujoco_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
