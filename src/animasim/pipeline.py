@@ -136,14 +136,17 @@ _OSGCONV_ORIENT = "90-0,0,1"
 
 def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
     """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work). Applies
-    real-world scale so the .osgb consumer (esmini) doesn't need scaleMode=ModelToBB."""
+    real-world scale so the .osgb consumer (esmini) doesn't need scaleMode=ModelToBB.
+    ``--use-world-frame`` scales around world origin instead of the bounding-sphere centre,
+    so the source's feet-at-y=0 land at z=0 in the osgb (no float above the ground)."""
     _ensure_image()
     root = config.REPO_ROOT
     src = f"/work/{obj_path.relative_to(root)}"
     dst = f"/work/{osgb_path.relative_to(root)}"
     subprocess.run(
         ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE,
-         "osgconv", "-o", _OSGCONV_ORIENT, "-s", f"{scale},{scale},{scale}", src, dst],
+         "osgconv", "-o", _OSGCONV_ORIENT, "--use-world-frame",
+         "-s", f"{scale},{scale},{scale}", src, dst],
         check=True,
     )
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
