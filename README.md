@@ -1,6 +1,6 @@
 # AnimaSim
 
-Animal models and animations for robotics/AV simulators — **esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA** — which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports an open animal pack into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
+A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports an open animal pack into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
 
 All 12 animals are ported to every platform and spawn through each one's idiomatic mechanism (esmini catalog, MuJoCo include, Isaac USD, CARLA blueprint). **Deer** is the worked example with a runnable scene per platform; the rest are discoverable and render together as a menagerie (see the gallery).
 
@@ -69,4 +69,4 @@ The pipeline is data-driven: add an entry to the registry in [`src/animasim/conf
 
 ## License & assets
 
-Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are from the Quaternius "Ultimate Animated Animals" pack, released under CC0 (public domain); they are vendored and redistributed here under those terms.
+Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are from the Quaternius "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), released under CC0 (public domain); they are vendored and redistributed here under those terms.
