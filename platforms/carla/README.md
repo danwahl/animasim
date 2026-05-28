@@ -1,17 +1,10 @@
 # AnimaSim — CARLA
 
-All 12 animals as CARLA **static props** (`static.prop.{alpaca,bull,cow,deer,donkey,horse,
-horse_white,stag,fox,husky,shibainu,wolf}`), packaged as a drop-in **standalone asset
-package** (`AnimaSim-0.9.16.tar.gz`).
+All 12 animals as CARLA **static props** (`static.prop.{alpaca,bull,cow,deer,donkey,horse,horse_white,stag,fox,husky,shibainu,wolf}`), packaged as a drop-in **standalone asset package** (`AnimaSim-0.9.16.tar.gz`).
 
-CARLA can't ingest a new mesh at runtime: an FBX has to be *cooked* into an Unreal asset by
-a CARLA build. But that build is a one-time cost, and its output is redistributable — so the
-deliverable here is the cooked `AnimaSim.tar.gz` that drops into a **prebuilt** CARLA with no
-build on the consumer's side, mirroring how the other platforms ship a ready `.osgb`/`.glb`/
-`.usd`.
+CARLA can't ingest a new mesh at runtime: an FBX has to be *cooked* into an Unreal asset by a CARLA build. But that build is a one-time cost, and its output is redistributable — so the deliverable here is the cooked `AnimaSim.tar.gz` that drops into a **prebuilt** CARLA with no build on the consumer's side, mirroring how the other platforms ship a ready `.osgb`/`.glb`/`.usd`.
 
-This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is mature (see
-*UE5 / 0.10* below).
+This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is mature (see *UE5 / 0.10* below).
 
 ## Files
 
@@ -30,8 +23,7 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 | **2. Cook** the animals → `AnimaSim.tar.gz` | you | the Phase-1 build (headless) |
 | **3. Consume**: drop the package into a prebuilt CARLA, spawn | anyone | nothing (public image) |
 
-Phases 1–2 happen once and produce a committed artifact; Phase 3 is all a downstream user
-ever does.
+Phases 1–2 happen once and produce a committed artifact; Phase 3 is all a downstream user ever does.
 
 ### Phase 0 — prep the asset (no CARLA needed)
 
@@ -40,34 +32,23 @@ BLENDER=/path/to/blender bash platforms/carla/prep.sh             # all 12 anima
 BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific animals
 ```
 
-Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet,
-materials preserved, skeleton dropped — a static mesh) and assembles the import tree at
-`platforms/carla/out/import/AnimaSim/`. Only the deer's source FBX is vendored; for the
-other 11 animals point `ANIMASIM_SOURCE_PACK` at the Quaternius pack on disk. The generated
-FBXs are committed, so this only reruns when the source changes.
+Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped — a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. Only the deer's source FBX is vendored; for the other 11 animals point `ANIMASIM_SOURCE_PACK` at the Quaternius pack on disk. The generated FBXs are committed, so this only reruns when the source changes.
 
 ### Phase 1 — build a CARLA cooker
 
-Get UE 4.26 access (a [GitHub account linked to Epic](https://www.unrealengine.com/en-US/ue4-on-github)),
-then either build from source ([build_linux](https://carla.readthedocs.io/en/latest/build_linux/))
-or build the Docker images ([build_docker_unreal](https://carla.readthedocs.io/en/latest/build_docker_unreal/)).
-The Docker route is preferred here — it keeps the engine off the host (project convention)
-and gives a clean headless cook in Phase 2.
+Get UE 4.26 access (a [GitHub account linked to Epic](https://www.unrealengine.com/en-US/ue4-on-github)), then either build from source ([build_linux](https://carla.readthedocs.io/en/latest/build_linux/)) or build the Docker images ([build_docker_unreal](https://carla.readthedocs.io/en/latest/build_docker_unreal/)). The Docker route is preferred here — it keeps the engine off the host (project convention) and gives a clean headless cook in Phase 2.
 
-Before building, apply our one-line patch to the CARLA checkout's `Util/BuildTools/Import.py`
-so the cook bakes single-mesh FBXs into the asset path the manifest expects:
+Before building, apply our one-line patch to the CARLA checkout's `Util/BuildTools/Import.py` so the cook bakes single-mesh FBXs into the asset path the manifest expects:
 
 ```bash
 bash platforms/carla/patch_carla_import.sh /path/to/carla
 ```
 
-Skipping this step makes spawns fail silently with `RuntimeError: Unknown error while
-trying to spawn actor` once the package is loaded.
+Skipping this step makes spawns fail silently with `RuntimeError: Unknown error while trying to spawn actor` once the package is loaded.
 
 ### Phase 2 — cook the standalone package
 
-With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assembled import
-tree:
+With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assembled import tree:
 
 ```bash
 ./docker_tools.py \
@@ -76,9 +57,7 @@ tree:
     --packages AnimaSim
 ```
 
-(Native equivalent on a source build: copy the tree into `carla/Import/`, then
-`make import && make package ARGS="--packages=AnimaSim"`.) Either produces
-`AnimaSim*.tar.gz`. Commit it to the repo so consumers skip Phases 0–2:
+(Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz`. Commit it to the repo so consumers skip Phases 0–2:
 
 ```bash
 cp /path/to/dist/AnimaSim*.tar.gz assets/generated/carla/AnimaSim-0.9.16.tar.gz
@@ -87,8 +66,7 @@ git add assets/generated/carla/AnimaSim-0.9.16.tar.gz   # Git LFS
 
 ### Phase 3 — consume in a prebuilt CARLA
 
-No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16`
-image or a release package):
+No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package):
 
 ```bash
 cp assets/generated/carla/AnimaSim-0.9.16.tar.gz "$CARLA_ROOT/Import/"
@@ -99,34 +77,20 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- All 12 animals are **static** props — they carry no skeletal animation (CARLA animation
-  is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
-- The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation —
-  CARLA has no animal class, so this is the closest fit.
+- All 12 animals are **static** props — they carry no skeletal animation (CARLA animation is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
+- The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation — CARLA has no animal class, so this is the closest fit.
 
 ## Animation roadmap
 
-CARLA's Python API only exposes skeletal animation through `walker.pedestrian.*`, which is
-biped-only. Two follow-up tiers from here:
+CARLA's Python API only exposes skeletal animation through `walker.pedestrian.*`, which is biped-only. Two follow-up tiers from here:
 
-- **Tier 2 — `walker.pedestrian.deer` variant.** Content-only (no engine fork): author a
-  UE Blueprint that derives from CARLA's walker `Character`, swap in our SkeletalMesh + a
-  quadruped AnimBP driven by movement speed. Buys spawn + `WalkerControl(direction, speed)`
-  + likely the AI nav-mesh controller. Semantic-seg class is wrong (tagged Pedestrian).
-- **Tier 3 — `walker.animal.deer` family.** New actor class, AI controller, semantic tag,
-  Python binding in CARLA's C++ side. Full parity with pedestrians including correct
-  perception labels. CARLA fork + upstream PR.
+- **Tier 2 — `walker.pedestrian.deer` variant.** Content-only (no engine fork): author a UE Blueprint that derives from CARLA's walker `Character`, swap in our SkeletalMesh + a quadruped AnimBP driven by movement speed. Buys spawn + `WalkerControl(direction, speed)` + likely the AI nav-mesh controller. Semantic-seg class is wrong (tagged Pedestrian).
+- **Tier 3 — `walker.animal.deer` family.** New actor class, AI controller, semantic tag, Python binding in CARLA's C++ side. Full parity with pedestrians including correct perception labels. CARLA fork + upstream PR.
 
 ## UE5 / 0.10 (future work)
 
-CARLA 0.10 (UE 5.5) has a nicer renderer but its scriptable import is disabled — `make
-import` is gone in the CMake migration ([#8601](https://github.com/carla-simulator/carla/issues/8601)),
-and prop authoring is currently an in-editor drag-and-drop, with no standalone-package cook
-confirmed. So 0.10 can't yet produce the drop-in deliverable above. Two follow-ups: validate
-the editor import path on 0.10, and watch for the cook pipeline returning so the same
-`AnimaSim` package can target UE5.
+CARLA 0.10 (UE 5.5) has a nicer renderer but its scriptable import is disabled — `make import` is gone in the CMake migration ([#8601](https://github.com/carla-simulator/carla/issues/8601)), and prop authoring is currently an in-editor drag-and-drop, with no standalone-package cook confirmed. So 0.10 can't yet produce the drop-in deliverable above. Two follow-ups: validate the editor import path on 0.10, and watch for the cook pipeline returning so the same `AnimaSim` package can target UE5.
 
 ## Reusing the OpenSCENARIO scene
 
-CARLA's ScenarioRunner consumes OpenSCENARIO, so `platforms/esmini/scenarios/deer_crossing.xosc`
-can be adapted to drive the deer in CARLA once the prop exists — a natural follow-up.
+CARLA's ScenarioRunner consumes OpenSCENARIO, so `platforms/esmini/scenarios/deer_crossing.xosc` can be adapted to drive the deer in CARLA once the prop exists — a natural follow-up.

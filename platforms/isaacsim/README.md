@@ -1,7 +1,6 @@
 # AnimaSim — Isaac Sim
 
-The deer as an animated USD (UsdSkel) in [Isaac Sim](https://developer.nvidia.com/isaac/sim),
-spawned and "piloted" on a ground plane.
+The deer as an animated USD (UsdSkel) in [Isaac Sim](https://developer.nvidia.com/isaac/sim), spawned and "piloted" on a ground plane.
 
 ## Files
 
@@ -15,21 +14,17 @@ spawned and "piloted" on a ground plane.
 
 ## Getting the Isaac Sim image
 
-The scripts run inside NVIDIA's stock **Isaac Sim** container. Pull it once from NGC
-(free account, accept the Isaac Sim license):
+The scripts run inside NVIDIA's stock **Isaac Sim** container. Pull it once from NGC (free account, accept the Isaac Sim license):
 
 ```bash
 docker pull nvcr.io/nvidia/isaac-sim:6.0.0-dev2
 ```
 
-Any recent `isaac-sim` tag works; override with `ISAAC_IMAGE=<repo:tag> ./run.sh ...`. We
-don't ship a Dockerfile here because the base is NVIDIA's licensed image — you pull it
-directly rather than rebuild it. An NVIDIA GPU is required.
+Any recent `isaac-sim` tag works; override with `ISAAC_IMAGE=<repo:tag> ./run.sh ...`. We don't ship a Dockerfile here because the base is NVIDIA's licensed image — you pull it directly rather than rebuild it. An NVIDIA GPU is required.
 
 ## Run (local NVIDIA GPU)
 
-Nothing is installed on the host; the engine runs in the container. First launch is slow
-(Isaac compiles shaders; the cache persists in named volumes for later runs).
+Nothing is installed on the host; the engine runs in the container. First launch is slow (Isaac compiles shaders; the cache persists in named volumes for later runs).
 
 ```bash
 uv run animasim convert deer          # produce assets/generated/glb/deer.glb
@@ -51,13 +46,8 @@ uv run animasim validate deer         # checks the USD has one SkelAnimation pri
 
 ## Animation architecture
 
-Isaac's built-in human-character system is biped-only, so animals use **UsdSkel + the
-animation timeline** directly. All 12 Quaternius animals share one skeleton
-(`AnimalArmature`) and clip set per rig variant (hoofed = 13 clips, canine = 12).
+Isaac's built-in human-character system is biped-only, so animals use **UsdSkel + the animation timeline** directly. All 12 Quaternius animals share one skeleton (`AnimalArmature`) and clip set per rig variant (hoofed = 13 clips, canine = 12).
 
 ## Notes & future work
 
-- **Future work:** a richer behaviour/command layer (a quadruped "actor framework"
-  analogous to IRA, but non-biped); a truly shared skeleton + animation-library USD reused
-  across all animals; and a physics-articulated animal (joints + actuators, RL-controllable
-  like the ANYmal/Spot robots) — a distinct effort from skeletal animation.
+- **Future work:** a richer behaviour/command layer (a quadruped "actor framework" analogous to IRA, but non-biped); a truly shared skeleton + animation-library USD reused across all animals; and a physics-articulated animal (joints + actuators, RL-controllable like the ANYmal/Spot robots) — a distinct effort from skeletal animation.

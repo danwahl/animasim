@@ -1,17 +1,8 @@
 # AnimaSim
 
-Animal models and animations for robotics/AV simulators — **esmini**, **MuJoCo**,
-**Isaac Sim**, and **CARLA** — which today ship almost no animal assets. When animals are
-missing from the asset libraries, they tend to be left out of the algorithms engineers
-build and the scenarios regulators design, even though real-world deer-on-highway and
-dog-in-driveway interactions are common. AnimaSim ports an open animal pack into these
-platforms with a small, dockerized conversion pipeline plus a runnable example per
-platform.
+Animal models and animations for robotics/AV simulators — **esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA** — which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports an open animal pack into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
 
-All 12 animals are ported to every platform and spawn through each one's idiomatic
-mechanism (esmini catalog, MuJoCo include, Isaac USD, CARLA blueprint). **Deer** is the
-worked example with a runnable scene per platform; the rest are discoverable and render
-together as a menagerie (see the gallery).
+All 12 animals are ported to every platform and spawn through each one's idiomatic mechanism (esmini catalog, MuJoCo include, Isaac USD, CARLA blueprint). **Deer** is the worked example with a runnable scene per platform; the rest are discoverable and render together as a menagerie (see the gallery).
 
 ## Quickstart
 
@@ -37,8 +28,7 @@ uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,metadat
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; all 12 as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
 | **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | all 12 as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
 
-Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI,
-validators, MuJoCo) runs in the **uv** environment.
+Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI, validators, MuJoCo) runs in the **uv** environment.
 
 ## Gallery
 
@@ -49,13 +39,11 @@ validators, MuJoCo) runs in the **uv** environment.
 | **MuJoCo** | ![12 animals in MuJoCo](docs/images/mujoco_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
-Isaac Sim and MuJoCo show all 12 animals together; esmini shows the deer crossing a road.
-Each platform's README has the commands to reproduce its clip.
+Isaac Sim and MuJoCo show all 12 animals together; esmini shows the deer crossing a road. Each platform's README has the commands to reproduce its clip.
 
 ## Animation fidelity
 
-The source models share one skeleton and carry ~13 animation clips each (Idle, Walk,
-Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
+The source models share one skeleton and carry ~13 animation clips each (Idle, Walk, Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
 
 | Target | Skinned animation | Clips |
 |--------|-------------------|-------|
@@ -77,13 +65,8 @@ docker/             pipeline (osgconv) and esmini images
 
 ## Adding an animal
 
-The pipeline is data-driven: add an entry to the registry in
-[`src/animasim/config.py`](src/animasim/config.py) (name, source file, height, bbox, rig
-variant) and run `uv run animasim convert <animal>`. No code changes required. Converting
-an animal not already vendored needs the source pack via `ANIMASIM_SOURCE_PACK`.
+The pipeline is data-driven: add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source file, height, bbox, rig variant) and run `uv run animasim convert <animal>`. No code changes required. Converting an animal not already vendored needs the source pack via `ANIMASIM_SOURCE_PACK`.
 
 ## License & assets
 
-Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are from the
-Quaternius "Ultimate Animated Animals" pack, released under CC0 (public domain); they are
-vendored and redistributed here under those terms.
+Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are from the Quaternius "Ultimate Animated Animals" pack, released under CC0 (public domain); they are vendored and redistributed here under those terms.
