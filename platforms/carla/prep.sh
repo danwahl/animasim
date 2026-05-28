@@ -7,8 +7,7 @@
 #   bash prep.sh                 # all 12 animals from the registry
 #   bash prep.sh deer wolf       # specific animals
 #
-# Source FBXs come from assets/source/fbx/<Stem>.fbx (vendored) or
-# $ANIMASIM_SOURCE_PACK/FBX/<Stem>.fbx (a Quaternius pack you have on disk). Output:
+# Source FBXs come from assets/source/fbx/<Stem>.fbx (all 12 vendored). Output:
 # assets/generated/fbx/<animal>.fbx (committed) + platforms/carla/out/import/AnimaSim/
 # (the import tree, gitignored). Cooking the tree into a drop-in package needs a CARLA
 # build — see README.md.
@@ -47,12 +46,9 @@ for animal in "${SELECTED[@]}"; do
     fi
     stem=$(cut -f2 <<<"$row")
     height=$(cut -f3 <<<"$row")
-    if [ -f "$REPO/assets/source/fbx/$stem.fbx" ]; then
-        src="$REPO/assets/source/fbx/$stem.fbx"
-    elif [ -n "${ANIMASIM_SOURCE_PACK:-}" ] && [ -f "$ANIMASIM_SOURCE_PACK/FBX/$stem.fbx" ]; then
-        src="$ANIMASIM_SOURCE_PACK/FBX/$stem.fbx"
-    else
-        echo "  $animal: source FBX ($stem.fbx) not found in vendored or \$ANIMASIM_SOURCE_PACK/FBX/" >&2
+    src="$REPO/assets/source/fbx/$stem.fbx"
+    if [ ! -f "$src" ]; then
+        echo "  $animal: source FBX not vendored at assets/source/fbx/$stem.fbx; import it first (see README)" >&2
         continue
     fi
     fbx="$REPO/assets/generated/fbx/$animal.fbx"

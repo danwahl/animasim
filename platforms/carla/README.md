@@ -32,7 +32,7 @@ BLENDER=/path/to/blender bash platforms/carla/prep.sh             # all 12 anima
 BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific animals
 ```
 
-Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped — a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. Only the deer's source FBX is vendored; for the other 11 animals point `ANIMASIM_SOURCE_PACK` at the Quaternius pack on disk. The generated FBXs are committed, so this only reruns when the source changes.
+Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped — a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. All 12 source FBXs are vendored, so this runs offline; the generated FBXs are committed too, so it only reruns when the source changes.
 
 ### Phase 1 — build a CARLA cooker
 

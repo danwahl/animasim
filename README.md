@@ -65,7 +65,7 @@ docker/             pipeline (osgconv) and esmini images
 
 ## Adding an animal
 
-The pipeline is data-driven: add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source file, height, bbox, rig variant) and run `uv run animasim convert <animal>`. No code changes required. Converting an animal not already vendored needs the source pack via `ANIMASIM_SOURCE_PACK`.
+The pipeline is data-driven: add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source file, height, bbox, rig variant) and run `uv run animasim convert <animal>`. No code changes required. All 12 animals ship with their source files vendored; importing a *new* animal beyond them is the only step that needs the original pack — point `ANIMASIM_SOURCE_PACK` at it (or pass `--source`) and `convert` vendors its source on the way.
 
 ## License & assets
 
