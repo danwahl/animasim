@@ -18,6 +18,7 @@ The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/obj/<Stem>.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -60,13 +61,57 @@ def _ensure_vendored(animal: Animal, kind: str, override: Path | None) -> Path:
 # --- conversion steps --------------------------------------------------------------
 
 
+_BLENDER_EXPORT_GLB = Path(__file__).resolve().parent / "blender" / "export_glb.py"
+
+
+def _blender_bin() -> str:
+    """Locate Blender for the re-rig step: $BLENDER, else `blender` on PATH."""
+    cand = os.environ.get("BLENDER", "blender")
+    if shutil.which(cand) or Path(cand).expanduser().exists():
+        return cand
+    raise FileNotFoundError(
+        f"Blender not found ({cand!r}); needed to re-rig a bone-parented mesh. Install it "
+        "or set BLENDER=/path/to/blender."
+    )
+
+
+def _needs_rig_normalize(gltf) -> bool:
+    """True if the glTF is skinned yet a mesh primitive carries no skin weights — i.e. a
+    rigidly bone-parented accessory (the stag's antlers) our skinned exports would otherwise
+    leave un-animated. Such animals are re-rigged in Blender; the rest take the fast path."""
+    if not gltf.skins:
+        return False
+    return any(
+        prim.attributes is None or prim.attributes.JOINTS_0 is None
+        for mesh in gltf.meshes
+        for prim in mesh.primitives
+    )
+
+
 def _gltf_to_glb(src_gltf: Path, dst_glb: Path, scale: float) -> None:
     """Repackage a (self-contained) .gltf into a binary .glb. Multiplies the scene's root
     node scale by `scale` so the glb (and anything derived from it, like Isaac's USD) is
-    already at real-world size — no downstream scale step needed. Preserves all clips."""
+    already at real-world size — no downstream scale step needed. Preserves all clips.
+
+    Animals whose source has a rigidly bone-parented mesh (the stag's antlers) are first
+    re-rigged through Blender (weld it into the skin) so the skeleton drives it; the reloaded
+    glb is then scaled here exactly like every other animal's."""
+    import tempfile
+
     from pygltflib import GLTF2, BufferFormat
 
     gltf = GLTF2().load(str(src_gltf))
+    if _needs_rig_normalize(gltf):
+        with tempfile.TemporaryDirectory() as tmp:
+            rerigged = Path(tmp) / f"{src_gltf.stem}.glb"
+            subprocess.run(
+                [_blender_bin(), "--background", "--factory-startup",
+                 "--python", str(_BLENDER_EXPORT_GLB), "--",
+                 "--src", str(src_gltf), "--dst", str(rerigged)],
+                check=True,
+            )
+            gltf = GLTF2().load(str(rerigged))
+        _log(f"glb  : re-rigged bone-parented mesh in {src_gltf.stem} via Blender")
     for scene in gltf.scenes:
         for node_idx in scene.nodes:
             node = gltf.nodes[node_idx]
