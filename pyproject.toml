@@ -1,6 +1,6 @@
 [project]
 name = "animasim"
-version = "0.1.0"
+version = "0.1.1"
 description = "Animal models and animations for robotics simulators (esmini, MuJoCo, Isaac Sim, CARLA)."
 readme = "README.md"
 license = "MIT"

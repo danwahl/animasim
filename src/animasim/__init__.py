@@ -1,3 +1,3 @@
 """AnimaSim: animal assets for robotics simulators."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
