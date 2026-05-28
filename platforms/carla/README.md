@@ -23,7 +23,7 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 | **2. Cook** the animals → `AnimaSim.tar.gz` | you | the Phase-1 build (headless) |
 | **3. Consume**: drop the package into a prebuilt CARLA, spawn | anyone | nothing (public image) |
 
-Phases 1–2 happen once and produce a committed artifact; Phase 3 is all a downstream user ever does.
+Phases 1–2 happen once and produce a release artifact; Phase 3 is all a downstream user ever does.
 
 ### Phase 0 — prep the asset (no CARLA needed)
 
@@ -57,19 +57,19 @@ With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assemb
     --packages AnimaSim
 ```
 
-(Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz`. Commit it to the repo so consumers skip Phases 0–2:
+(Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz`. It's large (~240 MB), so it ships as a **GitHub Release asset** rather than in the repo — attach it to the release so consumers skip Phases 0–2:
 
 ```bash
-cp /path/to/dist/AnimaSim*.tar.gz assets/generated/carla/AnimaSim-0.9.16.tar.gz
-git add assets/generated/carla/AnimaSim-0.9.16.tar.gz   # Git LFS
+gh release upload v0.1.0 /path/to/dist/AnimaSim-0.9.16.tar.gz
 ```
 
 ### Phase 3 — consume in a prebuilt CARLA
 
-No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package):
+No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package). Download the cooked package from the release, then import it:
 
 ```bash
-cp assets/generated/carla/AnimaSim-0.9.16.tar.gz "$CARLA_ROOT/Import/"
+gh release download v0.1.0 -p 'AnimaSim-0.9.16.tar.gz'   # or grab it from the Releases page
+cp AnimaSim-0.9.16.tar.gz "$CARLA_ROOT/Import/"
 cd "$CARLA_ROOT" && ./ImportAssets.sh        # ingests the cooked package
 ./CarlaUE4.sh                                 # start the server, then:
 python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
