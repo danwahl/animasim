@@ -8,7 +8,10 @@ dog-in-driveway interactions are common. AnimaSim ports an open animal pack into
 platforms with a small, dockerized conversion pipeline plus a runnable example per
 platform.
 
-Pilot animal: **Deer**. The pipeline handles all 12 animals in the pack via a registry.
+All 12 animals are ported to every platform and spawn through each one's idiomatic
+mechanism (esmini catalog, MuJoCo include, Isaac USD, CARLA blueprint). **Deer** is the
+worked example with a runnable scene per platform; the rest are discoverable and render
+together as a menagerie (see the gallery).
 
 ## Quickstart
 
@@ -22,37 +25,32 @@ uv run animasim validate deer       # check the generated artifacts
 Regenerate the assets (needs Docker for the `osgconv` step):
 
 ```bash
-uv run animasim convert deer        # -> assets/generated/deer/{deer.glb,deer.osgb,metadata.json}
+uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,metadata}/deer.*
 ```
 
 ## Platform support
 
 | Platform | Status | How it runs | Example |
 |----------|--------|-------------|---------|
-| **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane — [`platforms/mujoco`](platforms/mujoco) |
-| **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO) — [`platforms/esmini`](platforms/esmini) |
-| **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer — [`platforms/isaacsim`](platforms/isaacsim) |
-| **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | [`platforms/carla`](platforms/carla) |
+| **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; all 12 as `<include>` models — [`platforms/mujoco`](platforms/mujoco) |
+| **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO); all 12 in the catalog — [`platforms/esmini`](platforms/esmini) |
+| **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; all 12 as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
+| **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | all 12 as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
 
 Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI,
 validators, MuJoCo) runs in the **uv** environment.
 
 ## Gallery
 
-| Simulator | Deer |
+| Simulator | Menagerie |
 |:---------:|:-----|
 | **Isaac Sim** | ![12 animals marching in Isaac Sim](docs/images/isaac_menagerie.gif) |
 | **CARLA** | ![12 animals in CARLA](docs/images/carla_menagerie.png) |
 | **MuJoCo** | ![12 animals in MuJoCo](docs/images/mujoco_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](docs/images/esmini_deer.gif) |
 
-The Isaac Sim clip is all 12 animals marching together
-(`platforms/isaacsim/run.sh menagerie --record`, GPU), each Walk cycle paced relative to the
-animal's body length (the canines visibly cycle their legs faster than the horses). The
-single-deer pilot still runs at `platforms/isaacsim/run.sh pilot --record`. The esmini clip
-is rendered headlessly with **software GL** (`platforms/esmini/run.sh record`) — no GPU or
-X server needed; the car shows as a bounding box (no vehicle model on the path), the deer
-is the asset of interest.
+Isaac Sim and MuJoCo show all 12 animals together; esmini shows the deer crossing a road.
+Each platform's README has the commands to reproduce its clip.
 
 ## Animation fidelity
 
@@ -71,7 +69,7 @@ Gallop, Eating, …). Clips are preserved where the target supports skeletal ani
 
 ```
 assets/source/      vendored source (glTF/OBJ/FBX, Git LFS) — no dependency on upstream hosting
-assets/generated/   derived artifacts (glb, osgb, usd, metadata)
+assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata)
 src/animasim/       CLI + animal registry (config.py) + pipeline + validators
 platforms/<name>/   per-platform assets, example scene, and runner
 docker/             pipeline (osgconv) and esmini images

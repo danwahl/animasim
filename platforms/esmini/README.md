@@ -7,7 +7,7 @@ OpenSCENARIO / OpenDRIVE player.
 
 | File | Purpose |
 |------|---------|
-| `catalogs/AnimalCatalog.xosc` | Reusable asset library: the **deer** as an OpenSCENARIO `Pedestrian` with `pedestrianCategory="animal"`. |
+| `catalogs/AnimalCatalog.xosc` | Reusable asset library: all 12 animals as OpenSCENARIO `Pedestrian`s (`pedestrianCategory="animal"`). |
 | `scenarios/deer_crossing.xosc` | Example scene — a car approaches as the deer crosses the road. |
 | `roads/straight_500m.xodr` | A straight OpenDRIVE road. |
 | `run.sh` | Builds the esmini container and runs the scenario. |
@@ -16,9 +16,8 @@ OpenSCENARIO / OpenDRIVE player.
 
 Animals use OpenSCENARIO's first-class representation — a `Pedestrian` with
 `pedestrianCategory="animal"` — the same pattern esmini uses for its own bundled moose.
-`scaleMode="ModelToBB"` scales the (oversized) source model down to the real-world
-`BoundingBox`, so no manual scale factor is needed. Defining the deer in a **catalog** and
-referencing it from the scenario is esmini's idiomatic shared-asset mechanism.
+Defining the animals in a **catalog** and referencing them from a scenario is esmini's
+idiomatic shared-asset mechanism.
 
 ## Run
 
@@ -41,9 +40,4 @@ mounts the repo into the container.
   car arrives (~t=9 s) — a deer–vehicle conflict.
 - The car renders as a bounding box unless `car_white.osgb` is on esmini's model path; the
   deer is the asset of interest here.
-- esmini logs a benign `moose_cc0.osgb not located` line — that is esmini probing its
-  default pedestrian model; the deer object itself uses `deer.osgb`.
-- `./run.sh record` renders **headlessly with software GL** — a virtual display (Xvfb) plus
-  Mesa **llvmpipe** inside the container, so no GPU or host X server is needed. It runs
-  esmini windowed, captures frames with `--capture_screen`, and stitches them with ffmpeg.
-  The README gallery clip comes from this.
+- `./run.sh record` renders headlessly — no GPU or host X server needed.

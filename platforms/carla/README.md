@@ -18,16 +18,16 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 | File | Purpose |
 |------|---------|
 | `prep.sh` / `prep_fbx.py` | Bake the source FBX into a CARLA-ready static mesh and assemble the import package (needs Blender). |
-| `AnimaSim.json` | Package manifest: declares the `Deer` prop for CARLA's cooker. |
+| `AnimaSim.json` | Package manifest: declares all 12 props for CARLA's cooker. |
 | `patch_carla_import.sh` | One-line patch to a CARLA source checkout's `Import.py` (needed before Phase 1; see below). |
-| `spawn_deer.py` | Client script that spawns `static.prop.deer` once the package is imported. |
+| `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full 12-animal grid, once the package is imported. |
 
 ## The three phases
 
 | Phase | Who runs it | Needs |
 |-------|-------------|-------|
 | **1. Build** a CARLA cooker (once per machine) | you | Epic↔GitHub link, ~130 GB, hours |
-| **2. Cook** the deer → `AnimaSim.tar.gz` | you | the Phase-1 build (headless) |
+| **2. Cook** the animals → `AnimaSim.tar.gz` | you | the Phase-1 build (headless) |
 | **3. Consume**: drop the package into a prebuilt CARLA, spawn | anyone | nothing (public image) |
 
 Phases 1–2 happen once and produce a committed artifact; Phase 3 is all a downstream user
@@ -99,9 +99,8 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- All 12 animals are **static** props — like esmini and MuJoCo, they carry no skeletal
-  animation (the 12–13 clips per animal live in the `glb`/USD outputs). They spawn standing
-  on the ground because the origin is baked at the feet; set `--yaw` to face them.
+- All 12 animals are **static** props — they carry no skeletal animation (CARLA animation
+  is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
 - The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation —
   CARLA has no animal class, so this is the closest fit.
 
