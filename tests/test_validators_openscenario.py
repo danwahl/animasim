@@ -5,10 +5,12 @@ ESMINI = config.REPO_ROOT / "platforms" / "esmini"
 
 
 def test_esmini_xml_is_wellformed():
-    for rel in (
-        "scenarios/deer_crossing.xosc",
-        "catalogs/AnimalCatalog.xosc",
-        "roads/straight_500m.xodr",
+    scenarios = sorted((ESMINI / "scenarios").glob("*.xosc"))
+    assert scenarios, "no esmini scenarios found"
+    for path in (
+        *scenarios,
+        ESMINI / "catalogs" / "AnimalCatalog.xosc",
+        ESMINI / "roads" / "straight_500m.xodr",
     ):
-        ok, msg = osc.validate_xml_wellformed(ESMINI / rel)
+        ok, msg = osc.validate_xml_wellformed(path)
         assert ok, msg

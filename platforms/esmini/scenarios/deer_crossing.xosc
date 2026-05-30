@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AnimaSim example: a deer (OpenSCENARIO Pedestrian, category "animal") crosses a
-     straight road while a car approaches. The deer is defined in AnimalCatalog.xosc and
-     referenced here, demonstrating the reusable asset-library (catalog) pattern.
-     Run with platforms/esmini/run.sh. -->
+<!-- AnimaSim example: a deer crosses a highway and the ego car brakes for it. Adapted from
+     esmini's bundled alks_pedestrian.xosc by replacing the pedestrian with a deer from our
+     AnimalCatalog; the ego vehicle and its ALKS R157 braking controller are inlined so the
+     scenario depends only on our own catalog. The car model and textured road come from the
+     model pack baked into the esmini image.
+     Run with: platforms/esmini/run.sh -->
 <OpenSCENARIO>
-    <FileHeader revMajor="1" revMinor="1" date="2026-05-25T00:00:00"
-        description="Deer crossing a road" author="AnimaSim" />
-    <ParameterDeclarations />
+    <FileHeader revMajor="1" revMinor="1" date="2026-05-30T00:00:00"
+        description="Deer crossing a highway; ego ALKS controller brakes for the deer" author="AnimaSim" />
+    <ParameterDeclarations>
+        <ParameterDeclaration name="EgoSpeed" parameterType="double" value="16" />
+        <ParameterDeclaration name="EgoS" parameterType="double" value="32" />
+        <ParameterDeclaration name="PedestrianSpeed" parameterType="double" value="1.0" />
+        <ParameterDeclaration name="PedestrianS" parameterType="double" value="110" />
+    </ParameterDeclarations>
     <CatalogLocations>
         <PedestrianCatalog>
             <Directory path="../catalogs" />
@@ -14,7 +21,7 @@
     </CatalogLocations>
     <RoadNetwork>
         <LogicFile filepath="../roads/straight_500m.xodr" />
-        <!-- No SceneGraphFile: esmini generates the road model from the OpenDRIVE. -->
+        <!-- The road is generated from the OpenDRIVE and textured by the baked model pack. -->
     </RoadNetwork>
     <Entities>
         <ScenarioObject name="Ego">
@@ -35,6 +42,27 @@
                     <Property name="scaleMode" value="BBToModel" />
                 </Properties>
             </Vehicle>
+            <ObjectController>
+                <!-- UN R157 ALKS reference-driver controller: brakes for the deer ahead. -->
+                <Controller name="ALKS_R157SM_Controller">
+                    <Properties>
+                        <Property name="mode" value="override" />
+                        <Property name="logLevel" value="2" />
+                        <Property name="model" value="ReferenceDriver" />
+                        <Property name="cruise" value="false" />
+                        <Property name="cutInPerceptionDelayMode" value="Time" />
+                        <Property name="fullStop" value="true" />
+                        <Property name="alwaysTrigOnScenario" value="true" />
+                        <Property name="pedestrianRiskEvaluationTime" value="0.4" />
+                        <Property name="aebTTC" value="1.4" />
+                        <Property name="lateralTrigDistance" value="0.0" />
+                        <Property name="overlapTolerance" value="0.0" />
+                        <Property name="driverDeceleration" value="7.59294" />
+                        <Property name="aebDeceleration" value="8.3385" />
+                        <Property name="aebAvailable" value="true" />
+                    </Properties>
+                </Controller>
+            </ObjectController>
         </ScenarioObject>
         <ScenarioObject name="Deer">
             <CatalogReference catalogName="AnimalCatalog" entryName="deer" />
@@ -45,87 +73,90 @@
             <Actions>
                 <Private entityRef="Ego">
                     <PrivateAction>
+                        <TeleportAction>
+                            <Position>
+                                <LanePosition roadId="1" laneId="-1" offset="0" s="$EgoS" />
+                            </Position>
+                        </TeleportAction>
+                    </PrivateAction>
+                    <PrivateAction>
                         <LongitudinalAction>
                             <SpeedAction>
                                 <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0.0" />
                                 <SpeedActionTarget>
-                                    <AbsoluteTargetSpeed value="10" />
+                                    <AbsoluteTargetSpeed value="$EgoSpeed" />
                                 </SpeedActionTarget>
                             </SpeedAction>
                         </LongitudinalAction>
                     </PrivateAction>
                     <PrivateAction>
-                        <TeleportAction>
-                            <Position>
-                                <LanePosition roadId="1" laneId="-1" offset="0" s="0" />
-                            </Position>
-                        </TeleportAction>
+                        <ControllerAction>
+                            <ActivateControllerAction longitudinal="true" lateral="false" />
+                        </ControllerAction>
                     </PrivateAction>
                 </Private>
                 <Private entityRef="Deer">
                     <PrivateAction>
-                        <LongitudinalAction>
-                            <SpeedAction>
-                                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0.0" />
-                                <SpeedActionTarget>
-                                    <AbsoluteTargetSpeed value="0" />
-                                </SpeedActionTarget>
-                            </SpeedAction>
-                        </LongitudinalAction>
-                    </PrivateAction>
-                    <PrivateAction>
-                        <TeleportAction>
-                            <Position>
-                                <!-- roadside, north of the road, facing south (-y) to cross -->
-                                <WorldPosition x="90" y="6" z="0" h="4.712389" />
-                            </Position>
-                        </TeleportAction>
+                        <RoutingAction>
+                            <FollowTrajectoryAction>
+                                <Trajectory closed="false" name="deer_traj">
+                                    <ParameterDeclarations />
+                                    <Shape>
+                                        <Polyline>
+                                            <Vertex>
+                                                <Position>
+                                                    <WorldPosition x="${$PedestrianS}" y="-4.0" />
+                                                </Position>
+                                            </Vertex>
+                                            <Vertex>
+                                                <Position>
+                                                    <WorldPosition x="${$PedestrianS}" y="5.0" />
+                                                </Position>
+                                            </Vertex>
+                                            <Vertex>
+                                                <Position>
+                                                    <WorldPosition x="${$PedestrianS + 10}" y="5.0" />
+                                                </Position>
+                                            </Vertex>
+                                        </Polyline>
+                                    </Shape>
+                                </Trajectory>
+                                <TimeReference>
+                                    <None />
+                                </TimeReference>
+                                <TrajectoryFollowingMode followingMode="position" />
+                            </FollowTrajectoryAction>
+                        </RoutingAction>
                     </PrivateAction>
                 </Private>
             </Actions>
         </Init>
-        <Story name="DeerCrossingStory">
-            <Act name="DeerAct">
-                <ManeuverGroup maximumExecutionCount="1" name="DeerGroup">
+        <Story name="MyStory">
+            <ParameterDeclarations />
+            <Act name="CutInAndBrakeAct">
+                <ManeuverGroup maximumExecutionCount="1" name="MyManeuverGroup">
                     <Actors selectTriggeringEntities="false">
                         <EntityRef entityRef="Deer" />
                     </Actors>
-                    <Maneuver name="DeerCrossManeuver">
-                        <Event maximumExecutionCount="1" name="CrossEvent" priority="overwrite">
-                            <Action name="CrossAction">
+                    <Maneuver name="DeerWalkManeuver">
+                        <Event name="DeerWalkEvent" priority="overwrite">
+                            <Action name="DeerWalkAction">
                                 <PrivateAction>
-                                    <RoutingAction>
-                                        <FollowTrajectoryAction>
-                                            <Trajectory closed="false" name="DeerCrossTrajectory">
-                                                <ParameterDeclarations />
-                                                <Shape>
-                                                    <Polyline>
-                                                        <Vertex time="0">
-                                                            <Position>
-                                                                <WorldPosition x="90" y="6" z="0" h="4.712389" />
-                                                            </Position>
-                                                        </Vertex>
-                                                        <Vertex time="6">
-                                                            <Position>
-                                                                <WorldPosition x="90" y="-6" z="0" h="4.712389" />
-                                                            </Position>
-                                                        </Vertex>
-                                                    </Polyline>
-                                                </Shape>
-                                            </Trajectory>
-                                            <TimeReference>
-                                                <Timing domainAbsoluteRelative="relative" scale="1" offset="0" />
-                                            </TimeReference>
-                                            <TrajectoryFollowingMode followingMode="position" />
-                                        </FollowTrajectoryAction>
-                                    </RoutingAction>
+                                    <LongitudinalAction>
+                                        <SpeedAction>
+                                            <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0.0" />
+                                            <SpeedActionTarget>
+                                                <AbsoluteTargetSpeed value="$PedestrianSpeed" />
+                                            </SpeedActionTarget>
+                                        </SpeedAction>
+                                    </LongitudinalAction>
                                 </PrivateAction>
                             </Action>
                             <StartTrigger>
                                 <ConditionGroup>
-                                    <Condition name="CrossStart" delay="0" conditionEdge="none">
+                                    <Condition name="DeerWalkTrigger" delay="0" conditionEdge="none">
                                         <ByValueCondition>
-                                            <SimulationTimeCondition value="5" rule="greaterThan" />
+                                            <SimulationTimeCondition value="2" rule="greaterThan" />
                                         </ByValueCondition>
                                     </Condition>
                                 </ConditionGroup>
@@ -133,22 +164,15 @@
                         </Event>
                     </Maneuver>
                 </ManeuverGroup>
-                <StartTrigger>
-                    <ConditionGroup>
-                        <Condition name="ActStart" delay="0" conditionEdge="none">
-                            <ByValueCondition>
-                                <SimulationTimeCondition value="0" rule="greaterThan" />
-                            </ByValueCondition>
-                        </Condition>
-                    </ConditionGroup>
-                </StartTrigger>
+                <StartTrigger />
+                <StopTrigger />
             </Act>
         </Story>
         <StopTrigger>
             <ConditionGroup>
-                <Condition name="StopAt20s" delay="0" conditionEdge="rising">
+                <Condition name="stop_trigger" delay="0" conditionEdge="none">
                     <ByValueCondition>
-                        <SimulationTimeCondition value="20" rule="greaterThan" />
+                        <SimulationTimeCondition value="10" rule="greaterThan" />
                     </ByValueCondition>
                 </Condition>
             </ConditionGroup>

@@ -24,7 +24,7 @@ uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,metadat
 | Platform | Status | How it runs | Example |
 |----------|--------|-------------|---------|
 | **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; all 12 as `<include>` models — [`platforms/mujoco`](platforms/mujoco) |
-| **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a road (OpenSCENARIO); all 12 in the catalog — [`platforms/esmini`](platforms/esmini) |
+| **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a highway, ego brakes (OpenSCENARIO); all 12 in the catalog — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; all 12 as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
 | **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | all 12 as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
 
