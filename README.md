@@ -4,11 +4,27 @@ A standard set of animal models and animations for robotics/AV simulators (**esm
 
 All 12 animals are ported to every platform and spawn through each one's idiomatic mechanism (esmini catalog, MuJoCo include, Isaac USD, CARLA blueprint). **Deer** is the worked example with a runnable scene per platform; the rest are discoverable and render together as a menagerie (see the gallery).
 
-## Quickstart
+## Install
+
+`pip install animasim` ships the asset-locator API and CLI, with every generated artifact
+bundled in the wheel — resolve a path and hand it to your simulator:
+
+```python
+from animasim import get_mjcf, get_usd, get_osgb, get_glb, list_animals
+import mujoco
+
+model = mujoco.MjModel.from_xml_path(str(get_mjcf("deer")))   # MuJoCo
+# get_usd("deer") -> Isaac Sim/USD   get_osgb("deer") -> esmini   get_glb("deer") -> Blender/glTF
+```
+
+From the shell: `animasim path deer -f usd`. The CARLA cooked package is distributed
+separately as a release asset (see [`platforms/carla`](platforms/carla)).
+
+## Quickstart (from source)
 
 ```bash
 git lfs install && git lfs pull     # fetch vendored + generated assets (Git LFS)
-uv sync                             # create the environment
+uv sync --extra pipeline            # environment + conversion/validation toolchain
 uv run animasim list                # the 12 animals and their rigs
 uv run animasim validate deer       # check the generated artifacts
 ```
@@ -56,7 +72,7 @@ The source models share one skeleton and carry ~13 animation clips each (Idle, W
 ## How it fits together
 
 ```
-assets/source/      vendored source (glTF/OBJ/FBX, Git LFS) — no dependency on upstream hosting
+assets/source/      vendored source (glTF/OBJ/FBX, Git LFS)
 assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata)
 src/animasim/       CLI + animal registry (config.py) + pipeline + validators
 platforms/<name>/   per-platform assets, example scene, and runner

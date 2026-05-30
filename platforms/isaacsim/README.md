@@ -2,6 +2,8 @@
 
 The deer as an animated USD (UsdSkel) in [Isaac Sim](https://developer.nvidia.com/isaac/sim), spawned and "piloted" on a ground plane.
 
+`pip install animasim` exposes the USD path for any animal — `add_reference_to_stage(usd_path=str(animasim.get_usd("deer")), prim_path="/World/Deer")` — or reference the USD release pack by local path or HTTPS URL.
+
 ## Files
 
 | File | Purpose |

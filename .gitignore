@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+dist/
 
 # Scratch conversion output (committed Deer artifacts live under assets/generated/<format>/)
 assets/generated/_scratch/

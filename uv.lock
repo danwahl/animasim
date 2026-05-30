@@ -13,15 +13,22 @@ wheels = [
 
 [[package]]
 name = "animasim"
-version = "0.1.1"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "typer" },
+]
+
+[package.optional-dependencies]
+mujoco = [
+    { name = "mujoco" },
+]
+pipeline = [
     { name = "lxml" },
     { name = "mujoco" },
     { name = "obj2mjcf" },
     { name = "pillow" },
     { name = "pygltflib" },
-    { name = "typer" },
     { name = "usd-core" },
 ]
 
@@ -33,14 +40,16 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "lxml", specifier = ">=6.1.1" },
-    { name = "mujoco", specifier = ">=3.8.1" },
-    { name = "obj2mjcf", specifier = ">=0.0.25" },
-    { name = "pillow", specifier = ">=12.2.0" },
-    { name = "pygltflib", specifier = ">=1.16.5" },
+    { name = "lxml", marker = "extra == 'pipeline'", specifier = ">=6.1.1" },
+    { name = "mujoco", marker = "extra == 'mujoco'", specifier = ">=3.8.1" },
+    { name = "mujoco", marker = "extra == 'pipeline'", specifier = ">=3.8.1" },
+    { name = "obj2mjcf", marker = "extra == 'pipeline'", specifier = ">=0.0.25" },
+    { name = "pillow", marker = "extra == 'pipeline'", specifier = ">=12.2.0" },
+    { name = "pygltflib", marker = "extra == 'pipeline'", specifier = ">=1.16.5" },
     { name = "typer", specifier = ">=0.25.1" },
-    { name = "usd-core", specifier = ">=26.5" },
+    { name = "usd-core", marker = "extra == 'pipeline'", specifier = ">=26.5" },
 ]
+provides-extras = ["mujoco", "pipeline"]
 
 [package.metadata.requires-dev]
 dev = [

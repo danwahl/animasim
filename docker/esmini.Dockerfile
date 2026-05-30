@@ -22,8 +22,7 @@ RUN set -eux; \
     find /opt/esmini -type f -name esmini
 
 # esmini's demo model pack (vehicle models + road textures), so scenarios render with the real
-# car model and a textured road instead of plain boxes. Fetched at build time from esmini's own
-# model-pack URL; not redistributed in this repo.
+# car model and a textured road instead of plain boxes.
 RUN set -eux; \
     curl -fsSL "https://www.dropbox.com/scl/fi/3jwz3ie6xkgpga33cbyju/models_with_lights.7z?rlkey=9obptnofidldoagn4154iyntl&dl=1" \
         -o /tmp/models.7z \

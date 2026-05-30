@@ -1,8 +1,8 @@
 # AnimaSim — CARLA
 
-All 12 animals as CARLA **static props** (`static.prop.{alpaca,bull,cow,deer,donkey,horse,horse_white,stag,fox,husky,shibainu,wolf}`), packaged as a drop-in **standalone asset package** (`AnimaSim-0.9.16.tar.gz`).
+Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`), packaged as a drop-in **standalone asset package** (`animasim-carla-0.2.0.tar.gz`, built for CARLA 0.9.16).
 
-CARLA can't ingest a new mesh at runtime: an FBX has to be *cooked* into an Unreal asset by a CARLA build. But that build is a one-time cost, and its output is redistributable — so the deliverable here is the cooked `AnimaSim.tar.gz` that drops into a **prebuilt** CARLA with no build on the consumer's side, mirroring how the other platforms ship a ready `.osgb`/`.glb`/`.usd`.
+CARLA can't ingest a new mesh at runtime — an FBX must be *cooked* into an Unreal asset. The cooked package drops into a **prebuilt** CARLA with no build on the consumer's side.
 
 This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is mature (see *UE5 / 0.10* below).
 
@@ -38,13 +38,11 @@ Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the
 
 Get UE 4.26 access (a [GitHub account linked to Epic](https://www.unrealengine.com/en-US/ue4-on-github)), then either build from source ([build_linux](https://carla.readthedocs.io/en/latest/build_linux/)) or build the Docker images ([build_docker_unreal](https://carla.readthedocs.io/en/latest/build_docker_unreal/)). The Docker route is preferred here — it keeps the engine off the host (project convention) and gives a clean headless cook in Phase 2.
 
-Before building, apply our one-line patch to the CARLA checkout's `Util/BuildTools/Import.py` so the cook bakes single-mesh FBXs into the asset path the manifest expects:
+Before building, apply our one-line patch to the CARLA checkout's `Util/BuildTools/Import.py` so the cook bakes single-mesh FBXs into the asset path the manifest expects (required for spawns to succeed):
 
 ```bash
 bash platforms/carla/patch_carla_import.sh /path/to/carla
 ```
-
-Skipping this step makes spawns fail silently with `RuntimeError: Unknown error while trying to spawn actor` once the package is loaded.
 
 ### Phase 2 — cook the standalone package
 
@@ -57,10 +55,11 @@ With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assemb
     --packages AnimaSim
 ```
 
-(Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz`. It's large (~240 MB), so it ships as a **GitHub Release asset** rather than in the repo — attach it to the release so consumers skip Phases 0–2:
+(Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz` (~240 MB). It ships as a **GitHub Release asset** under the standardized name, so consumers skip Phases 0–2:
 
 ```bash
-gh release upload v0.1.0 /path/to/dist/AnimaSim-0.9.16.tar.gz
+cp /path/to/dist/AnimaSim*.tar.gz animasim-carla-0.2.0.tar.gz
+gh release upload v0.2.0 animasim-carla-0.2.0.tar.gz
 ```
 
 ### Phase 3 — consume in a prebuilt CARLA
@@ -68,8 +67,8 @@ gh release upload v0.1.0 /path/to/dist/AnimaSim-0.9.16.tar.gz
 No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package). Download the cooked package from the release, then import it:
 
 ```bash
-gh release download v0.1.0 -p 'AnimaSim-0.9.16.tar.gz'   # or grab it from the Releases page
-cp AnimaSim-0.9.16.tar.gz "$CARLA_ROOT/Import/"
+gh release download v0.2.0 -p 'animasim-carla-0.2.0.tar.gz'   # or grab it from the Releases page
+cp animasim-carla-0.2.0.tar.gz "$CARLA_ROOT/Import/"
 cd "$CARLA_ROOT" && ./ImportAssets.sh        # ingests the cooked package
 ./CarlaUE4.sh                                 # start the server, then:
 python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000

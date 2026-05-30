@@ -12,11 +12,9 @@ def weld_bone_parented_meshes(report=print) -> list[str]:
 
     The Quaternius stag is the one animal whose antlers (``Stag_Horns``) are a separate mesh
     parented to the ``Head`` *bone* with no vertex weights — they follow the head by parenting
-    alone. glTF/FBX faithfully reproduce that rigid attachment, but our skinned exports then
-    treat the antlers as a static accessory the skeleton never drives (Isaac freezes them at
-    rest; the CARLA static-prep dropped them outright). This rebinds any such mesh as a
-    weight-1 skin of its parent bone — identical motion to bone-parenting, but now part of the
-    skin, so a glTF/FBX skin export carries it. No-op for already armature-skinned meshes.
+    alone. This rebinds any such mesh as a weight-1 skin of its parent bone — identical motion
+    to bone-parenting, but now part of the skin, so a glTF/FBX skin export carries and animates
+    it. No-op for already armature-skinned meshes.
 
     Returns the names of the meshes that were welded.
     """

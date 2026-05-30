@@ -33,7 +33,7 @@ bpy.ops.export_scene.gltf(
     export_format="GLB",
     export_skins=True,
     export_animations=True,
-    export_animation_mode="ACTIONS",  # keeps every clip (verified: 13/13 for the hoofed rig)
+    export_animation_mode="ACTIONS",  # keeps every clip
     export_yup=True,
 )
 print(f"EXPORT_GLB_OK {args.dst}")

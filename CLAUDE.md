@@ -39,7 +39,7 @@ tests/             pytest (cheap; runs in CI)
 ## Common commands
 
 ```bash
-uv sync && uv run pytest && uv run ruff check     # dev loop
+uv sync --extra pipeline && uv run pytest && uv run ruff check   # dev loop (pipeline = full toolchain)
 uv run animasim list                              # the 12 animals
 uv run animasim convert deer                      # glb + osgb + metadata (needs Docker for osgb)
 uv run animasim validate deer                     # glTF/USD clip-count + checks

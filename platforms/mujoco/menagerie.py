@@ -14,9 +14,9 @@ import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from animasim import get_mjcf
+
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
-MJCF_DIR = REPO / "assets" / "generated" / "mjcf"
 
 CAM_DISTANCE = 5.5
 CAM_AZIM_DEG = 135
@@ -70,7 +70,8 @@ def _scene_root() -> ET.Element:
 
 def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
     """Merge one animal's MJCF fragment into the scene at world (x, y, 0)."""
-    fragment = ET.parse(MJCF_DIR / animal / f"{animal}.xml").getroot()
+    mjcf = get_mjcf(animal)
+    fragment = ET.parse(mjcf).getroot()
     asset = root.find("asset")
     worldbody = root.find("worldbody")
 
@@ -83,7 +84,7 @@ def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
         asset.append(mat)
 
     for mesh in fragment.find("asset").findall("mesh"):
-        mesh.set("file", str((MJCF_DIR / animal / mesh.get("file")).resolve()))
+        mesh.set("file", str((mjcf.parent / mesh.get("file")).resolve()))
         asset.append(mesh)
 
     body = fragment.find("worldbody/body")

@@ -1,0 +1,87 @@
+"""Locate bundled animal assets by name and format.
+
+The installed package ships every generated per-platform artifact, so consumers resolve a
+path with one call and hand it to their simulator::
+
+    from animasim import get_usd, get_mjcf, list_animals
+
+    import mujoco
+    model = mujoco.MjModel.from_xml_path(str(get_mjcf("deer")))
+
+    # Isaac Sim
+    add_reference_to_stage(usd_path=str(get_usd("deer")), prim_path="/World/Deer")
+
+Every getter returns a :class:`pathlib.Path` to a real file on disk. The CARLA cooked
+package is distributed separately as a GitHub Release asset (too large to bundle).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import config
+
+_RESOLVERS = {
+    "glb": config.generated_glb,
+    "osgb": config.generated_osgb,
+    "usd": config.generated_usd,
+    "mjcf": config.generated_mjcf,
+    "fbx": config.generated_fbx,
+    "metadata": config.generated_metadata,
+}
+
+FORMATS: tuple[str, ...] = tuple(_RESOLVERS)
+
+
+def list_animals() -> list[str]:
+    """Names of every animal in the pack, in registry order."""
+    return [a.name for a in config.all_animals()]
+
+
+def get_asset(name: str, fmt: str) -> Path:
+    """Path to ``name``'s asset in ``fmt`` (one of :data:`FORMATS`).
+
+    Raises ``KeyError`` for an unknown animal, ``ValueError`` for an unknown format, and
+    ``FileNotFoundError`` if the artifact is absent (e.g. a source checkout without
+    ``git lfs pull``).
+    """
+    try:
+        resolver = _RESOLVERS[fmt]
+    except KeyError:
+        raise ValueError(f"Unknown format {fmt!r}. Known formats: {', '.join(FORMATS)}") from None
+    path = resolver(config.get(name))
+    if not path.exists():
+        raise FileNotFoundError(
+            f"No {fmt} asset for {name!r} at {path}. In a source checkout run `git lfs pull`."
+        )
+    return path
+
+
+def get_glb(name: str) -> Path:
+    """glTF-binary mesh + all animation clips (interchange / Blender / web)."""
+    return get_asset(name, "glb")
+
+
+def get_osgb(name: str) -> Path:
+    """OpenSceneGraph mesh for esmini."""
+    return get_asset(name, "osgb")
+
+
+def get_usd(name: str) -> Path:
+    """UsdSkel asset (mesh + one SkelAnimation per clip) for Isaac Sim / USD tools."""
+    return get_asset(name, "usd")
+
+
+def get_mjcf(name: str) -> Path:
+    """MJCF model for MuJoCo (with its sibling meshes alongside)."""
+    return get_asset(name, "mjcf")
+
+
+def get_fbx(name: str) -> Path:
+    """CARLA-ready static-mesh FBX (real-world scale, Z-up, origin at the feet)."""
+    return get_asset(name, "fbx")
+
+
+def get_metadata(name: str) -> Path:
+    """Per-animal metadata JSON (baked scale factor, source bbox)."""
+    return get_asset(name, "metadata")

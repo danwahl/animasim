@@ -97,7 +97,13 @@ def get(name: str) -> Animal:
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
 VENDORED_SOURCE_DIR = ASSETS_DIR / "source"
-GENERATED_DIR = ASSETS_DIR / "generated"
+
+# Installed wheels bundle the generated assets under animasim/_assets/; a checkout uses
+# assets/generated/.
+_BUNDLED_GENERATED = Path(__file__).resolve().parent / "_assets"
+GENERATED_DIR = (
+    _BUNDLED_GENERATED if (_BUNDLED_GENERATED / "mjcf").is_dir() else ASSETS_DIR / "generated"
+)
 
 # Source files are vendored in-repo (Git LFS) so the project never depends on upstream
 # hosting. The original pack is only needed to add *new* animals; point at it with the

@@ -9,10 +9,7 @@ Walk's cyclic gait carries the gif loop cleanly.
 
 Each animal's Walk clip is rebaked at scene-compose time so that N cycles fit in the
 gif's loop duration, with N derived from body length (smaller body → more cycles → legs
-visibly faster). Without this, every animal's clip plays at the same single-cycle pace
-on the shared timeline, which (a) looks unnatural for the small canines and (b) clips
-mid-cycle for animals whose native span doesn't divide the loop period (alpaca's 1.5s
-vs. the 1.167s of the other hoofed clips).
+visibly faster).
 
     ./run.sh menagerie               # headless still
     ./run.sh menagerie --record      # also write menagerie.mp4 / menagerie.gif
@@ -162,10 +159,8 @@ def _rebake_walk_to_loop(walk_prim, n_cycles: int, loop_t: float, tps: float) ->
     """Override the SkelAnimation's time-sampled attributes so that the original
     one-cycle clip repeats `n_cycles` times across [0, loop_t*tps] in stage TC.
 
-    Reads original values via USD's built-in interp *before* authoring any overrides,
-    so each read sees the source clip. After authoring, the SkelAnimation effectively
-    is a stage-time-coded N-cycle loop, scrub-friendly with no per-animal layer offset
-    or per-frame joint-pose authoring needed."""
+    Reads original values before authoring any overrides, so each read sees the source
+    clip rather than a value just written."""
     if n_cycles <= 0 or loop_t <= 0:
         return
     total_loop_tc = loop_t * tps
@@ -178,8 +173,6 @@ def _rebake_walk_to_loop(walk_prim, n_cycles: int, loop_t: float, tps: float) ->
         if not original:
             continue
         max_tc = original[-1]
-        # Pre-compute every override value before authoring any of them, so the reads
-        # use the original samples (not values we just authored).
         overrides = []
         for stage_tc in range(int(total_loop_tc) + 1):
             phase = (stage_tc % cycle_tc) / cycle_tc
@@ -207,10 +200,8 @@ def main() -> None:
 
     _aim_light(stage, "/World/Light", _LIGHT_EMISSION)
 
-    # Bind Walk per animal, then rebake each animal's Walk to its body-prop cycle count
-    # within the gif's loop duration. After this, every animal's SkelAnimation has stage-
-    # time-coded samples covering [0, loop_t*tps], so a single global timeline scrub
-    # makes every animal cycle independently at its own rate.
+    # Bind Walk per animal and rebake it to a body-length-derived cycle count, so one
+    # global timeline scrub cycles each animal at its own rate.
     loop_t = args.seconds
     tps = stage.GetTimeCodesPerSecond() or 24.0
     for animal, _x, _y in grid:
