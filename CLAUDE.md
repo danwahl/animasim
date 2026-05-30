@@ -10,8 +10,9 @@ quadrupeds) into robotics/AV simulators that ship almost no animal assets: **MuJ
   `src/animasim/`.
 - **Sim engines → Docker.** esmini and Isaac Sim run in containers; never install engines
   on the host. MuJoCo is a Python lib and runs in the uv venv.
-- **Assets → Git LFS.** `assets/**` and `docs/images/*.png` are LFS (see `.gitattributes`).
-  Run `git lfs pull` after cloning.
+- **Assets → Git LFS.** `assets/**` are LFS (see `.gitattributes`); images under
+  `docs/images/` are regular blobs so they render on GitHub/PyPI. Run `git lfs pull` after
+  cloning.
 - **Conventional Commits**, linted in CI. Scopes: `cli pipeline blender esmini mujoco
   isaacsim carla assets docker ci docs deps`.
 - **Don't describe assets as "CC0" in prose** — keep licensing to LICENSE/provenance docs.

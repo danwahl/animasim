@@ -1,6 +1,6 @@
 """Locate bundled animal assets by name and format.
 
-The installed package ships every generated per-platform artifact, so consumers resolve a
+The installed package bundles the generated assets, so consumers resolve a
 path with one call and hand it to their simulator::
 
     from animasim import get_usd, get_mjcf, list_animals
@@ -34,7 +34,7 @@ FORMATS: tuple[str, ...] = tuple(_RESOLVERS)
 
 
 def list_animals() -> list[str]:
-    """Names of every animal in the pack, in registry order."""
+    """Names of the animals in the pack, in registry order."""
     return [a.name for a in config.all_animals()]
 
 
@@ -58,7 +58,7 @@ def get_asset(name: str, fmt: str) -> Path:
 
 
 def get_glb(name: str) -> Path:
-    """glTF-binary mesh + all animation clips (interchange / Blender / web)."""
+    """glTF-binary mesh + animation clips (interchange / Blender / web)."""
     return get_asset(name, "glb")
 
 
