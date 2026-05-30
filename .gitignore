@@ -5,6 +5,8 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 dist/
+.env
+.env.local
 
 # Scratch conversion output (committed Deer artifacts live under assets/generated/<format>/)
 assets/generated/_scratch/
