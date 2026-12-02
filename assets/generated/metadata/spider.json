@@ -1,0 +1,39 @@
+{
+  "animal": "spider",
+  "source": {
+    "title": "Spider",
+    "author": "Quaternius",
+    "url": "https://poly.pizza/m/yRYJiAJyiM",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-01"
+  },
+  "source_stem": "Spider",
+  "rig": "spider",
+  "skeleton": "SpiderArmature",
+  "clip_count": 5,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -2.968393,
+      -0.000651,
+      -2.567524
+    ],
+    "max": [
+      2.968393,
+      1.948594,
+      2.702167
+    ],
+    "size": [
+      5.936786,
+      1.949245,
+      5.269691
+    ]
+  },
+  "real_height_m": 0.021,
+  "scale_to_meters": 0.010773402009495985,
+  "bbox_m": [
+    0.064,
+    0.057,
+    0.021
+  ]
+}

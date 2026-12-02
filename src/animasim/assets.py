@@ -32,6 +32,9 @@ _RESOLVERS = {
 
 FORMATS: tuple[str, ...] = tuple(_RESOLVERS)
 
+# Formats whose asset is a tree: the entry file references meshes or clips beside it.
+_TREE_FORMATS = ("mjcf", "usd")
+
 
 def list_animals() -> list[str]:
     """Names of the animals in the pack, in registry order."""
@@ -42,8 +45,8 @@ def get_asset(name: str, fmt: str) -> Path:
     """Path to ``name``'s asset in ``fmt`` (one of :data:`FORMATS`).
 
     Raises ``KeyError`` for an unknown animal, ``ValueError`` for an unknown format, and
-    ``FileNotFoundError`` if the artifact is absent (e.g. a source checkout without
-    ``git lfs pull``).
+    ``FileNotFoundError`` if the artifact is absent, or is or contains Git LFS pointers because a
+    source checkout skipped ``git lfs pull``.
     """
     try:
         resolver = _RESOLVERS[fmt]
@@ -53,6 +56,13 @@ def get_asset(name: str, fmt: str) -> Path:
     if not path.exists():
         raise FileNotFoundError(
             f"No {fmt} asset for {name!r} at {path}. In a source checkout run `git lfs pull`."
+        )
+    files = [f for f in path.parent.rglob("*") if f.is_file()] if fmt in _TREE_FORMATS else [path]
+    pointers = [f for f in files if config.is_lfs_pointer(f)]
+    if pointers:
+        raise FileNotFoundError(
+            f"The {fmt} asset for {name!r} has {len(pointers)} Git LFS pointer(s) in place of "
+            f"files, e.g. {pointers[0]}. In a source checkout run `git lfs pull`."
         )
     return path
 

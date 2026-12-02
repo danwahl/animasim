@@ -1,31 +1,31 @@
-<mujoco model="ShibaInu">
+<mujoco model="shibainu">
   <default>
     <default class="visual">
       <geom group="2" type="mesh" contype="0" conaffinity="0" />
     </default>
   </default>
   <asset>
-    <material name="Black" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <material name="Eyes_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.005096 0.005096 0.005096 1.000000" />
-    <material name="Eyes_Pupil" specular="0.5" shininess="0.09607843099999999" rgba="0.024850 0.014678 0.005932 1.000000" />
-    <material name="Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
-    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.254828 0.129053 0.036392 1.000000" />
-    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
-    <mesh file="ShibaInu_0.obj" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_1.obj" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_2.obj" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_3.obj" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_4.obj" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_5.obj" scale="0.171580 0.171580 0.171580" />
+    <material name="shibainu_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
+    <material name="shibainu_Eyes_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.005096 0.005096 0.005096 1.000000" />
+    <material name="shibainu_Eyes_Pupil" specular="0.5" shininess="0.09607843099999999" rgba="0.024850 0.014678 0.005932 1.000000" />
+    <material name="shibainu_Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
+    <material name="shibainu_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.254828 0.129053 0.036392 1.000000" />
+    <material name="shibainu_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
+    <mesh file="ShibaInu_0.obj" name="shibainu_0" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_1.obj" name="shibainu_1" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_2.obj" name="shibainu_2" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_3.obj" name="shibainu_3" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_4.obj" name="shibainu_4" scale="0.171580 0.171580 0.171580" />
+    <mesh file="ShibaInu_5.obj" name="shibainu_5" scale="0.171580 0.171580 0.171580" />
   </asset>
   <worldbody>
-    <body name="ShibaInu" euler="1.5708 0 0">
-      <geom mesh="ShibaInu_0" material="Eyes_Pupil" class="visual" />
-      <geom mesh="ShibaInu_1" material="Eyes_White" class="visual" />
-      <geom mesh="ShibaInu_2" material="Eyes_Black" class="visual" />
-      <geom mesh="ShibaInu_3" material="Main_Light" class="visual" />
-      <geom mesh="ShibaInu_4" material="Black" class="visual" />
-      <geom mesh="ShibaInu_5" material="Main" class="visual" />
+    <body name="shibainu" quat="0.707107 0.707107 0 0">
+      <geom mesh="shibainu_0" material="shibainu_Eyes_Pupil" class="visual" />
+      <geom mesh="shibainu_1" material="shibainu_Eyes_White" class="visual" />
+      <geom mesh="shibainu_2" material="shibainu_Eyes_Black" class="visual" />
+      <geom mesh="shibainu_3" material="shibainu_Main_Light" class="visual" />
+      <geom mesh="shibainu_4" material="shibainu_Black" class="visual" />
+      <geom mesh="shibainu_5" material="shibainu_Main" class="visual" />
     </body>
   </worldbody>
 </mujoco>

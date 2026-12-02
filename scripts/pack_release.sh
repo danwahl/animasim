@@ -58,9 +58,6 @@ Reference an animal by local path or HTTPS URL:
         usd_path="<extracted>/AnimaSim/usd/animals/deer/deer.usd",
         prim_path="/World/Deer",
     )
-
-`usd/rigs/` holds the shared per-rig skeleton and clip library that the animal meshes
-reference.
 EOF
 tar -czf "$OUT/animasim-isaacsim-$VERSION.tar.gz" -C "$(dirname "$ISAAC")" AnimaSim
 

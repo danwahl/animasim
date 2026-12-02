@@ -116,5 +116,23 @@
             </BoundingBox>
             <Properties><Property name="model_id" value="111" /></Properties>
         </Pedestrian>
+        <Pedestrian name="rat" mass="0.35" model="rat" pedestrianCategory="animal"
+            model3d="../models/rat.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.0575" />
+                <Dimensions width="0.075" length="0.350" height="0.115" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="112" /></Properties>
+        </Pedestrian>
+        <Pedestrian name="spider" mass="0.001" model="spider" pedestrianCategory="animal"
+            model3d="../models/spider.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.0105" />
+                <Dimensions width="0.064" length="0.057" height="0.021" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="113" /></Properties>
+        </Pedestrian>
     </Catalog>
 </OpenSCENARIO>

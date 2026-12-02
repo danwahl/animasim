@@ -1,7 +1,15 @@
 {
   "animal": "stag",
+  "source": {
+    "title": "Ultimate Animated Animals",
+    "author": "Quaternius",
+    "url": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-05-25"
+  },
   "source_stem": "Stag",
   "rig": "quadruped_hoofed",
+  "skeleton": "AnimalArmature",
   "clip_count": 13,
   "up_axis": "Y",
   "source_bbox_units": {

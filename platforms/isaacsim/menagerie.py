@@ -1,9 +1,9 @@
-"""Render the 12-animal AnimaSim menagerie in Isaac Sim — all 12 walking together.
+"""Render all 14 AnimaSim animals walking together in Isaac Sim.
 
 Same animal lineup as ``platforms/mujoco/menagerie.py`` (the MuJoCo grid, just rotated
 so that with deer facing +X — the pilot's walking direction — stag sits at deer's
 body-left and husky directly ahead). Each animal is referenced under its own rig Xform
-(the 12 don't share Skeletons in spite of the shared clip roster) and bound to Walk
+(no two share a Skeleton, even where the clip roster is shared) and bound to Walk
 independently. In ``--record`` mode the whole herd translates along +X together, so
 Walk's cyclic gait carries the gif loop cleanly.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "platforms/isaacsim/out"
 
-# MuJoCo's 4x3 menagerie grid, remapped so that with deer facing +X (the pilot's
+# MuJoCo's menagerie grid, remapped so that with deer facing +X (the pilot's
 # walking direction) the layout still reads as "stag on deer's left, husky in front":
 # the MuJoCo row axis (back-to-front) becomes Isaac's X axis (deer's body-back to
 # body-front), and the MuJoCo column axis becomes Isaac's Y axis (body-right to
@@ -43,6 +43,9 @@ PLACEMENTS = (
     ("husky",       +1.5,   0.0),
     ("shibainu",    +1.5,  -1.0),
     ("fox",         +1.5,  -2.0),
+    # nearest the camera (x=+2.5): small animals
+    ("rat",         +2.5,   0.0),
+    ("spider",      +2.5,  -1.0),
 )
 CLIP = "Walk"
 
@@ -56,11 +59,11 @@ STRIDE_FACTOR = 0.524
 BODY_LENGTH_M = {
     "alpaca": 1.33, "bull": 2.86, "cow": 2.64, "deer": 1.56, "donkey": 1.68,
     "fox": 0.93, "horse": 2.44, "horse_white": 2.44, "husky": 0.96,
-    "shibainu": 0.71, "stag": 1.90, "wolf": 1.57,
+    "shibainu": 0.71, "stag": 1.90, "wolf": 1.57, "rat": 0.35, "spider": 0.06,
 }
 
 # Pilot's camera: deer-at-origin 3/4 front-right framing. The grid is centred roughly
-# under the same lookat, so the same camera covers all 12 with room to spare.
+# under the same lookat, so the same camera covers all 14 with room to spare.
 _CAM_EYE = [4.0, -4.5, 2.4]
 _CAM_TARGET = [0.0, 0.0, 0.6]
 _LIGHT_EMISSION = (-1.0, 1.0, -1.6)
@@ -117,7 +120,9 @@ def _bind_clip_under(stage, root_path: str, clip_name: str):
     anim = None
     for prim in _iter_subtree(root):
         if prim.IsA(UsdSkel.Animation):
-            if prim.GetName() == clip_name:
+            # Ultimate Animated Animals clips are named "Walk"; the Poly Pizza ones
+            # "RatArmature_Rat_Walk".
+            if prim.GetName() == clip_name or prim.GetName().endswith(f"_{clip_name}"):
                 anim = prim
                 break
             anim = anim or prim

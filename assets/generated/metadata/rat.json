@@ -1,0 +1,39 @@
+{
+  "animal": "rat",
+  "source": {
+    "title": "Rat",
+    "author": "Quaternius",
+    "url": "https://poly.pizza/m/iltq5bVNaV",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-01"
+  },
+  "source_stem": "Rat",
+  "rig": "rat",
+  "skeleton": "RatArmature",
+  "clip_count": 6,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.742916,
+      -0.019276,
+      -4.907061
+    ],
+    "max": [
+      0.742917,
+      2.272289,
+      2.06904
+    ],
+    "size": [
+      1.485833,
+      2.291565,
+      6.976101
+    ]
+  },
+  "real_height_m": 0.115,
+  "scale_to_meters": 0.050184044528520905,
+  "bbox_m": [
+    0.075,
+    0.35,
+    0.115
+  ]
+}

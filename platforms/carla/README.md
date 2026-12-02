@@ -10,10 +10,10 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 
 | File | Purpose |
 |------|---------|
-| `prep.sh` / `prep_fbx.py` | Bake the source FBX into a CARLA-ready static mesh and assemble the import package (needs Blender). |
-| `AnimaSim.json` | Package manifest: declares all 12 props for CARLA's cooker. |
+| `prep.sh` / `prep_fbx.py` | Bake the source FBX (or glTF, for packs without one) into a CARLA-ready static mesh and assemble the import package (needs Blender). |
+| `AnimaSim.json` | Package manifest: declares every prop for CARLA's cooker. |
 | `patch_carla_import.sh` | One-line patch to a CARLA source checkout's `Import.py` (needed before Phase 1; see below). |
-| `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full 12-animal grid, once the package is imported. |
+| `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full menagerie grid, once the package is imported. |
 
 ## The three phases
 
@@ -28,11 +28,11 @@ Phases 1–2 happen once and produce a release artifact; Phase 3 is all a downst
 ### Phase 0 — prep the asset (no CARLA needed)
 
 ```bash
-BLENDER=/path/to/blender bash platforms/carla/prep.sh             # all 12 animals
+BLENDER=/path/to/blender bash platforms/carla/prep.sh             # every animal
 BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific animals
 ```
 
-Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped — a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. All 12 source FBXs are vendored, so this runs offline; the generated FBXs are committed too, so it only reruns when the source changes.
+Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped, so a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. All sources are vendored, so this runs offline; the generated FBXs are committed too, so it only reruns when the source changes.
 
 ### Phase 1 — build a CARLA cooker
 
@@ -76,7 +76,7 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- All 12 animals are **static** props — they carry no skeletal animation (CARLA animation is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
+- All animals are **static** props: they carry no skeletal animation (CARLA animation is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
 - The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation — CARLA has no animal class, so this is the closest fit.
 
 ## Animation roadmap

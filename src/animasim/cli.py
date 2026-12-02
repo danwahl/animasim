@@ -39,14 +39,17 @@ def _require_pipeline(command: str, *modules: str) -> None:
 @app.command("list")
 def list_animals() -> None:
     """List the animals known to the conversion pipeline."""
-    header = f"{'NAME':<12} {'RIG':<18} {'CLIPS':>5} {'HEIGHT_M':>9}  BBOX_WxLxH_M"
+    header = (
+        f"{'NAME':<12} {'RIG':<18} {'CLIPS':>5} {'HEIGHT_M':>9}  {'BBOX_WxLxH_M':<20} LICENCE"
+    )
     typer.echo(header)
     typer.echo("-" * len(header))
     for animal in config.all_animals():
         w, length, h = animal.bbox_m
         typer.echo(
-            f"{animal.name:<12} {animal.rig:<18} {animal.clip_count:>5} "
-            f"{animal.real_height_m:>9.2f}  {w:.2f} x {length:.2f} x {h:.2f}"
+            f"{animal.name:<12} {animal.rig.name:<18} {animal.clip_count:>5} "
+            f"{animal.real_height_m:>9.2f}  {f'{w:.2f} x {length:.2f} x {h:.2f}':<20} "
+            f"{animal.source.licence}"
         )
 
 

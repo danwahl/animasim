@@ -12,6 +12,8 @@
     { "name": "Fox",         "source": "./Props/Fox/SM_Fox.fbx",                 "size": "small",  "tag": "Dynamic" },
     { "name": "Husky",       "source": "./Props/Husky/SM_Husky.fbx",             "size": "small",  "tag": "Dynamic" },
     { "name": "ShibaInu",    "source": "./Props/ShibaInu/SM_ShibaInu.fbx",       "size": "small",  "tag": "Dynamic" },
-    { "name": "Wolf",        "source": "./Props/Wolf/SM_Wolf.fbx",               "size": "small",  "tag": "Dynamic" }
+    { "name": "Wolf",        "source": "./Props/Wolf/SM_Wolf.fbx",               "size": "small",  "tag": "Dynamic" },
+    { "name": "Rat",         "source": "./Props/Rat/SM_Rat.fbx",                 "size": "tiny",   "tag": "Dynamic" },
+    { "name": "Spider",      "source": "./Props/Spider/SM_Spider.fbx",           "size": "tiny",   "tag": "Dynamic" }
   ]
 }

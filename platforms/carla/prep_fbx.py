@@ -1,10 +1,10 @@
-"""Bake the vendored source deer FBX into a CARLA-ready static-prop FBX.
+"""Bake a vendored source FBX (or glTF/glb) into a CARLA-ready static-prop FBX.
 
 Runs inside Blender (headless) via prep.sh. CARLA props are static meshes, so this drops
 the skeleton and bakes the three things CARLA can't fix at import: real-world scale, an
 upright Z-up stance, and an origin at the feet (so the prop spawns standing on the ground).
 
-    blender --background --factory-startup --python prep_fbx.py -- --src IN.fbx --dst OUT.fbx
+    blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx
 """
 
 import argparse
@@ -38,7 +38,11 @@ def mesh_bbox(obj):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=args.src)  # Blender stands the Y-up source up to Z-up
+# Both importers stand the Y-up source up to Z-up, in the same frame.
+if args.src.endswith(".fbx"):
+    bpy.ops.import_scene.fbx(filepath=args.src)
+else:
+    bpy.ops.import_scene.gltf(filepath=args.src)
 
 # Rebind any rigidly bone-parented mesh (the stag's antlers) as a weight-1 skin of its bone, so
 # it's carried + correctly placed here and a future skinned CARLA export would animate it.
@@ -47,6 +51,9 @@ weld_bone_parented_meshes()
 # A static prop is geometry only at rest pose: bake every mesh to world space, merge them into
 # one, then drop the armature (else UE imports a skeletal mesh). For a single-mesh animal this
 # bakes an identity transform (a no-op) and skips the join.
+# The glTF importer adds hidden bone-shape meshes; keep only the visible ones.
+for o in [o for o in bpy.data.objects if o.type == "MESH" and not o.visible_get()]:
+    bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
 bpy.ops.object.select_all(action="DESELECT")
 for m in meshes:

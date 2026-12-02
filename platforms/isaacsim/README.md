@@ -11,7 +11,7 @@ The deer as an animated USD (UsdSkel) in [Isaac Sim](https://developer.nvidia.co
 | `convert_glb_to_usd.py` | Convert `deer.glb` → USD, **preserving the skeleton and all animation clips** (`omni.kit.asset_converter`). |
 | `spawn_deer.py` | Spawn the deer USD on a ground plane (`UsdFileCfg`). |
 | `pilot_deer.py` | The **actor demo**: play a clip (UsdSkel) and drive the deer along a path. |
-| `menagerie.py` | Spawn all 12 animals and march them together (the gallery clip). |
+| `menagerie.py` | Spawn all 14 animals and march them together (the gallery clip). |
 | `run.sh` | Run any of the above inside the Isaac Sim container. |
 
 ## Getting the Isaac Sim image
@@ -34,7 +34,7 @@ uv run animasim convert deer          # produce assets/generated/glb/deer.glb
 ./run.sh spawn                        # spawn the deer (headless screenshot to out/)
 ./run.sh pilot --clip Walk            # play a clip and walk the deer forward (still to out/)
 ./run.sh pilot --record               # also capture frames -> out/deer_pilot.{mp4,gif}
-./run.sh menagerie --record           # all 12 marching -> out/menagerie.{mp4,gif}
+./run.sh menagerie --record           # all 14 marching -> out/menagerie.{mp4,gif}
 ./run.sh spawn --windowed             # interactive (needs display / Omniverse livestream)
 ```
 
@@ -48,7 +48,7 @@ uv run animasim validate deer         # checks the USD has one SkelAnimation pri
 
 ## Animation architecture
 
-Isaac's built-in human-character system is biped-only, so animals use **UsdSkel + the animation timeline** directly. All 12 Quaternius animals share one skeleton (`AnimalArmature`) and clip set per rig variant (hoofed = 13 clips, canine = 12).
+Isaac's built-in human-character system is biped-only, so animals use **UsdSkel + the animation timeline** directly. The twelve Ultimate Animated Animals share one skeleton (`AnimalArmature`) and use one of two clip sets (hoofed, 13 clips; canine, 12); the rat (`RatArmature`, 6 clips) and spider (`SpiderArmature`, 5 clips) have their own.
 
 ## Notes & future work
 

@@ -1,0 +1,19 @@
+<mujoco model="spider">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0" />
+    </default>
+  </default>
+  <asset>
+    <material name="spider_Material" specular="0.5" shininess="0.342123108" rgba="0.041773 0.041773 0.041773 1.000000" />
+    <material name="spider_Material.001" specular="0.5" shininess="0.342123108" rgba="0.293788 0.019751 0.019751 1.000000" />
+    <mesh file="spider_0.obj" name="spider_0" scale="0.010773 0.010773 0.010773" />
+    <mesh file="spider_1.obj" name="spider_1" scale="0.010773 0.010773 0.010773" />
+  </asset>
+  <worldbody>
+    <body name="spider" quat="0.707107 0.707107 0 0">
+      <geom mesh="spider_0" material="spider_Material.001" class="visual" />
+      <geom mesh="spider_1" material="spider_Material" class="visual" />
+    </body>
+  </worldbody>
+</mujoco>

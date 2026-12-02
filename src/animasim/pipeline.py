@@ -4,15 +4,17 @@ Most of the work is pure Python (run via uv); only the OBJ -> .osgb step needs a
 container (OpenSceneGraph's ``osgconv``, see docker/pipeline.Dockerfile). USD is
 produced separately by the Isaac Sim container's glTF importer (platforms/isaacsim/).
 
-Source files are vendored under ``assets/source/<format>/`` (Git LFS) and the derived
-artifacts land in ``assets/generated/<format>/``, mirroring that grouping:
-  glb/<animal>.glb       interchange mesh + skeleton + ALL animation clips (from source glTF)
+Source files are vendored under ``assets/source/<pack>/<format>/`` (Git LFS) and the derived
+artifacts land in ``assets/generated/<format>/``:
+  glb/<animal>.glb       interchange mesh + skeleton + ALL animation clips (source glTF/glb)
+  obj/<animal>.obj       rest-pose OBJ exported from the animated source, for packs that ship no OBJ
   osgb/<animal>.osgb     esmini scene-graph model (from the source OBJ)
   metadata/<animal>.json source bounding box, up axis, and scale-to-meters factor
   mjcf/<animal>/         MuJoCo model split by material (from the source OBJ, via obj2mjcf)
   usd/animals/<animal>/  Isaac UsdSkel (produced by the Isaac container; see below)
 
-The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/obj/<Stem>.obj``.
+The static OBJ used by esmini/MuJoCo is the vendored ``assets/source/<pack>/obj/<Stem>.obj``,
+or ``obj/<animal>.obj`` above when the pack ships none.
 """
 
 from __future__ import annotations
@@ -44,9 +46,9 @@ def _rel(path: Path) -> str:
 def _ensure_vendored(animal: Animal, kind: str, override: Path | None) -> Path:
     """Copy a source file (and OBJ's .mtl sidecar) into assets/source/ if not present."""
     vendored = config.vendored_path(animal, kind)
-    if vendored.exists():
+    src = config.source_file(animal, kind, override)  # rejects an un-pulled LFS pointer
+    if src == vendored:
         return vendored
-    src = config.source_file(animal, kind, override)
     vendored.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, vendored)
     _log(f"vendored {_rel(vendored)}")
@@ -61,17 +63,17 @@ def _ensure_vendored(animal: Animal, kind: str, override: Path | None) -> Path:
 # --- conversion steps --------------------------------------------------------------
 
 
-_BLENDER_EXPORT_GLB = Path(__file__).resolve().parent / "blender" / "export_glb.py"
+_BLENDER_DIR = Path(__file__).resolve().parent / "blender"
 
 
 def _blender_bin() -> str:
-    """Locate Blender for the re-rig step: $BLENDER, else `blender` on PATH."""
+    """Locate Blender: $BLENDER, else `blender` on PATH."""
     cand = os.environ.get("BLENDER", "blender")
     if shutil.which(cand) or Path(cand).expanduser().exists():
         return cand
     raise FileNotFoundError(
-        f"Blender not found ({cand!r}); needed to re-rig a bone-parented mesh. Install it "
-        "or set BLENDER=/path/to/blender."
+        f"Blender not found ({cand!r}); needed to re-rig a bone-parented mesh or export an "
+        "OBJ. Install it or set BLENDER=/path/to/blender."
     )
 
 
@@ -88,37 +90,40 @@ def _needs_rig_normalize(gltf) -> bool:
     )
 
 
-def _gltf_to_glb(src_gltf: Path, dst_glb: Path, scale: float) -> None:
-    """Repackage a (self-contained) .gltf into a binary .glb. Multiplies the scene's root
-    node scale by `scale` so the glb (and anything derived from it, like Isaac's USD) is
-    already at real-world size — no downstream scale step needed. Preserves all clips.
+def _blender(script: str, src: Path, dst: Path) -> None:
+    subprocess.run(
+        [_blender_bin(), "--background", "--factory-startup",
+         "--python", str(_BLENDER_DIR / script), "--", "--src", str(src), "--dst", str(dst)],
+        check=True,
+    )
 
-    Animals whose source has a rigidly bone-parented mesh (the stag's antlers) are first
-    re-rigged through Blender (weld it into the skin) so the skeleton drives it; the reloaded
-    glb is then scaled here exactly like every other animal's."""
+
+def _to_glb(src: Path, dst_glb: Path, scale: float) -> None:
+    """Package an animated source (.gltf or .glb) as a binary .glb. Multiplies the scene's
+    root node scale by `scale` so the glb (and anything derived from it, like Isaac's USD)
+    is already at real-world size, with no downstream scale step. Preserves all clips.
+
+    A glTF with a rigidly bone-parented mesh (the stag's antlers) is exported through
+    Blender, which welds the mesh into the skin so the skeleton drives it. The exported glb
+    is then scaled here exactly like every other animal's."""
     import tempfile
 
     from pygltflib import GLTF2, BufferFormat
 
-    gltf = GLTF2().load(str(src_gltf))
-    if _needs_rig_normalize(gltf):
-        with tempfile.TemporaryDirectory() as tmp:
-            rerigged = Path(tmp) / f"{src_gltf.stem}.glb"
-            subprocess.run(
-                [_blender_bin(), "--background", "--factory-startup",
-                 "--python", str(_BLENDER_EXPORT_GLB), "--",
-                 "--src", str(src_gltf), "--dst", str(rerigged)],
-                check=True,
-            )
-            gltf = GLTF2().load(str(rerigged))
-        _log(f"glb  : re-rigged bone-parented mesh in {src_gltf.stem} via Blender")
-    for scene in gltf.scenes:
-        for node_idx in scene.nodes:
-            node = gltf.nodes[node_idx]
-            existing = node.scale or [1.0, 1.0, 1.0]
-            node.scale = [existing[i] * scale for i in range(3)]
-    gltf.convert_buffers(BufferFormat.BINARYBLOB)
-    gltf.save_binary(str(dst_glb))
+    with tempfile.TemporaryDirectory() as tmp:
+        exported = Path(tmp) / f"{src.stem}.glb"
+        gltf = GLTF2().load(str(src))
+        if _needs_rig_normalize(gltf):
+            _blender("export_glb.py", src, exported)
+            gltf = GLTF2().load(str(exported))
+            _log(f"glb  : re-rigged bone-parented mesh in {src.stem} via Blender")
+        for scene in gltf.scenes:
+            for node_idx in scene.nodes:
+                node = gltf.nodes[node_idx]
+                existing = node.scale or [1.0, 1.0, 1.0]
+                node.scale = [existing[i] * scale for i in range(3)]
+        gltf.convert_buffers(BufferFormat.BINARYBLOB)
+        gltf.save_binary(str(dst_glb))
     _log(f"glb  -> {dst_glb.name} ({dst_glb.stat().st_size // 1024} KiB)")
 
 
@@ -143,8 +148,16 @@ def _write_metadata(animal: Animal, obj_path: Path, dst: Path) -> dict:
     scale = animal.real_height_m / height_units if height_units else 1.0
     meta = {
         "animal": animal.name,
+        "source": {
+            "title": animal.source.title,
+            "author": animal.source.author,
+            "url": animal.source.url,
+            "licence": animal.source.licence,
+            "retrieved": animal.source.retrieved,
+        },
         "source_stem": animal.source_stem,
-        "rig": animal.rig,
+        "rig": animal.rig.name,
+        "skeleton": animal.rig.skeleton,
         "clip_count": animal.clip_count,
         "up_axis": "Y",
         "source_bbox_units": {"min": lo, "max": hi, "size": size},
@@ -200,7 +213,9 @@ def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
 def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
     """OBJ -> MuJoCo MJCF via obj2mjcf, split by material so the source's per-material colors
     survive (a single mesh would flatten them to one). Bakes in real-world scale and Z-up
-    orientation, and keeps only the visual geoms (the deer is a static prop)."""
+    orientation, and keeps only the visual geoms (animals are static props). Every name
+    (model, body, meshes, materials) is or starts with the animal's name, so several animals'
+    MJCF merge into one scene without clashes even when their packs share a file stem."""
     import shutil
     import tempfile
     import xml.etree.ElementTree as ET
@@ -220,10 +235,27 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         xml = out / f"{obj_path.stem}.xml"
         tree = ET.parse(xml)
         root = tree.getroot()
+        name = dst.stem
+        root.set("model", name)
+
+        def part(mesh_ref: str) -> str:
+            # obj2mjcf writes <stem>_<i> per material, or plain <stem> for a single material.
+            return mesh_ref.removeprefix(obj_path.stem).lstrip("_") or "0"
+
         for mesh in root.iter("mesh"):
+            mesh.set("name", f"{name}_{part(Path(mesh.get('file')).stem)}")
             mesh.set("scale", f"{scale:.6f} {scale:.6f} {scale:.6f}")
+        for material in root.iter("material"):
+            material.set("name", f"{name}_{material.get('name')}")
         body = root.find(".//body")
-        body.set("euler", "1.5708 0 0")  # source is Y-up; +90deg X stands it up in MuJoCo's Z-up
+        body.set("name", name)
+        # Source is Y-up; +90deg about X stands it up in MuJoCo's Z-up. A quaternion, since
+        # euler is read in the including model's angle unit (degrees unless it says radian).
+        body.set("quat", "0.707107 0.707107 0 0")
+        for geom in body.findall("geom"):
+            geom.set("mesh", f"{name}_{part(geom.get('mesh'))}")
+            if geom.get("material"):
+                geom.set("material", f"{name}_{geom.get('material')}")
         for geom in body.findall("geom"):
             if geom.get("class") == "collision":
                 body.remove(geom)
@@ -263,12 +295,17 @@ def convert_animal(
     _log(f"converting {animal.name} (platforms: {', '.join(platforms)})")
 
     # Vendor source, then derive artifacts from the vendored copies.
-    gltf = _ensure_vendored(animal, "gltf", source_override)
-    obj = _ensure_vendored(animal, "obj", source_override)
+    animated = _ensure_vendored(animal, animal.source.animated, source_override)
+    if "obj" in animal.source.formats:
+        obj = _ensure_vendored(animal, "obj", source_override)
+    else:
+        obj = config.generated_obj(animal)
+        _blender("export_obj.py", animated, obj)
+        _log(f"obj  -> {obj.name} (rest pose, exported from {animated.name})")
 
     meta = _write_metadata(animal, obj, meta_path)
     scale = meta["scale_to_meters"]
-    _gltf_to_glb(gltf, glb, scale)
+    _to_glb(animated, glb, scale)
 
     if "esmini" in platforms:
         if docker_available():
@@ -279,17 +316,15 @@ def convert_animal(
     if "mujoco" in platforms:
         _obj_to_mjcf(obj, config.generated_mjcf(animal), meta["scale_to_meters"])
 
-    # CARLA needs the FBX as its import artifact; vendor it for the pilot animal.
-    if "carla" in platforms or animal.name == "deer":
-        try:
-            _ensure_vendored(animal, "fbx", source_override)
-        except FileNotFoundError:
-            _log("FBX not found; skipping (CARLA artifact)")
+    # Vendor the FBX when the pack ships one: platforms/carla/prep.sh bakes CARLA's prop
+    # from it, else from the animated source.
+    if "fbx" in animal.source.formats:
+        _ensure_vendored(animal, "fbx", source_override)
 
     if "carla" in platforms:
         _log(
-            "CARLA: run `platforms/carla/prep.sh` (Blender) to bake the vendored FBX into a "
-            "CARLA-ready static prop (generated separately, like USD)."
+            "CARLA: run `platforms/carla/prep.sh` (Blender) to bake the vendored source into "
+            "a CARLA-ready static prop (generated separately, like USD)."
         )
 
     if "isaac" in platforms:

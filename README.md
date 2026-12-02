@@ -1,6 +1,6 @@
 # AnimaSim
 
-A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports an open animal pack into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
+A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports open animal models into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
 
 ## Install
 
@@ -57,7 +57,7 @@ Each platform's README has the commands to reproduce its clip.
 
 ## Animation fidelity
 
-The source models share one skeleton and carry ~13 animation clips each (Idle, Walk, Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
+The twelve Ultimate Animated Animals share one skeleton and the rat and spider each have their own; every animal carries 5 to 13 animation clips (Idle, Walk, Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
 
 | Target | Skinned animation | Clips |
 |--------|-------------------|-------|
@@ -70,7 +70,7 @@ The source models share one skeleton and carry ~13 animation clips each (Idle, W
 ## How it fits together
 
 ```
-assets/source/      vendored source (glTF/OBJ/FBX, Git LFS)
+assets/source/      vendored source by pack (glTF/OBJ/FBX, Git LFS)
 assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata)
 src/animasim/       CLI + animal registry (config.py) + pipeline + validators
 platforms/<name>/   per-platform assets, example scene, and runner
@@ -79,8 +79,8 @@ docker/             pipeline (osgconv) and esmini images
 
 ## Adding an animal
 
-The pipeline is data-driven: add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source file, height, bbox, rig variant) and run `uv run animasim convert <animal>`. No code changes required. Animals ship with their source files vendored; importing a *new* animal beyond them is the only step that needs the original pack — point `ANIMASIM_SOURCE_PACK` at it (or pass `--source`) and `convert` vendors its source on the way.
+Add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source pack, source file, rig, height, bbox) and run `uv run animasim convert <animal>`, pointing `ANIMASIM_SOURCE_PACK` at the original pack (or passing `--source`); `convert` vendors the source files on the way. The esmini catalog, the CARLA prop list and Isaac's `BODY_LENGTH_M` are kept by hand and need the new animal added too. Animals already in the registry ship with their source files vendored, so converting them needs no pack.
 
 ## License & assets
 
-Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are from the Quaternius "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), released under CC0 (public domain); they are vendored and redistributed here under those terms.
+Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are by Quaternius, released under CC0 (public domain): twelve from the "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), and the [rat](https://poly.pizza/m/iltq5bVNaV) and [spider](https://poly.pizza/m/yRYJiAJyiM) from Poly Pizza. They are vendored and redistributed here under those terms.

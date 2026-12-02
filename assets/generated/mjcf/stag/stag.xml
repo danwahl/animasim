@@ -1,28 +1,28 @@
-<mujoco model="Stag">
+<mujoco model="stag">
   <default>
     <default class="visual">
       <geom group="2" type="mesh" contype="0" conaffinity="0" />
     </default>
   </default>
   <asset>
-    <material name="Material" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.111607 0.046567 1.000000" />
-    <material name="Material.001" specular="0.5" shininess="0.09607843099999999" rgba="0.028481 0.020993 0.012797 1.000000" />
-    <material name="Material.003" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
-    <material name="Material.010" specular="0.5" shininess="0.09607843099999999" rgba="0.069710 0.041923 0.018751 1.000000" />
-    <material name="Material.011" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
-    <mesh file="Stag_0.obj" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_1.obj" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_2.obj" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_3.obj" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_4.obj" scale="0.393164 0.393164 0.393164" />
+    <material name="stag_Material" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.111607 0.046567 1.000000" />
+    <material name="stag_Material.001" specular="0.5" shininess="0.09607843099999999" rgba="0.028481 0.020993 0.012797 1.000000" />
+    <material name="stag_Material.003" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
+    <material name="stag_Material.010" specular="0.5" shininess="0.09607843099999999" rgba="0.069710 0.041923 0.018751 1.000000" />
+    <material name="stag_Material.011" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <mesh file="Stag_0.obj" name="stag_0" scale="0.393164 0.393164 0.393164" />
+    <mesh file="Stag_1.obj" name="stag_1" scale="0.393164 0.393164 0.393164" />
+    <mesh file="Stag_2.obj" name="stag_2" scale="0.393164 0.393164 0.393164" />
+    <mesh file="Stag_3.obj" name="stag_3" scale="0.393164 0.393164 0.393164" />
+    <mesh file="Stag_4.obj" name="stag_4" scale="0.393164 0.393164 0.393164" />
   </asset>
   <worldbody>
-    <body name="Stag" euler="1.5708 0 0">
-      <geom mesh="Stag_0" material="Material.011" class="visual" />
-      <geom mesh="Stag_1" material="Material.010" class="visual" />
-      <geom mesh="Stag_2" material="Material.003" class="visual" />
-      <geom mesh="Stag_3" material="Material" class="visual" />
-      <geom mesh="Stag_4" material="Material.001" class="visual" />
+    <body name="stag" quat="0.707107 0.707107 0 0">
+      <geom mesh="stag_0" material="stag_Material.011" class="visual" />
+      <geom mesh="stag_1" material="stag_Material.010" class="visual" />
+      <geom mesh="stag_2" material="stag_Material.003" class="visual" />
+      <geom mesh="stag_3" material="stag_Material" class="visual" />
+      <geom mesh="stag_4" material="stag_Material.001" class="visual" />
     </body>
   </worldbody>
 </mujoco>

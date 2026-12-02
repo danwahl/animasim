@@ -1,11 +1,10 @@
-"""Render all 12 AnimaSim animals on a ground plane in three rows.
+"""Render all 14 AnimaSim animals on a ground plane in four rows.
 
     uv run python platforms/mujoco/menagerie.py
 
 Composes the per-animal MJCF fragments under ``assets/generated/mjcf/<animal>/`` into a
-single scene at render time — each fragment is left untouched. Materials inside collide
-across fragments (every animal ships a ``Main``, ``Hooves``, ``Eye_White``, ...), so
-they're prefixed with the animal name on the way in.
+single scene at render time. The pipeline prefixes every mesh and material name with the
+animal's, so fragments merge without clashes.
 """
 
 from __future__ import annotations
@@ -24,12 +23,13 @@ CAM_ELEV_DEG = -25
 CAM_LOOKAT = (0.8, -0.8, 0.7)
 IMG_W, IMG_H = 1280, 720
 
-# 4x3 world-XY grid: four columns at uniform X spacing, three rows at increasing depth.
+# World-XY grid: four columns at uniform X spacing, rows at increasing depth; None marks a gap.
 COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
     {"y": +2.0, "animals": ("horse", "horse_white", "bull", "cow")},
     {"y": -0.5, "animals": ("stag", "deer", "alpaca", "donkey")},
     {"y": -2.0, "animals": ("wolf", "husky", "shibainu", "fox")},
+    {"y": -3.0, "animals": (None, "rat", "spider", None)},  # small animals, nearest the camera
 )
 
 
@@ -75,12 +75,7 @@ def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
     asset = root.find("asset")
     worldbody = root.find("worldbody")
 
-    rename = {}
     for mat in fragment.find("asset").findall("material"):
-        old = mat.get("name")
-        new = f"{animal}_{old}"
-        rename[old] = new
-        mat.set("name", new)
         asset.append(mat)
 
     for mesh in fragment.find("asset").findall("mesh"):
@@ -89,11 +84,8 @@ def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
 
     body = fragment.find("worldbody/body")
     body.attrib.pop("name", None)
-    for geom in body.findall("geom"):
-        if (mat := geom.get("material")) in rename:
-            geom.set("material", rename[mat])
 
-    # Outer wrapper translates the animal; the inner body keeps its standup euler intact.
+    # Outer wrapper translates the animal; the inner body keeps its stand-up rotation.
     pose = ET.SubElement(worldbody, "body", name=animal, pos=f"{x:.3f} {y:.3f} 0")
     pose.append(body)
 
@@ -102,7 +94,8 @@ def build_scene_xml() -> str:
     root = _scene_root()
     for row in ROWS:
         for x, animal in zip(COLUMNS_X, row["animals"], strict=True):
-            _add_animal(root, animal, x, row["y"])
+            if animal:
+                _add_animal(root, animal, x, row["y"])
     return ET.tostring(root, encoding="unicode")
 
 

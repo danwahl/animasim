@@ -4,7 +4,7 @@
 #   ./run.sh convert [animal]   # <animal>.glb -> <animal>.usd (preserves all clips); default deer
 #   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
 #   ./run.sh pilot              # play a clip and drive the deer along a path
-#   ./run.sh menagerie          # all 12 animals in a row, each in a different clip
+#   ./run.sh menagerie          # all 14 animals walking together
 #
 # Append --windowed to spawn/pilot/menagerie for an interactive session (needs display/livestream).
 #

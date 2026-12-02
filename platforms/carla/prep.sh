@@ -4,10 +4,11 @@
 # it if it isn't on PATH (e.g. BLENDER=~/Downloads/blender-5.1.1-linux-x64/blender).
 #
 # Usage:
-#   bash prep.sh                 # all 12 animals from the registry
+#   bash prep.sh                 # every animal in the registry
 #   bash prep.sh deer wolf       # specific animals
 #
-# Source FBXs come from assets/source/fbx/<Stem>.fbx (all 12 vendored). Output:
+# Sources come from assets/source/<pack>/fbx/<Stem>.fbx, or the pack's glTF/glb when it
+# ships no FBX (all vendored). Output:
 # assets/generated/fbx/<animal>.fbx (committed) + platforms/carla/out/import/AnimaSim/
 # (the import tree, gitignored). Cooking the tree into a drop-in package needs a CARLA
 # build — see README.md.
@@ -23,11 +24,12 @@ if ! command -v "$BLENDER" >/dev/null 2>&1; then
     exit 1
 fi
 
-# Read the animal registry once: "<name>\t<source_stem>\t<real_height_m>" per row.
+# Read the animal registry once: "<name>\t<source_stem>\t<real_height_m>\t<source_path>".
 REGISTRY=$(uv run --directory "$REPO" python -c "
-from animasim.config import REGISTRY
+from animasim.config import REGISTRY, vendored_path
 for a in REGISTRY.values():
-    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}')
+    kind = 'fbx' if 'fbx' in a.source.formats else a.source.animated
+    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}')
 ")
 
 if [ $# -gt 0 ]; then
@@ -46,9 +48,9 @@ for animal in "${SELECTED[@]}"; do
     fi
     stem=$(cut -f2 <<<"$row")
     height=$(cut -f3 <<<"$row")
-    src="$REPO/assets/source/fbx/$stem.fbx"
+    src=$(cut -f4 <<<"$row")
     if [ ! -f "$src" ]; then
-        echo "  $animal: source FBX not vendored at assets/source/fbx/$stem.fbx; import it first (see README)" >&2
+        echo "  $animal: source not vendored at ${src#"$REPO"/}; import it first (see README)" >&2
         continue
     fi
     fbx="$REPO/assets/generated/fbx/$animal.fbx"

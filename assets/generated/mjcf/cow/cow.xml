@@ -1,34 +1,34 @@
-<mujoco model="Cow">
+<mujoco model="cow">
   <default>
     <default class="visual">
       <geom group="2" type="mesh" contype="0" conaffinity="0" />
     </default>
   </default>
   <asset>
-    <material name="Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
-    <material name="Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
-    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.138681 0.079120 0.024847 1.000000" />
-    <material name="Horns" specular="0.5" shininess="0.09607843099999999" rgba="0.328748 0.285149 0.141177 1.000000" />
-    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.086914 0.021723 1.000000" />
-    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
-    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.343377 0.142639 0.064915 1.000000" />
-    <mesh file="Cow_0.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_1.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_2.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_3.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_4.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_5.obj" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_6.obj" scale="0.327035 0.327035 0.327035" />
+    <material name="cow_Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="cow_Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
+    <material name="cow_Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.138681 0.079120 0.024847 1.000000" />
+    <material name="cow_Horns" specular="0.5" shininess="0.09607843099999999" rgba="0.328748 0.285149 0.141177 1.000000" />
+    <material name="cow_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.086914 0.021723 1.000000" />
+    <material name="cow_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
+    <material name="cow_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.343377 0.142639 0.064915 1.000000" />
+    <mesh file="Cow_0.obj" name="cow_0" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_1.obj" name="cow_1" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_2.obj" name="cow_2" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_3.obj" name="cow_3" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_4.obj" name="cow_4" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_5.obj" name="cow_5" scale="0.327035 0.327035 0.327035" />
+    <mesh file="Cow_6.obj" name="cow_6" scale="0.327035 0.327035 0.327035" />
   </asset>
   <worldbody>
-    <body name="Cow" euler="1.5708 0 0">
-      <geom mesh="Cow_0" material="Horns" class="visual" />
-      <geom mesh="Cow_1" material="Eye_White" class="visual" />
-      <geom mesh="Cow_2" material="Eye_Black" class="visual" />
-      <geom mesh="Cow_3" material="Muzzle" class="visual" />
-      <geom mesh="Cow_4" material="Hooves" class="visual" />
-      <geom mesh="Cow_5" material="Main_Light" class="visual" />
-      <geom mesh="Cow_6" material="Main" class="visual" />
+    <body name="cow" quat="0.707107 0.707107 0 0">
+      <geom mesh="cow_0" material="cow_Horns" class="visual" />
+      <geom mesh="cow_1" material="cow_Eye_White" class="visual" />
+      <geom mesh="cow_2" material="cow_Eye_Black" class="visual" />
+      <geom mesh="cow_3" material="cow_Muzzle" class="visual" />
+      <geom mesh="cow_4" material="cow_Hooves" class="visual" />
+      <geom mesh="cow_5" material="cow_Main_Light" class="visual" />
+      <geom mesh="cow_6" material="cow_Main" class="visual" />
     </body>
   </worldbody>
 </mujoco>

@@ -1,34 +1,34 @@
-<mujoco model="Alpaca">
+<mujoco model="alpaca">
   <default>
     <default class="visual">
       <geom group="2" type="mesh" contype="0" conaffinity="0" />
     </default>
   </default>
   <asset>
-    <material name="Eyes_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
-    <material name="Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
-    <material name="Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.048574 0.043734 0.036624 1.000000" />
-    <material name="Main" specular="0.5" shininess="0.09607843099999999" rgba="0.156788 0.091816 0.038771 1.000000" />
-    <material name="Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.033621 0.033621 0.033621 1.000000" />
-    <material name="Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.219062 0.127140 0.052651 1.000000" />
-    <material name="Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.018920 0.018920 0.018920 1.000000" />
-    <mesh file="Alpaca_0.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_1.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_2.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_3.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_4.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_5.obj" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_6.obj" scale="0.311423 0.311423 0.311423" />
+    <material name="alpaca_Eyes_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="alpaca_Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.800000 0.800000 0.800000 1.000000" />
+    <material name="alpaca_Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.048574 0.043734 0.036624 1.000000" />
+    <material name="alpaca_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.156788 0.091816 0.038771 1.000000" />
+    <material name="alpaca_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.033621 0.033621 0.033621 1.000000" />
+    <material name="alpaca_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.219062 0.127140 0.052651 1.000000" />
+    <material name="alpaca_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.018920 0.018920 0.018920 1.000000" />
+    <mesh file="Alpaca_0.obj" name="alpaca_0" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_1.obj" name="alpaca_1" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_2.obj" name="alpaca_2" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_3.obj" name="alpaca_3" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_4.obj" name="alpaca_4" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_5.obj" name="alpaca_5" scale="0.311423 0.311423 0.311423" />
+    <mesh file="Alpaca_6.obj" name="alpaca_6" scale="0.311423 0.311423 0.311423" />
   </asset>
   <worldbody>
-    <body name="Alpaca" euler="1.5708 0 0">
-      <geom mesh="Alpaca_0" material="Eyes_White" class="visual" />
-      <geom mesh="Alpaca_1" material="Eyes_Black" class="visual" />
-      <geom mesh="Alpaca_2" material="Muzzle" class="visual" />
-      <geom mesh="Alpaca_3" material="Main_Dark" class="visual" />
-      <geom mesh="Alpaca_4" material="Hooves" class="visual" />
-      <geom mesh="Alpaca_5" material="Main_Light" class="visual" />
-      <geom mesh="Alpaca_6" material="Main" class="visual" />
+    <body name="alpaca" quat="0.707107 0.707107 0 0">
+      <geom mesh="alpaca_0" material="alpaca_Eyes_White" class="visual" />
+      <geom mesh="alpaca_1" material="alpaca_Eyes_Black" class="visual" />
+      <geom mesh="alpaca_2" material="alpaca_Muzzle" class="visual" />
+      <geom mesh="alpaca_3" material="alpaca_Main_Dark" class="visual" />
+      <geom mesh="alpaca_4" material="alpaca_Hooves" class="visual" />
+      <geom mesh="alpaca_5" material="alpaca_Main_Light" class="visual" />
+      <geom mesh="alpaca_6" material="alpaca_Main" class="visual" />
     </body>
   </worldbody>
 </mujoco>

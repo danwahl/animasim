@@ -6,7 +6,7 @@ A deer crossing a road in [esmini](https://github.com/esmini/esmini), the lightw
 
 | File | Purpose |
 |------|---------|
-| `catalogs/AnimalCatalog.xosc` | Reusable asset library: all 12 animals as OpenSCENARIO `Pedestrian`s (`pedestrianCategory="animal"`). |
+| `catalogs/AnimalCatalog.xosc` | Reusable asset library: every animal as an OpenSCENARIO `Pedestrian` (`pedestrianCategory="animal"`). |
 | `scenarios/deer_crossing.xosc` | Example scene — a deer crosses a highway and the ego car brakes for it. |
 | `roads/straight_500m.xodr` | A straight OpenDRIVE road. |
 | `run.sh` | Builds the esmini container and runs the scenario. |

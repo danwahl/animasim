@@ -1,4 +1,4 @@
-"""Spawn all 12 AnimaSim animals in a 4x3 grid in CARLA.
+"""Spawn all 14 AnimaSim animals in a grid in CARLA.
 
 Client script — same shape as spawn_deer.py, but composes the static.prop.<animal>
 blueprints into the menagerie layout that platforms/mujoco/menagerie.py renders.
@@ -18,24 +18,27 @@ import math
 
 import carla  # provided by the CARLA PythonAPI (not an AnimaSim dependency)
 
-# Same 4x3 layout MuJoCo's menagerie renders: rows back-to-front, columns left-to-right.
+# Same layout MuJoCo's menagerie renders: rows back-to-front, columns left-to-right;
+# None marks a gap.
 # Coordinates are MuJoCo's world XY (metres); the grid is centred on (0, 0).
 COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
     {"y": +2.0, "animals": ("horse", "horse_white", "bull", "cow")},
     {"y": -0.5, "animals": ("stag", "deer", "alpaca", "donkey")},
     {"y": -2.0, "animals": ("wolf", "husky", "shibainu", "fox")},
+    {"y": -3.0, "animals": (None, "rat", "spider", None)},  # small animals, nearest the camera
 )
 
 
 def _placements():
     for row in ROWS:
         for x, animal in zip(COLUMNS_X, row["animals"], strict=True):
-            yield animal, x, row["y"]
+            if animal:
+                yield animal, x, row["y"]
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Spawn the 12 AnimaSim animals in CARLA.")
+    parser = argparse.ArgumentParser(description="Spawn the AnimaSim animals in CARLA.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2000)
     parser.add_argument("--x", type=float, default=0.0, help="grid centre X (m)")
@@ -53,8 +56,9 @@ def main() -> None:
     cos_y = math.cos(math.radians(args.yaw))
     sin_y = math.sin(math.radians(args.yaw))
 
+    placements = list(_placements())
     spawned = 0
-    for animal, dx, dy in _placements():
+    for animal, dx, dy in placements:
         bp_id = f"static.prop.{animal}"
         blueprint = library.find(bp_id)
         if blueprint is None:
@@ -69,7 +73,7 @@ def main() -> None:
         actor = world.spawn_actor(blueprint, transform)
         print(f"Spawned {bp_id} (id={actor.id}) at {transform.location}")
         spawned += 1
-    print(f"[animasim] spawned {spawned}/12 animals")
+    print(f"[animasim] spawned {spawned}/{len(placements)} animals")
 
 
 if __name__ == "__main__":
