@@ -254,7 +254,8 @@ def generated_metadata(animal: Animal) -> Path:
 
 def isaac_flat_glb(animal: Animal) -> Path:
     # The glb with the source's flat normals that Isaac imports (gitignored; `animasim convert`).
-    return REPO_ROOT / "platforms" / "isaacsim" / "out" / f"{animal.name}_flat.glb"
+    # Isaac names the props and clip files it writes after this file, so it keeps the animal's.
+    return REPO_ROOT / "platforms" / "isaacsim" / "out" / "flat" / f"{animal.name}.glb"
 
 
 def generated_obj(animal: Animal) -> Path:

@@ -66,7 +66,7 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
   skeletal animation).
 - **Shading:** glb, OBJ (so osgb and MJCF) and the CARLA FBX get creased smooth normals
   (`shading.CREASE_DEG`). The USD's `flat` variant is Isaac's import itself, so
-  `run.sh convert` imports `platforms/isaacsim/out/<animal>_flat.glb` (the source's
+  `run.sh convert` imports `platforms/isaacsim/out/flat/<animal>.glb` (the source's
   normals, written by `animasim convert`), not the committed glb.
 - Add a new animal: a row in `_ANIMALS` in `config.py` (with its `Source` and `Rig`,
   defining new ones for a new pack or skeleton), then `animasim convert` with

@@ -47,8 +47,8 @@ Any recent `isaac-sim` tag works; override with `ISAAC_IMAGE=<repo:tag> ./run.sh
 Nothing is installed on the host; the engine runs in the container. First launch is slow (Isaac compiles shaders; the cache persists in named volumes for later runs).
 
 ```bash
-uv run animasim convert deer          # produce out/deer_flat.glb, the glb with the source's normals
-./run.sh convert                      # out/deer_flat.glb -> assets/generated/usd/animals/deer/deer.usd + shading
+uv run animasim convert deer          # produce out/flat/deer.glb, the glb with the source's normals
+./run.sh convert                      # out/flat/deer.glb -> assets/generated/usd/animals/deer/deer.usd + shading
 ./run.sh spawn                        # spawn the deer (headless screenshot to out/)
 ./run.sh pilot --clip Walk            # play a clip and walk the deer forward (still to out/)
 ./run.sh pilot --record               # also capture frames -> out/deer_pilot.{mp4,gif}

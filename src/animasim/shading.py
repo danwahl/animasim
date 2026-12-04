@@ -1,8 +1,9 @@
 """Shading variants for the UsdSkel animals: flat, smooth and textured.
 
-The converted mesh is flat-shaded: Isaac imports platforms/isaacsim/out/<animal>_flat.glb,
-which keeps the source's normals. This module writes two more props files beside it and puts
-all three behind a ``shading`` variant set on the animal's root prim, defaulting to textured:
+The converted mesh is flat-shaded: Isaac imports platforms/isaacsim/out/flat/<animal>.glb,
+which keeps the source's normals. This module writes two more props files beside the props
+the import wrote, and puts all three behind a ``shading`` variant set on the animal's root
+prim, defaulting to textured:
 
   flat      the converted props, as the importer wrote them
   smooth    corners that share a position and skin weights are welded, and each gets the
