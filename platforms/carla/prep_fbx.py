@@ -4,14 +4,17 @@ Runs inside Blender (headless) via prep.sh. CARLA props are static meshes, so th
 the skeleton and bakes the three things CARLA can't fix at import: real-world scale, an
 upright Z-up stance, and an origin at the feet (so the prop spawns standing on the ground).
 
-With --fur, a second FBX goes to --textured-dst: the named materials get box UVs and a colour
-texture per material, the base colour times twice the shared detail texture, as
-animasim.shading's fur does. CARLA's import cannot multiply a texture by a colour, so the
-colour is baked in. The textures are written beside that FBX, which names them without a path.
---dst stays untextured, so it is complete on its own.
+A second FBX, for CARLA's import, goes to --textured-dst with its textures beside it (the FBX
+names them without a path). UE's FBX import sets material inputs other than base colour only
+from a texture, so each material gets a flat roughness texture there, or it would import at
+UE's glossy default.
+With --fur, the named materials also get box UVs and a colour texture per material, the base
+colour times twice the shared detail texture, as animasim.shading's fur does; UE's import
+cannot multiply a texture by a colour, so the colour is baked in. --dst stays untextured, so
+it is complete on its own.
 
     blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx \
-        [--fur '{"materials": [...], "span_m": S, "detail": PNG}' --textured-dst DIR/SM.fbx]
+        --textured-dst DIR/SM.fbx [--fur '{"materials": [...], "span_m": S, "detail": PNG}']
 """
 
 import argparse
@@ -33,7 +36,8 @@ parser.add_argument("--src", required=True)
 parser.add_argument("--dst", required=True)
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
 parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
-parser.add_argument("--textured-dst", help="the textured FBX; its textures go beside it")
+parser.add_argument("--textured-dst", required=True,
+                    help="the FBX for CARLA's import; its textures go beside it")
 args = parser.parse_args(argv)
 fur = json.loads(args.fur) if args.fur else None
 
@@ -158,9 +162,6 @@ def bake_fur():
     pixels = np.empty(w * h * 4, dtype=np.float32)
     det.pixels.foreach_get(pixels)
     detail = pixels.reshape(h, w, 4)[..., :1]
-    tex_dir = os.path.dirname(args.textured_dst)
-    os.makedirs(tex_dir, exist_ok=True)
-    stem = os.path.splitext(os.path.basename(args.dst))[0]
     for m in fur_mats:
         bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         base = np.array(bsdf.inputs["Base Color"].default_value[:3], dtype=np.float32)
@@ -174,6 +175,26 @@ def bake_fur():
         tex = m.node_tree.nodes.new("ShaderNodeTexImage")
         tex.image = img
         m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def matte():
+    """A flat roughness texture on each Principled BSDF. UE wires FBX SpecularFactor, which is what
+    Blender writes for a texture on Specular IOR Level, to Roughness; the texture on Roughness
+    itself would land on Metallic. The pixel encodes ROUGHNESS in sRGB, UE's default for an
+    imported texture; if UE reads it as linear it is 0.95, still matte."""
+    img = bpy.data.images.new(f"T_{stem}_Roughness", 4, 4)
+    v = 1.055 * ROUGHNESS ** (1 / 2.4) - 0.055
+    img.pixels.foreach_set([v, v, v, 1.0] * 16)
+    img.filepath_raw = os.path.join(tex_dir, f"{img.name}.png")
+    img.file_format = "PNG"
+    img.save()
+    for m in bpy.data.materials:
+        nodes = m.node_tree.nodes if m.node_tree else ()
+        bsdf = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf:
+            tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+            tex.image = img
+            m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Specular IOR Level"])
 
 
 def export(dst):
@@ -192,10 +213,15 @@ def export(dst):
     )
 
 
+ROUGHNESS = 0.9  # animasim.shading.ROUGHNESS
+stem = os.path.splitext(os.path.basename(args.dst))[0]
+tex_dir = os.path.dirname(args.textured_dst)
+os.makedirs(tex_dir, exist_ok=True)
 export(args.dst)
+matte()
 if fur:
     bake_fur()
-    export(args.textured_dst)
+export(args.textured_dst)
 
 lo, hi = mesh_bbox(mesh)
 print(f"PREP_OK size={[round(hi[i] - lo[i], 4) for i in range(3)]} feet_z={round(lo[2], 4)}")

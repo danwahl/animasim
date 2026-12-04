@@ -10,7 +10,7 @@
 # Sources come from assets/source/<pack>/fbx/<Stem>.fbx, or the pack's glTF/glb when it
 # ships no FBX (all vendored). Output:
 # assets/generated/fbx/<animal>.fbx (committed) + platforms/carla/out/import/AnimaSim/
-# (the import tree, gitignored, which also holds the baked fur textures each FBX names).
+# (the import tree, gitignored, which also holds the textures each FBX names).
 # Cooking the tree into a drop-in package needs a CARLA build — see README.md.
 set -euo pipefail
 
@@ -63,14 +63,12 @@ for animal in "${SELECTED[@]}"; do
     fbx="$REPO/assets/generated/fbx/$animal.fbx"
     fur_args=()
     if [ "$fur" != "{}" ]; then
-        fur_args=(--fur "$fur" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx")
+        fur_args=(--fur "$fur")
     fi
     mkdir -p "$PKG/Props/$stem"
     "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
-        --src "$src" --dst "$fbx" --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
-    if [ ${#fur_args[@]} -eq 0 ]; then  # else prep_fbx.py wrote the textured one there
-        cp "$fbx" "$PKG/Props/$stem/SM_$stem.fbx"
-    fi
+        --src "$src" --dst "$fbx" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx" \
+        --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
     echo "  $animal -> Props/$stem/SM_$stem.fbx (h=${height}m)"
 done
 
