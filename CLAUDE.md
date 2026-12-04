@@ -25,8 +25,10 @@ animal: **Deer**.
 src/animasim/
   config.py        animal registry (source pack + licence, rig, size) + asset paths
   cli.py           `animasim` CLI: list / convert / shade / validate
-  pipeline.py      glTF->glb (pygltflib), OBJ vendor or export, creased smooth normals,
-                   osgconv (docker), metadata
+  pipeline.py      glTF->glb (pygltflib, or Blender for a rig weld or a fixup), OBJ vendor or
+                   export, creased smooth normals, osgconv (docker), metadata
+  blender/         scripts Blender runs: export_glb, export_obj, rig welds, fixups (per-animal
+                   corrections such as the rat's eyes)
   shading.py       USD shading variant set: flat / smooth / textured (default)
   validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)

@@ -5,16 +5,19 @@
     </default>
   </default>
   <asset>
+    <material name="rat_Eyes_Black" specular="0.0" shininess="0.5625" rgba="0.005000 0.005000 0.005000 1.000000" />
     <material name="rat_Grey" texture="rat_fur_detail" specular="0.0" shininess="0.342123108" rgba="0.227832 0.192098 0.210094 1" />
     <material name="rat_Pink" specular="0.0" shininess="0.342123108" rgba="0.640000 0.368318 0.329354 1.000000" />
     <mesh file="rat_0.obj" name="rat_0" scale="0.050184 0.050184 0.050184" />
     <mesh file="rat_1.obj" name="rat_1" scale="0.050184 0.050184 0.050184" />
+    <mesh file="rat_2.obj" name="rat_2" scale="0.050184 0.050184 0.050184" />
     <texture type="2d" name="rat_fur_detail" file="../../textures/fur_detail.png" />
   </asset>
   <worldbody>
     <body name="rat" quat="0.707107 0.707107 0 0">
-      <geom mesh="rat_0" material="rat_Pink" class="visual" />
-      <geom mesh="rat_1" material="rat_Grey" class="visual" />
+      <geom mesh="rat_0" material="rat_Eyes_Black" class="visual" />
+      <geom mesh="rat_1" material="rat_Pink" class="visual" />
+      <geom mesh="rat_2" material="rat_Grey" class="visual" />
     </body>
   </worldbody>
 </mujoco>

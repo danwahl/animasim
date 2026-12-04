@@ -67,7 +67,7 @@ for animal in "${SELECTED[@]}"; do
     fi
     mkdir -p "$PKG/Props/$stem"
     "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
-        --src "$src" --dst "$fbx" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx" \
+        --src "$src" --dst "$fbx" --animal "$animal" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx" \
         --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
     echo "  $animal -> Props/$stem/SM_$stem.fbx (h=${height}m)"
 done

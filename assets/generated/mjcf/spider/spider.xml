@@ -6,7 +6,7 @@
   </default>
   <asset>
     <material name="spider_Material" specular="0.5" shininess="0.5625" rgba="0.041773 0.041773 0.041773 1.000000" />
-    <material name="spider_Material.001" specular="0.5" shininess="0.5625" rgba="0.293788 0.019751 0.019751 1.000000" />
+    <material name="spider_Material.001" specular="0.5" shininess="0.5625" rgba="0.005000 0.005000 0.005000 1.000000" />
     <mesh file="spider_0.obj" name="spider_0" scale="0.010773 0.010773 0.010773" />
     <mesh file="spider_1.obj" name="spider_1" scale="0.010773 0.010773 0.010773" />
   </asset>

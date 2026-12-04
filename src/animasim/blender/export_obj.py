@@ -5,7 +5,8 @@ for a source with only a glTF, this script exports one in the glTF's frame and u
 scale the pipeline derives from the OBJ also fits the glb. Each material's base colour
 becomes its MTL ``Kd``.
 
-    blender --background --factory-startup --python export_obj.py -- --src IN.glb --dst OUT.obj
+    blender --background --factory-startup --python export_obj.py -- --src IN.glb --dst OUT.obj \
+        --animal NAME
 """
 
 import argparse
@@ -14,14 +15,19 @@ import sys
 
 import bpy
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fixups import apply as apply_fixups  # noqa: E402
+
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument("--src", required=True)
 parser.add_argument("--dst", required=True)
+parser.add_argument("--animal", required=True, help="registry name, for fixups.apply")
 args = parser.parse_args(argv)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=args.src)
+apply_fixups(args.animal)
 
 for arm in (o for o in bpy.data.objects if o.type == "ARMATURE"):
     arm.data.pose_position = "REST"

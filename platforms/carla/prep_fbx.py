@@ -14,7 +14,8 @@ cannot multiply a texture by a colour, so the colour is baked in. --dst stays un
 it is complete on its own.
 
     blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx \
-        --textured-dst DIR/SM.fbx [--fur '{"materials": [...], "span_m": S, "detail": PNG}']
+        --animal NAME --textured-dst DIR/SM.fbx \
+        [--fur '{"materials": [...], "span_m": S, "detail": PNG}']
 """
 
 import argparse
@@ -28,12 +29,14 @@ import mathutils
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 "..", "..", "src", "animasim", "blender"))
+from fixups import apply as apply_fixups  # noqa: E402
 from rig import weld_bone_parented_meshes  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument("--src", required=True)
 parser.add_argument("--dst", required=True)
+parser.add_argument("--animal", required=True, help="registry name, for fixups.apply")
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
 parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
 parser.add_argument("--textured-dst", required=True,
@@ -59,6 +62,7 @@ if args.src.endswith(".fbx"):
     bpy.ops.import_scene.fbx(filepath=args.src)
 else:
     bpy.ops.import_scene.gltf(filepath=args.src)
+apply_fixups(args.animal)
 
 # Rebind any rigidly bone-parented mesh (the stag's antlers) as a weight-1 skin of its bone, so
 # it's carried + correctly placed here and a future skinned CARLA export would animate it.

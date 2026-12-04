@@ -90,23 +90,35 @@ def _needs_rig_normalize(gltf) -> bool:
     )
 
 
-def _blender(script: str, src: Path, dst: Path) -> None:
+def _blender(script: str, src: Path, dst: Path, animal: Animal) -> None:
     subprocess.run(
         [_blender_bin(), "--background", "--factory-startup",
-         "--python", str(_BLENDER_DIR / script), "--", "--src", str(src), "--dst", str(dst)],
+         "--python", str(_BLENDER_DIR / script), "--", "--src", str(src), "--dst", str(dst),
+         "--animal", animal.name],
         check=True,
     )
 
 
-def _to_glb(src: Path, dst_glb: Path, scale: float, smooth: bool = True) -> None:
+def _fixups() -> set[str]:
+    """The animals blender/fixups.py corrects; that module imports bpy only when it runs."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fixups", _BLENDER_DIR / "fixups.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return set(module.FIXUPS)
+
+
+def _to_glb(animal: Animal, src: Path, dst_glb: Path, scale: float, smooth: bool = True) -> None:
     """Package an animated source (.gltf or .glb) as a binary .glb. Multiplies the scene's
     root node scale by `scale` so the glb (and anything derived from it, like Isaac's USD)
     is already at real-world size, with no downstream scale step. Preserves all clips. With
     `smooth`, normals are creased smooth (_smooth_glb); otherwise they are the source's.
 
     A glTF with a rigidly bone-parented mesh (the stag's antlers) is exported through
-    Blender, which welds the mesh into the skin so the skeleton drives it. The exported glb
-    is then scaled here exactly like every other animal's."""
+    Blender, which welds the mesh into the skin so the skeleton drives it, and so is an
+    animal with a fixup (blender/fixups.py). The exported glb is then scaled here exactly
+    like every other animal's."""
     import tempfile
 
     from pygltflib import GLTF2, BufferFormat
@@ -114,10 +126,10 @@ def _to_glb(src: Path, dst_glb: Path, scale: float, smooth: bool = True) -> None
     with tempfile.TemporaryDirectory() as tmp:
         exported = Path(tmp) / f"{src.stem}.glb"
         gltf = GLTF2().load(str(src))
-        if _needs_rig_normalize(gltf):
-            _blender("export_glb.py", src, exported)
+        if _needs_rig_normalize(gltf) or animal.name in _fixups():
+            _blender("export_glb.py", src, exported, animal)
             gltf = GLTF2().load(str(exported))
-            _log(f"glb  : re-rigged bone-parented mesh in {src.stem} via Blender")
+            _log(f"glb  : re-exported {src.stem} via Blender (rig weld, fixups)")
         for scene in gltf.scenes:
             for node_idx in scene.nodes:
                 node = gltf.nodes[node_idx]
@@ -587,16 +599,19 @@ def convert_animal(
     animated = _ensure_vendored(animal, animal.source.animated, source_override)
     obj = config.generated_obj(animal)
     if "obj" in animal.source.formats:
+        if animal.name in _fixups():
+            raise RuntimeError(f"{animal.name}: blender/fixups.py corrects Blender imports, "
+                               "not a vendored OBJ")
         _smooth_obj(_ensure_vendored(animal, "obj", source_override), obj)
     else:
-        _blender("export_obj.py", animated, obj)
+        _blender("export_obj.py", animated, obj, animal)
         _smooth_obj(obj, obj)
     _log(f"obj  -> {obj.name} (smooth normals)")
 
     meta = _write_metadata(animal, obj, meta_path)
     scale = meta["scale_to_meters"]
     _texture_obj(obj, animal, scale)
-    _to_glb(animated, glb, scale)
+    _to_glb(animal, animated, glb, scale)
 
     if "esmini" in platforms:
         if docker_available():
@@ -621,10 +636,10 @@ def convert_animal(
     if "isaac" in platforms:
         # The USD's flat variant is the import itself, so Isaac imports the source's normals.
         config.isaac_flat_glb(animal).parent.mkdir(parents=True, exist_ok=True)
-        _to_glb(animated, config.isaac_flat_glb(animal), scale, smooth=False)
+        _to_glb(animal, animated, config.isaac_flat_glb(animal), scale, smooth=False)
         _log(
             "USD: run `platforms/isaacsim/run.sh convert` (Isaac container) to import "
-            f"{config.isaac_flat_glb(animal).name} -> USD (preserves all "
+            f"{_rel(config.isaac_flat_glb(animal))} -> USD (preserves all "
             f"{animal.clip_count} clips)."
         )
 
