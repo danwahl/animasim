@@ -58,6 +58,8 @@ def get_asset(name: str, fmt: str) -> Path:
             f"No {fmt} asset for {name!r} at {path}. In a source checkout run `git lfs pull`."
         )
     files = [f for f in path.parent.rglob("*") if f.is_file()] if fmt in _TREE_FORMATS else [path]
+    if fmt == "usd":  # the textured variants reference the shared materials
+        files += [f for f in (config.GENERATED_DIR / "usd" / "materials").rglob("*") if f.is_file()]
     pointers = [f for f in files if config.is_lfs_pointer(f)]
     if pointers:
         raise FileNotFoundError(

@@ -17,6 +17,7 @@ mujoco = ["mujoco>=3.8.1"]
 pipeline = [
     "lxml>=6.1.1",
     "mujoco>=3.8.1",
+    "numpy>=2.4.6",
     "obj2mjcf>=0.0.25",
     "pillow>=12.2.0",
     "pygltflib>=1.16.5",

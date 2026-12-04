@@ -26,6 +26,7 @@ mujoco = [
 pipeline = [
     { name = "lxml" },
     { name = "mujoco" },
+    { name = "numpy" },
     { name = "obj2mjcf" },
     { name = "pillow" },
     { name = "pygltflib" },
@@ -43,6 +44,7 @@ requires-dist = [
     { name = "lxml", marker = "extra == 'pipeline'", specifier = ">=6.1.1" },
     { name = "mujoco", marker = "extra == 'mujoco'", specifier = ">=3.8.1" },
     { name = "mujoco", marker = "extra == 'pipeline'", specifier = ">=3.8.1" },
+    { name = "numpy", marker = "extra == 'pipeline'", specifier = ">=2.4.6" },
     { name = "obj2mjcf", marker = "extra == 'pipeline'", specifier = ">=0.0.25" },
     { name = "pillow", marker = "extra == 'pipeline'", specifier = ">=12.2.0" },
     { name = "pygltflib", marker = "extra == 'pipeline'", specifier = ">=1.16.5" },

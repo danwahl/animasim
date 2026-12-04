@@ -24,12 +24,14 @@ animal: **Deer**.
 ```
 src/animasim/
   config.py        animal registry (source pack + licence, rig, size) + asset paths
-  cli.py           `animasim` CLI: list / convert / validate
+  cli.py           `animasim` CLI: list / convert / shade / validate
   pipeline.py      glTF->glb (pygltflib), OBJ vendor or export, osgconv (docker), metadata
-  validators/      gltf (clip count), usd (SkelAnimation count), mjcf, openscenario
+  shading.py       USD shading variant set: flat / smooth (default) / textured
+  validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
 assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<animal>/ fbx/
-                   usd/animals/<animal>/ (mesh + one file per clip)
+                   usd/animals/<animal>/ (props per shading variant + one file per clip),
+                   usd/materials/ (fur MDL + texture shared by the textured variants)
 platforms/<name>/  per-platform assets + example scene + run.sh + README
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)
@@ -42,7 +44,8 @@ tests/             pytest (cheap; runs in CI)
 uv sync --extra pipeline && uv run pytest && uv run ruff check   # dev loop (pipeline = full toolchain)
 uv run animasim list                              # the registered animals
 uv run animasim convert deer                      # glb + osgb + metadata (needs Docker for osgb)
-uv run animasim validate deer                     # glTF/USD clip-count + checks
+uv run animasim shade deer                        # USD shading variants (run.sh convert runs it)
+uv run animasim validate deer                     # glTF/USD clip-count + shading checks
 uv run python platforms/mujoco/run.py             # MuJoCo: render a frame
 bash platforms/esmini/run.sh [headless|window]    # esmini: deer crossing
 bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)

@@ -11,6 +11,7 @@ def validate_animal(animal: Animal) -> bool:
     results = [
         gltf.validate_glb_clips(animal),
         usd.validate_usd_clips(generated_usd(animal), animal.clip_count),
+        usd.validate_usd_shading(generated_usd(animal)),
     ]
     ok_all = True
     for ok, msg in results:

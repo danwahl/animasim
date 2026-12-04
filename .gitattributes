@@ -27,3 +27,4 @@ docs/images/** -filter -diff -merge -text
 
 # Treat MTL as text (tiny, diffable material sidecars)
 *.mtl   text
+*.mdl   text

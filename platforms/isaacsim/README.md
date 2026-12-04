@@ -4,6 +4,24 @@ The deer as an animated USD (UsdSkel) in [Isaac Sim](https://developer.nvidia.co
 
 `pip install animasim` exposes the USD path for any animal — `add_reference_to_stage(usd_path=str(animasim.get_usd("deer")), prim_path="/World/Deer")` — or reference the USD release pack by local path or HTTPS URL.
 
+## Shading
+
+Each animal's USD has a `shading` variant set:
+
+| Variant | Look |
+|---------|------|
+| `flat` | the converted low-poly mesh, one normal per triangle |
+| `smooth` (default) | welded with smooth normals, edges sharper than 80° kept; matte |
+| `textured` | smooth plus fur strands scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead. The alpaca has none yet. |
+
+Every variant deforms identically (`animasim validate` checks it). Select one on the referenced prim:
+
+```python
+prim.GetVariantSet("shading").SetVariantSelection("textured")
+```
+
+The fur is an MDL material (OmniSurface), so it renders in Isaac Sim / Omniverse RTX.
+
 ## Files
 
 | File | Purpose |
@@ -30,7 +48,7 @@ Nothing is installed on the host; the engine runs in the container. First launch
 
 ```bash
 uv run animasim convert deer          # produce assets/generated/glb/deer.glb
-./run.sh convert                      # glb -> assets/generated/usd/animals/deer/deer.usd
+./run.sh convert                      # glb -> assets/generated/usd/animals/deer/deer.usd + shading
 ./run.sh spawn                        # spawn the deer (headless screenshot to out/)
 ./run.sh pilot --clip Walk            # play a clip and walk the deer forward (still to out/)
 ./run.sh pilot --record               # also capture frames -> out/deer_pilot.{mp4,gif}

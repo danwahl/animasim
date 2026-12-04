@@ -1,0 +1,33 @@
+mdl 1.7;
+
+// OmniSurface with a grey fur-strand detail map multiplying the base colour, plus a retro-reflective
+// sheen. The detail texture averages 0.5, so 2 * detail averages 1 and keeps the colour.
+
+import ::anno::*;
+import ::base::*;
+import ::math::*;
+import ::tex::*;
+import ::OmniSurface::OmniSurface;
+
+export material Fur(
+    color base_color = color(0.11) [[ anno::display_name("Base Color") ]],
+    uniform texture_2d detail_texture = texture_2d() [[ anno::display_name("Strand Detail (linear grey)") ]],
+    float detail_strength = 1.0 [[ anno::display_name("Detail Strength"), anno::hard_range(0.0, 1.0) ]],
+    float retro_weight = 0.5 [[ anno::display_name("Sheen Weight") ]],
+    color retro_color = color(0.55) [[ anno::display_name("Sheen Color") ]]
+) = let {
+    base::texture_coordinate_info uvw = base::coordinate_source(
+        coordinate_system: base::texture_coordinate_uvw, texture_space: 0);
+    float detail = tex::lookup_float(detail_texture, float2(uvw.position.x, uvw.position.y),
+                                     tex::wrap_repeat, tex::wrap_repeat);
+    color albedo = base_color * math::lerp(1.0, 2.0 * detail, detail_strength);
+} in ::OmniSurface::OmniSurface(
+    diffuse_reflection_weight: 1.0,
+    diffuse_reflection_color: albedo,
+    diffuse_reflection_roughness: 0.5,
+    specular_reflection_weight: 0.3,
+    specular_reflection_roughness: 0.7,
+    specular_retro_reflection_weight: retro_weight,
+    specular_retro_reflection_color: retro_color,
+    specular_retro_reflection_roughness: 0.6
+);

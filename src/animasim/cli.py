@@ -74,10 +74,22 @@ def convert(
 
 
 @app.command()
+def shade(
+    animal: str = typer.Argument(..., help="Animal name (see `animasim list`)."),
+) -> None:
+    """Add flat/smooth/textured shading variants to the animal's USD (after `run.sh convert`)."""
+    target = _resolve(animal)
+    _require_pipeline("shade", "pxr", "numpy")
+    from . import shading
+
+    typer.echo(f"{target.name}: shading variants {', '.join(shading.shade(target))}")
+
+
+@app.command()
 def validate(
     animal: str = typer.Argument(..., help="Animal name (see `animasim list`)."),
 ) -> None:
-    """Validate generated artifacts (glTF/USD clip counts, MJCF, OpenSCENARIO)."""
+    """Validate generated artifacts (glTF/USD clip counts, USD shading, MJCF, OpenSCENARIO)."""
     target = _resolve(animal)
     _require_pipeline("validate", "pygltflib", "pxr", "lxml", "mujoco")
     from . import validators
