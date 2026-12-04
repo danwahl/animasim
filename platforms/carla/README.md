@@ -1,6 +1,6 @@
 # AnimaSim — CARLA
 
-Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`), packaged as a drop-in **standalone asset package** (`animasim-carla-0.4.0.tar.gz`, built for CARLA 0.9.16).
+Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`), packaged as a drop-in **standalone asset package** (`animasim-carla-0.4.1.tar.gz`, built for CARLA 0.9.16).
 
 CARLA can't ingest a new mesh at runtime — an FBX must be *cooked* into an Unreal asset. The cooked package drops into a **prebuilt** CARLA with no build on the consumer's side.
 
@@ -58,8 +58,8 @@ With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assemb
 (Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz` (~240 MB). It ships as a **GitHub Release asset** under the standardized name, so consumers skip Phases 0–2:
 
 ```bash
-cp /path/to/dist/AnimaSim*.tar.gz animasim-carla-0.4.0.tar.gz
-gh release upload v0.4.0 animasim-carla-0.4.0.tar.gz
+cp /path/to/dist/AnimaSim*.tar.gz animasim-carla-0.4.1.tar.gz
+gh release upload v0.4.1 animasim-carla-0.4.1.tar.gz
 ```
 
 ### Phase 3 — consume in a prebuilt CARLA
@@ -67,8 +67,8 @@ gh release upload v0.4.0 animasim-carla-0.4.0.tar.gz
 No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package). Download the cooked package from the release, then import it:
 
 ```bash
-gh release download v0.4.0 -p 'animasim-carla-0.4.0.tar.gz'   # or grab it from the Releases page
-cp animasim-carla-0.4.0.tar.gz "$CARLA_ROOT/Import/"
+gh release download v0.4.1 -p 'animasim-carla-0.4.1.tar.gz'   # or grab it from the Releases page
+cp animasim-carla-0.4.1.tar.gz "$CARLA_ROOT/Import/"
 cd "$CARLA_ROOT" && ./ImportAssets.sh        # ingests the cooked package
 ./CarlaUE4.sh                                 # start the server, then:
 python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
