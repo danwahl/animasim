@@ -16,6 +16,7 @@ platforms/**/out/
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
 
-# esmini runtime: staged models + logs (the engine itself lives in a container)
+# esmini runtime: staged models, textures + logs (the engine itself lives in a container)
 platforms/esmini/models/
+platforms/esmini/textures/
 log.txt

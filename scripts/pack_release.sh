@@ -13,16 +13,18 @@ mkdir -p "$OUT"
 
 # --- esmini pack ---------------------------------------------------------------
 ESMINI="$(mktemp -d)/AnimaSim"
-mkdir -p "$ESMINI"/{catalogs,models,scenarios,roads}
+mkdir -p "$ESMINI"/{catalogs,models,textures,scenarios,roads}
 cp "$REPO"/platforms/esmini/catalogs/*.xosc "$ESMINI/catalogs/"
 cp "$REPO"/assets/generated/osgb/*.osgb     "$ESMINI/models/"
+cp "$REPO"/assets/generated/textures/*_detail.png "$ESMINI/textures/"  # models/ reference ../textures
 cp "$REPO"/platforms/esmini/scenarios/*.xosc "$ESMINI/scenarios/"
 cp "$REPO"/platforms/esmini/roads/*.xodr     "$ESMINI/roads/"
 cat > "$ESMINI/README.md" <<'EOF'
 # AnimaSim — esmini asset pack
 
 Animal models as OpenSCENARIO `Pedestrian` catalog entries
-(`pedestrianCategory="animal"`) plus their OpenSceneGraph `.osgb` meshes.
+(`pedestrianCategory="animal"`) plus their OpenSceneGraph `.osgb` meshes, which read their
+fur texture from `textures/` beside `models/`.
 
 Extract anywhere, then in your scenario point a catalog location at `catalogs/` and
 reference an animal by name:
@@ -45,8 +47,9 @@ tar -czf "$OUT/animasim-esmini-$VERSION.tar.gz" -C "$(dirname "$ESMINI")" AnimaS
 
 # --- Isaac Sim pack ------------------------------------------------------------
 ISAAC="$(mktemp -d)/AnimaSim"
-mkdir -p "$ISAAC"
+mkdir -p "$ISAAC/textures"
 cp -r "$REPO"/assets/generated/usd "$ISAAC/usd"
+cp "$REPO"/assets/generated/textures/*_detail.png "$ISAAC/textures/"  # usd/ references ../textures
 cat > "$ISAAC/README.md" <<'EOF'
 # AnimaSim — Isaac Sim / USD asset pack
 

@@ -5,18 +5,19 @@
     </default>
   </default>
   <asset>
-    <material name="shibainu_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <material name="shibainu_Eyes_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.005096 0.005096 0.005096 1.000000" />
-    <material name="shibainu_Eyes_Pupil" specular="0.5" shininess="0.09607843099999999" rgba="0.024850 0.014678 0.005932 1.000000" />
-    <material name="shibainu_Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
-    <material name="shibainu_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.254828 0.129053 0.036392 1.000000" />
-    <material name="shibainu_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
+    <material name="shibainu_Black" specular="0.0" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
+    <material name="shibainu_Eyes_Black" specular="0.0" shininess="0.09607843099999999" rgba="0.005096 0.005096 0.005096 1.000000" />
+    <material name="shibainu_Eyes_Pupil" specular="0.0" shininess="0.09607843099999999" rgba="0.024850 0.014678 0.005932 1.000000" />
+    <material name="shibainu_Eyes_White" specular="0.0" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
+    <material name="shibainu_Main" texture="shibainu_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.509656 0.258106 0.072784 1" />
+    <material name="shibainu_Main_Light" texture="shibainu_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.583014 0.601194 0.530420 1" />
     <mesh file="shibainu_0.obj" name="shibainu_0" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_1.obj" name="shibainu_1" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_2.obj" name="shibainu_2" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_3.obj" name="shibainu_3" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_4.obj" name="shibainu_4" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_5.obj" name="shibainu_5" scale="0.171580 0.171580 0.171580" />
+    <texture type="2d" name="shibainu_fur_detail" file="../../textures/fur_detail.png" />
   </asset>
   <worldbody>
     <body name="shibainu" quat="0.707107 0.707107 0 0">

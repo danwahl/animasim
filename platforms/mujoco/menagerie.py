@@ -78,9 +78,9 @@ def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
     for mat in fragment.find("asset").findall("material"):
         asset.append(mat)
 
-    for mesh in fragment.find("asset").findall("mesh"):
-        mesh.set("file", str((mjcf.parent / mesh.get("file")).resolve()))
-        asset.append(mesh)
+    for el in fragment.find("asset").findall("mesh") + fragment.find("asset").findall("texture"):
+        el.set("file", str((mjcf.parent / el.get("file")).resolve()))
+        asset.append(el)
 
     body = fragment.find("worldbody/body")
     body.attrib.pop("name", None)

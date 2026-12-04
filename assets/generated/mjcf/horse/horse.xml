@@ -5,14 +5,14 @@
     </default>
   </default>
   <asset>
-    <material name="horse_Eye_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
-    <material name="horse_Eye_White" specular="0.5" shininess="0.09607843099999999" rgba="0.389514 0.389514 0.389514 1.000000" />
-    <material name="horse_Hair" specular="0.5" shininess="0.09607843099999999" rgba="0.031743 0.031743 0.031743 1.000000" />
-    <material name="horse_Hooves" specular="0.5" shininess="0.09607843099999999" rgba="0.117849 0.105401 0.087212 1.000000" />
-    <material name="horse_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.156788 0.071284 0.025623 1.000000" />
-    <material name="horse_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.088549 0.041881 0.016524 1.000000" />
-    <material name="horse_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.261097 0.116293 0.040180 1.000000" />
-    <material name="horse_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.037568 0.027516 0.015406 1.000000" />
+    <material name="horse_Eye_Black" specular="0.0" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
+    <material name="horse_Eye_White" specular="0.0" shininess="0.09607843099999999" rgba="0.389514 0.389514 0.389514 1.000000" />
+    <material name="horse_Hair" texture="horse_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.063486 0.063486 0.063486 1" />
+    <material name="horse_Hooves" specular="0.0" shininess="0.09607843099999999" rgba="0.117849 0.105401 0.087212 1.000000" />
+    <material name="horse_Main" texture="horse_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.313576 0.142568 0.051246 1" />
+    <material name="horse_Main_Dark" texture="horse_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.177098 0.083762 0.033048 1" />
+    <material name="horse_Main_Light" texture="horse_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.522194 0.232586 0.080360 1" />
+    <material name="horse_Muzzle" specular="0.0" shininess="0.09607843099999999" rgba="0.037568 0.027516 0.015406 1.000000" />
     <mesh file="horse_0.obj" name="horse_0" scale="0.428246 0.428246 0.428246" />
     <mesh file="horse_1.obj" name="horse_1" scale="0.428246 0.428246 0.428246" />
     <mesh file="horse_2.obj" name="horse_2" scale="0.428246 0.428246 0.428246" />
@@ -21,6 +21,7 @@
     <mesh file="horse_5.obj" name="horse_5" scale="0.428246 0.428246 0.428246" />
     <mesh file="horse_6.obj" name="horse_6" scale="0.428246 0.428246 0.428246" />
     <mesh file="horse_7.obj" name="horse_7" scale="0.428246 0.428246 0.428246" />
+    <texture type="2d" name="horse_fur_detail" file="../../textures/fur_detail.png" />
   </asset>
   <worldbody>
     <body name="horse" quat="0.707107 0.707107 0 0">

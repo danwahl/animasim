@@ -58,8 +58,9 @@ def get_asset(name: str, fmt: str) -> Path:
             f"No {fmt} asset for {name!r} at {path}. In a source checkout run `git lfs pull`."
         )
     files = [f for f in path.parent.rglob("*") if f.is_file()] if fmt in _TREE_FORMATS else [path]
-    if fmt == "usd":  # the textured variants reference the shared materials
-        files += [f for f in (config.GENERATED_DIR / "usd" / "materials").rglob("*") if f.is_file()]
+    shared = {"usd": ["usd/materials", "textures"], "mjcf": ["textures"], "osgb": ["textures"]}
+    for d in shared.get(fmt, []):  # the materials and textures every animal references
+        files += [f for f in (config.GENERATED_DIR / d).rglob("*") if f.is_file()]
     pointers = [f for f in files if config.is_lfs_pointer(f)]
     if pointers:
         raise FileNotFoundError(
@@ -75,7 +76,7 @@ def get_glb(name: str) -> Path:
 
 
 def get_osgb(name: str) -> Path:
-    """OpenSceneGraph mesh for esmini."""
+    """OpenSceneGraph mesh for esmini. It reads its fur texture from ``../textures``."""
     return get_asset(name, "osgb")
 
 
@@ -85,7 +86,8 @@ def get_usd(name: str) -> Path:
 
 
 def get_mjcf(name: str) -> Path:
-    """MJCF model for MuJoCo (with its sibling meshes alongside)."""
+    """MJCF model for MuJoCo, beside its meshes. Its fur texture is shared by every animal
+    in ``textures/`` two levels up, so copy the whole asset tree, not one animal's folder."""
     return get_asset(name, "mjcf")
 
 

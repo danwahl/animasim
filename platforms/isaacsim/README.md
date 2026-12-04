@@ -11,13 +11,13 @@ Each animal's USD has a `shading` variant set:
 | Variant | Look |
 |---------|------|
 | `flat` | the source's faceted low-poly shading |
-| `smooth` (default) | welded with smooth normals, edges sharper than 80° kept; matte |
-| `textured` | smooth plus fur (fleece on the alpaca) scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead |
+| `smooth` | welded with smooth normals, edges sharper than 80° kept; matte |
+| `textured` (default) | smooth plus fur (fleece on the alpaca) scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead |
 
 Every variant deforms identically (`animasim validate` checks it). Select one on the referenced prim:
 
 ```python
-prim.GetVariantSet("shading").SetVariantSelection("textured")
+prim.GetVariantSet("shading").SetVariantSelection("smooth")
 ```
 
 The fur is an MDL material (OmniSurface), so it renders in Isaac Sim / Omniverse RTX.

@@ -1,9 +1,18 @@
 # Fur scale
 
-The `textured` shading variant (`src/animasim/shading.py`) multiplies each furred material's
-colour by a fur-strand texture, `assets/generated/usd/materials/textures/fur_detail.png`: the
-luminance of TextureCan's "Fur Texture of Animals" (Fabrics 0037), scaled to a mean of 0.5.
-The texture is a photo of a real pelt, so a tile's real size is fixed by its hairs:
+Every platform's animals are textured (`src/animasim/shading.py`): each furred material's colour
+is multiplied by twice a fur-strand texture, `assets/generated/textures/fur_detail.png`, whose
+mean is 0.5, so the coat keeps its colour on average. Fur covers every hair-covered material,
+manes and tails included; eyes, noses, muzzles, hooves, horns, antlers and bare skin stay plain.
+
+The texture starts from `fur_exemplar.png`, the luminance of TextureCan's "Fur Texture of
+Animals" (Fabrics 0037), scaled to a mean of 0.5. Repeated as is, its distinctive strand
+clumps line up into a visible grid, so `scripts/tile_blend.py` bakes it into `fur_detail.png`,
+four exemplar tiles on a side: a lattice of 256 px cells, each drawing the exemplar at its own
+random offset, cross-faded bilinearly with the exemplar's contrast kept (Heitz & Neyret's
+tiling and blending, without the histogram transform). The pattern repeats every four tiles.
+
+The exemplar is a photo of a real pelt, so a tile's real size is fixed by its hairs:
 tile = hair length / (fraction of a tile one hair spans).
 
 Hairs visible end to end in the texture span 190-380 px of its 1024, measured by eye on a
@@ -30,12 +39,19 @@ Winter lengths for reference: white-tailed deer 66 mm (Bubenik 1996), red deer ~
 1973), horse 47, donkey 30 (Osthaus et al. 2018), cattle ~40 (Udo 1978).
 
 Alpaca fleece is dense crimped wool, not lying strands, so the alpaca takes a second texture,
-`fleece_detail.png`: the luminance of TextureCan's "Stylized Fur and Hair Texture" (Fabric 0034),
-scaled the same way. Its tufts read as locks, each spanning about **0.05** of a tile, paired with
-staple length. Alpacas are shorn once a year, so the tile uses half the 12-month staple, a fleece
-midway between shearings.
+`fleece_detail.png`, baked the same way from `fleece_exemplar.png`: the luminance of
+TextureCan's "Stylized Fur and Hair Texture" (Fabric 0034). Its tufts read as locks, each
+spanning about **0.05** of a tile, paired with staple length. Alpacas are shorn once a year, so
+the tile uses half the 12-month staple, a fleece midway between shearings.
 
-The spider's textured variant is a gloss rather than fur, after a black widow's shiny abdomen.
+The spider is glossy rather than furred, after a black widow's shiny abdomen.
+
+## Per platform
+
+The USD's fur is an MDL material that computes colour × 2 × detail itself. MuJoCo and esmini
+multiply a material colour by its texture, so their materials carry twice the coat colour
+(capped at 1) and share the grey texture. CARLA's FBX import cannot multiply the two, so
+`platforms/carla/prep.sh` bakes a colour texture per furred material at the same resolution.
 
 ## Citations
 

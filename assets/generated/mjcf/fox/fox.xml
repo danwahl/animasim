@@ -5,16 +5,17 @@
     </default>
   </default>
   <asset>
-    <material name="fox_Black" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <material name="fox_Eyes" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <material name="fox_Grey" specular="0.5" shininess="0.09607843099999999" rgba="0.078801 0.078801 0.078801 1.000000" />
-    <material name="fox_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.373758 0.136381 0.044744 1.000000" />
-    <material name="fox_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
+    <material name="fox_Black" specular="0.0" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
+    <material name="fox_Eyes" specular="0.0" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
+    <material name="fox_Grey" texture="fox_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.157602 0.157602 0.157602 1" />
+    <material name="fox_Main" texture="fox_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.747516 0.272762 0.089488 1" />
+    <material name="fox_Main_Light" texture="fox_fur_detail" specular="0.0" shininess="0.09607843099999999" rgba="0.583014 0.601194 0.530420 1" />
     <mesh file="fox_0.obj" name="fox_0" scale="0.167155 0.167155 0.167155" />
     <mesh file="fox_1.obj" name="fox_1" scale="0.167155 0.167155 0.167155" />
     <mesh file="fox_2.obj" name="fox_2" scale="0.167155 0.167155 0.167155" />
     <mesh file="fox_3.obj" name="fox_3" scale="0.167155 0.167155 0.167155" />
     <mesh file="fox_4.obj" name="fox_4" scale="0.167155 0.167155 0.167155" />
+    <texture type="2d" name="fox_fur_detail" file="../../textures/fur_detail.png" />
   </asset>
   <worldbody>
     <body name="fox" quat="0.707107 0.707107 0 0">

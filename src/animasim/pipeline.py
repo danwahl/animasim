@@ -256,6 +256,81 @@ def _smooth_obj(src: Path, dst: Path) -> None:
         shutil.copy(mtl, dst.with_suffix(".mtl"))
 
 
+def _texture_obj(obj: Path, animal: Animal, scale: float) -> None:
+    """Give obj, in place, the animal's textured look (shading.TEXTURES) in the form every
+    engine reads: box UVs on fur faces, in the shading module's span; fur materials get
+    Kd = 2 * base colour and map_Kd the shared detail texture, whose mean is 0.5, as the fur
+    MDL does. Engines multiply the two, so the colour stays on the material and one grey texture
+    serves every animal; a colour baked into the texture would darken under MuJoCo's lighting,
+    which saturates before the texture multiplies. Every material is matte (Ks 0) but a gloss,
+    and Ka = Kd: the source's white Ka washes out untextured colours in OpenSceneGraph."""
+    import os
+
+    import numpy as np
+
+    from .shading import TEXTURES, TEXTURES_DIR, Fur, Gloss
+
+    look = TEXTURES.get(animal.name)
+    named = set(look.materials) if look else set()
+    fur = look if isinstance(look, Fur) else None
+
+    def is_named(mat: str | None) -> bool:  # glTF writes Blender's "Material.001" as "Material_001"
+        return mat is not None and mat.replace(".", "_") in named
+
+    mtl = obj.with_suffix(".mtl")
+    out, mat, kd = [], None, {}
+    for ln in mtl.read_text().splitlines():
+        w = ln.split()
+        if w[:1] == ["newmtl"]:
+            mat = w[1]
+        elif w[:1] == ["Kd"]:
+            kd[mat] = np.array([float(x) for x in w[1:4]]) * (2 if fur and is_named(mat) else 1)
+            rgb = " ".join(f"{c:.6f}" for c in np.minimum(kd[mat], 1))
+            out += [f"Ka {rgb}", f"Kd {rgb}"]
+            if fur and is_named(mat):
+                tex = Path(os.path.relpath(TEXTURES_DIR / fur.texture, obj.parent)).as_posix()
+                out.append(f"map_Kd {tex}")
+            continue
+        elif w[:1] in (["Ka"], ["map_Kd"]):
+            continue
+        elif w[:1] == ["Ks"]:
+            gloss = isinstance(look, Gloss) and is_named(mat)
+            ln = "Ks 0.500000 0.500000 0.500000" if gloss else "Ks 0.000000 0.000000 0.000000"
+        elif w[:1] == ["Ns"] and isinstance(look, Gloss) and is_named(mat):
+            ln = f"Ns {1000 * (1 - look.roughness) ** 2:.6f}"
+        out.append(ln)
+    mtl.write_text("\n".join(out) + "\n")
+
+    planes = np.array([[2, 1], [2, 0], [0, 1]])  # as shading.box_uvs: Y-up, body along +Z
+    points, uvs, lines, mat = [], [], [], None
+    for ln in obj.read_text().splitlines():
+        w = ln.split()
+        if w[:1] == ["v"]:
+            points.append([float(x) for x in w[1:4]])
+        elif w[:1] == ["vt"]:
+            continue
+        elif w[:1] == ["usemtl"]:
+            mat = w[1]
+        elif w[:1] == ["f"]:
+            corners = [c.split("/") for c in w[1:]]
+            if fur and is_named(mat):
+                p = np.array([points[int(c[0]) - 1 if int(c[0]) > 0 else int(c[0])]
+                              for c in corners]) * scale
+                n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))
+                uv = p[:, planes[np.abs(n).argmax()]] / fur.span_m
+            else:
+                uv = np.zeros((len(corners), 2))
+            ids = []
+            for c, u in zip(corners, uv, strict=True):
+                uvs.append(u)
+                ids.append(f"{c[0]}/{len(uvs)}/{c[2] if len(c) > 2 else ''}")
+            ln = "f " + " ".join(ids)
+        lines.append(ln)
+    first = next(i for i, ln in enumerate(lines) if ln.startswith("f "))
+    lines[first:first] = [f"vt {u:.5f} {v:.5f}" for u, v in uvs]
+    obj.write_text("\n".join(lines) + "\n")
+
+
 def obj_bounds(obj_path: Path) -> tuple[list[float], list[float]]:
     """Return (min_xyz, max_xyz) over the OBJ vertex positions."""
     lo = [float("inf")] * 3
@@ -325,17 +400,30 @@ def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
     """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work). Applies
     real-world scale so the .osgb consumer (esmini) doesn't need scaleMode=ModelToBB.
     ``--use-world-frame`` scales around world origin instead of the bounding-sphere centre,
-    so the source's feet-at-y=0 land at z=0 in the osgb (no float above the ground)."""
+    so the source's feet-at-y=0 land at z=0 in the osgb (no float above the ground).
+
+    Textures stay external so every animal shares one file. osgconv records the path it
+    loaded a texture from, inside the container, so a text .osgt pass rewrites it relative
+    to the .osgb, where OpenSceneGraph looks first."""
+    import os
+
+    from .shading import TEXTURES_DIR
+
     _ensure_image()
     root = config.REPO_ROOT
     src = f"/work/{obj_path.relative_to(root)}"
     dst = f"/work/{osgb_path.relative_to(root)}"
-    subprocess.run(
-        ["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE,
-         "osgconv", "-o", _OSGCONV_ORIENT, "--use-world-frame",
-         "-s", f"{scale},{scale},{scale}", src, dst],
-        check=True,
+    tmp = f"{dst}.osgt"
+    textures = Path(os.path.relpath(TEXTURES_DIR, osgb_path.parent)).as_posix()
+    flags = "-O WriteImageHint=UseExternal"
+    script = (
+        f"osgconv -o {_OSGCONV_ORIENT} --use-world-frame -s {scale},{scale},{scale} {flags} "
+        f"{src} {tmp} && "
+        f"sed -i 's|FileName \"[^\"]*/{TEXTURES_DIR.name}/|FileName \"{textures}/|' {tmp} && "
+        f"osgconv {flags} {tmp} {dst}; status=$?; rm -f {tmp}; exit $status"
     )
+    subprocess.run(["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE, "bash", "-c", script],
+                   check=True, stdout=subprocess.DEVNULL)
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
 
 
@@ -345,6 +433,7 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
     orientation, and keeps only the visual geoms (animals are static props). Every name
     (model, body, meshes, materials) is or starts with the animal's name, so several animals'
     MJCF merge into one scene without clashes even when their packs share a file stem."""
+    import os
     import shutil
     import tempfile
     import xml.etree.ElementTree as ET
@@ -353,8 +442,22 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         work = Path(tmp)
         shutil.copy(obj_path, work / obj_path.name)
         mtl = obj_path.with_suffix(".mtl")
+        textures, kd, mat = {}, {}, None  # texture file name -> its path; material -> Kd
         if mtl.exists():
-            shutil.copy(mtl, work / mtl.name)
+            lines = []
+            for line in mtl.read_text().splitlines():
+                w = line.split(maxsplit=1)
+                if w[:1] == ["newmtl"]:
+                    mat = w[1].strip()
+                elif w[:1] == ["Kd"]:
+                    kd[mat] = w[1].strip()
+                elif w[:1] == ["map_Kd"]:  # obj2mjcf reads textures beside the OBJ
+                    path = (mtl.parent / w[1].strip()).resolve()
+                    textures[path.name] = path
+                    shutil.copy(path, work / path.name)
+                    line = f"map_Kd {path.name}"
+                lines.append(line)
+            (work / mtl.name).write_text("\n".join(lines) + "\n")
         subprocess.run(
             ["obj2mjcf", "--obj-dir", str(work), "--save-mjcf"],
             check=True, capture_output=True, text=True,
@@ -374,7 +477,19 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         for mesh in root.iter("mesh"):
             mesh.set("name", f"{name}_{part(Path(mesh.get('file')).stem)}")
             mesh.set("scale", f"{scale:.6f} {scale:.6f} {scale:.6f}")
+        # An animal's fur shares one texture, which stays in TEXTURES_DIR. MuJoCo multiplies it
+        # by rgba, which obj2mjcf drops for textured materials, so restore Kd.
+        assert len(textures) <= 1, f"{obj_path.name}: more than one texture"
+        asset = root.find("asset")
+        for texture in asset.findall("texture"):
+            asset.remove(texture)
+        for path in textures.values():
+            ET.SubElement(asset, "texture", type="2d", name=f"{name}_{path.stem}",
+                          file=Path(os.path.relpath(path, dst.parent)).as_posix())
         for material in root.iter("material"):
+            if material.get("texture"):
+                material.set("texture", f"{name}_{path.stem}")
+                material.set("rgba", f"{kd[material.get('name')]} 1")
             material.set("name", f"{name}_{material.get('name')}")
         body = root.find(".//body")
         body.set("name", name)
@@ -399,7 +514,8 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         for old in dst.parent.iterdir():
             old.unlink()
         for f in out.iterdir():
-            shutil.move(str(f), dst.parent / f.name)
+            if f.suffix != ".png":  # obj2mjcf's texture copies; the MJCF points at the shared ones
+                shutil.move(str(f), dst.parent / f.name)
         (dst.parent / f"{obj_path.stem}.xml").rename(dst)
     _log(f"mjcf -> {dst.name} (+{len(list(dst.parent.glob('*.obj')))} material meshes)")
 
@@ -435,6 +551,7 @@ def convert_animal(
 
     meta = _write_metadata(animal, obj, meta_path)
     scale = meta["scale_to_meters"]
+    _texture_obj(obj, animal, scale)
     _to_glb(animated, glb, scale)
 
     if "esmini" in platforms:

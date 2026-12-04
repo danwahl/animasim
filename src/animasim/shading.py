@@ -2,7 +2,7 @@
 
 The converted mesh is flat-shaded: Isaac imports platforms/isaacsim/out/<animal>_flat.glb,
 which keeps the source's normals. This module writes two more props files beside it and puts
-all three behind a ``shading`` variant set on the animal's root prim, defaulting to smooth:
+all three behind a ``shading`` variant set on the animal's root prim, defaulting to textured:
 
   flat      the converted props, as the importer wrote them
   smooth    corners that share a position and skin weights are welded, and each gets the
@@ -35,8 +35,12 @@ ROUGHNESS = 0.9
 SHEEN = 0.5
 # Fraction of a texture tile one hair (or fleece lock) spans; see docs/fur.md.
 STRAND_FRACTION = {"mean": 0.25, "longest": 0.39, "staple": 0.05}
+# Exemplar tiles per side of each detail texture (scripts/tile_blend.py), so one UV unit spans
+# this many tiles.
+TEXTURE_TILES = 4
 VARIANTS = ("flat", "smooth", "textured")
 MATERIALS_DIR = config.GENERATED_DIR / "usd" / "materials"
+TEXTURES_DIR = config.GENERATED_DIR / "textures"  # shared by every platform's textured assets
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,12 @@ class Fur:
     hair_mm: float
     kind: str  # the STRAND_FRACTION key: the statistic the hair length source reports
     texture: str = "fur_detail.png"
+
+    @property
+    def span_m(self) -> float:
+        """Metres one UV unit covers: TEXTURE_TILES exemplar tiles, each the hair length over the
+        fraction of a tile one strand spans."""
+        return TEXTURE_TILES * self.hair_mm / 1000 / STRAND_FRACTION[self.kind]
 
 
 @dataclass(frozen=True)
@@ -60,14 +70,14 @@ TEXTURES: dict[str, Fur | Gloss] = {
     "wolf": Fur(("Main", "Main_Light"), 56, "longest"),
     "husky": Fur(("Material", "Material_001"), 56, "longest"),
     "shibainu": Fur(("Main", "Main_Light"), 45, "mean"),
-    "deer": Fur(("Main", "Main_Light", "Main_Dark"), 20, "mean"),
+    "deer": Fur(("Main", "Main_Light", "Main_Dark", "Eye_Lighter"), 20, "mean"),
     "stag": Fur(("Material", "Material_003"), 30, "mean"),
-    "horse": Fur(("Main", "Main_Light", "Main_Dark"), 12, "mean"),
-    "horse_white": Fur(("Main", "Main_Light"), 12, "mean"),
-    "donkey": Fur(("Main", "Main_Light", "Main_Dark"), 19, "mean"),
+    "horse": Fur(("Main", "Main_Light", "Main_Dark", "Hair"), 12, "mean"),
+    "horse_white": Fur(("Main", "Main_Light", "Hair"), 12, "mean"),
+    "donkey": Fur(("Main", "Main_Light", "Main_Dark", "Hair"), 19, "mean"),
     "cow": Fur(("Main", "Main_Light"), 20, "longest"),
     "bull": Fur(("Main", "Main_Light"), 20, "longest"),
-    "alpaca": Fur(("Main", "Main_Light"), 70, "staple", "fleece_detail.png"),
+    "alpaca": Fur(("Main", "Main_Light", "Main_Dark"), 70, "staple", "fleece_detail.png"),
     "spider": Gloss(("Material", "Material_001"), 0.25),  # a black widow's shiny abdomen
 }
 
@@ -113,13 +123,13 @@ def crease_normals(points: np.ndarray, tris: np.ndarray, crease_deg: float) -> n
     return normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-20)
 
 
-def box_uvs(posed: np.ndarray, tris: np.ndarray, tile_m: float) -> np.ndarray:
+def box_uvs(posed: np.ndarray, tris: np.ndarray, span_m: float) -> np.ndarray:
     """Face-varying UVs: each face projects its posed corners onto its dominant axis plane."""
     p = posed[tris]
     axis = np.abs(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])).argmax(axis=1)
     planes = np.array([[2, 1], [2, 0], [0, 1]])  # X faces -> (z, y), Y -> (z, x), Z -> (x, y)
     uv = np.take_along_axis(p, planes[axis][:, None, :].repeat(3, axis=1), axis=2)
-    return (uv / tile_m).reshape(-1, 2)
+    return (uv / span_m).reshape(-1, 2)
 
 
 def smooth_mesh(mesh, posed: np.ndarray | None) -> np.ndarray | None:
@@ -182,8 +192,7 @@ def _set_fur(stage, fur: Fur, props_dir: Path) -> None:
     from pxr import Gf, Sdf
 
     mdl = Path(os.path.relpath(MATERIALS_DIR / "fur.mdl", props_dir)).as_posix()
-    texture = Path(os.path.relpath(MATERIALS_DIR / "textures" / fur.texture,
-                                   props_dir)).as_posix()
+    texture = Path(os.path.relpath(TEXTURES_DIR / fur.texture, props_dir)).as_posix()
     for shader in _shaders(stage, fur.materials):
         prim = shader.GetPrim()
         base = Gf.Vec3f(*shader.GetInput("base_color_factor").Get()[:3])
@@ -213,11 +222,11 @@ def _write_variant(animal: config.Animal, variant: str) -> None:
     for mesh in [UsdGeom.Mesh(p) for p in stage.Traverse() if p.IsA(UsdGeom.Mesh)]:
         welded = smooth_mesh(mesh, posed.get(mesh.GetPath()))
         if isinstance(texture, Fur) and welded is not None:
-            tile_m = texture.hair_mm / 1000 / STRAND_FRACTION[texture.kind]
             tris = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
             st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(
                 "st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.faceVarying)
-            st.Set(Vt.Vec2fArray.FromNumpy(box_uvs(welded, tris, tile_m).astype(np.float32)))
+            uv = box_uvs(welded, tris, texture.span_m)
+            st.Set(Vt.Vec2fArray.FromNumpy(uv.astype(np.float32)))
     _set_finish(stage, ROUGHNESS)
     if isinstance(texture, Fur):
         _set_fur(stage, texture, props_path(animal, variant).parent)
@@ -257,7 +266,7 @@ def _add_variant_set(animal: config.Animal, variants: list[str]) -> None:
         shading.SetVariantSelection(v)
         with shading.GetVariantEditContext():
             prim.GetReferences().AddReference(rel[v])
-    shading.SetVariantSelection("smooth")
+    shading.SetVariantSelection(variants[-1])  # the most detailed look the animal has
     stage.GetRootLayer().Save()
 
 

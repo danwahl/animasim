@@ -67,7 +67,7 @@ The twelve Ultimate Animated Animals share one skeleton and the rat and spider e
 | MuJoCo (mesh) | no (physics engine) | n/a |
 | CARLA (`.fbx` prop) | no (static prop) | n/a |
 
-Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp. The USD also carries the source's faceted look and a textured one as [variants](platforms/isaacsim/README.md#shading).
+Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur scaled to each species' hair length ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).
 
 ## How it fits together
 
@@ -85,4 +85,4 @@ Add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.p
 
 ## License & assets
 
-Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are by Quaternius, released under CC0 (public domain): twelve from the "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), and the [rat](https://poly.pizza/m/iltq5bVNaV) and [spider](https://poly.pizza/m/yRYJiAJyiM) from Poly Pizza. They are vendored and redistributed here under those terms. The fur and fleece textures in `assets/generated/usd/materials/textures/` are derived from TextureCan's ["Fur Texture of Animals"](https://www.texturecan.com/details/266/) (Fabrics 0037) and ["Stylized Fur and Hair Texture"](https://www.texturecan.com/details/219/) (Fabric 0034), released under CC0.
+Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are by Quaternius, released under CC0 (public domain): twelve from the "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), and the [rat](https://poly.pizza/m/iltq5bVNaV) and [spider](https://poly.pizza/m/yRYJiAJyiM) from Poly Pizza. They are vendored and redistributed here under those terms. The fur and fleece textures in `assets/generated/textures/` are derived from TextureCan's ["Fur Texture of Animals"](https://www.texturecan.com/details/266/) (Fabrics 0037) and ["Stylized Fur and Hair Texture"](https://www.texturecan.com/details/219/) (Fabric 0034), released under CC0.

@@ -30,7 +30,7 @@ uv run animasim convert deer        # produces assets/generated/osgb/deer.osgb
 ./run.sh record                     # offscreen render -> out/deer_crossing.{mp4,gif,png}
 ```
 
-`run.sh` stages `deer.osgb` into `models/` (where the catalog's `model3d` points) and mounts the repo into the container. The ego car model and the textured road come from esmini's demo model pack, baked into the image at build time.
+`run.sh` stages `deer.osgb` into `models/` (where the catalog's `model3d` points) and the fur textures into `textures/` beside it, and mounts the repo into the container. The ego car model and the textured road come from esmini's demo model pack, baked into the image at build time.
 
 ## Notes
 

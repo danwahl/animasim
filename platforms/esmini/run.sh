@@ -8,8 +8,9 @@
 #                       #   no GPU or host X server needed (Xvfb + software GL in-container)
 #
 # Builds the esmini image (docker/esmini.Dockerfile) on first use and stages every generated
-# .osgb the catalog references into ./models/. The ego car model and the textured road come
-# from esmini's model pack baked into the image (added to esmini via --path below).
+# .osgb the catalog references into ./models/, and their textures into ./textures/. The ego
+# car model and the textured road come from esmini's model pack baked into the image (added
+# to esmini via --path below).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,13 +26,14 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
     docker build -f "$REPO/docker/esmini.Dockerfile" -t "$IMAGE" "$REPO/docker"
 fi
 
-# 2. Stage every .osgb the catalog references (run `uv run animasim convert <animal>` first).
+# 2. Stage every .osgb the catalog references, and their textures (run `uv run animasim convert <animal>` first).
 if [[ ! -f "$REPO/assets/generated/osgb/deer.osgb" ]]; then
     echo "Missing assets/generated/osgb/deer.osgb — run 'uv run animasim convert deer'." >&2
     exit 1
 fi
-mkdir -p "$HERE/models"
+mkdir -p "$HERE/models" "$HERE/textures"
 cp -f "$REPO/assets/generated/osgb/"*.osgb "$HERE/models/"
+cp -f "$REPO/assets/generated/textures/"*_detail.png "$HERE/textures/"  # models/ reference ../textures
 
 # 3. Run the scenario in the container (repo mounted at /work).
 common=(--rm -v "$REPO:/work" -w /work "$IMAGE"
