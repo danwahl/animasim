@@ -8,6 +8,7 @@ upright Z-up stance, and an origin at the feet (so the prop spawns standing on t
 """
 
 import argparse
+import math
 import os
 import sys
 
@@ -70,6 +71,18 @@ mesh = bpy.context.view_layer.objects.active
 for obj in list(bpy.data.objects):
     if obj.type == "ARMATURE":
         bpy.data.objects.remove(obj, do_unlink=True)
+
+# Weld the source's per-face vertices and shade smooth, keeping edges sharper than CREASE_DEG
+# (hooves, horns) creased: the same rule as animasim.shading. The export below writes
+# smoothing groups from those sharp edges. The source marks every edge sharp, so drop those.
+CREASE_DEG = 80.0
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.remove_doubles(threshold=1e-6)
+bpy.ops.object.mode_set(mode="OBJECT")
+if mesh.data.has_custom_normals:
+    bpy.ops.mesh.customdata_custom_splitnormals_clear()
+bpy.ops.object.shade_smooth_by_angle(angle=math.radians(CREASE_DEG), keep_sharp_edges=False)
 
 # Rename materials whose source names CARLA's prop importer rejects (substring "light"
 # or "sign", case-insensitive — known to hit the Quaternius hoofed-rig materials). The
