@@ -396,6 +396,35 @@ def _ensure_image() -> None:
 _OSGCONV_ORIENT = "90-0,0,1"
 
 
+def _srgb_mtl(src: Path, dst: Path) -> None:
+    """Write src's MTL to dst with Ka and Kd sRGB-encoded. A fur material (one with a map_Kd)
+    holds twice its base colour (_texture_obj), so its base is encoded and doubled again;
+    pale coats clip at 1, as they do in the linear MTL."""
+    import numpy as np
+
+    def encode(c):
+        return np.where(c <= 0.0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - 0.055)
+
+    blocks, block = [], []
+    for ln in src.read_text().splitlines():
+        if ln.startswith("newmtl ") and block:
+            blocks.append(block)
+            block = []
+        block.append(ln)
+    blocks.append(block)
+    out = []
+    for block in blocks:
+        fur = any(ln.startswith("map_Kd ") for ln in block)
+        for ln in block:
+            w = ln.split()
+            if w[:1] in (["Ka"], ["Kd"]):
+                c = np.array([float(x) for x in w[1:4]])
+                c = np.minimum(2 * encode(c / 2), 1) if fur else encode(c)
+                ln = f"{w[0]} " + " ".join(f"{x:.6f}" for x in c)
+            out.append(ln)
+    dst.write_text("\n".join(out) + "\n")
+
+
 def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
     """OBJ -> .osgb via osgconv in the pipeline container (repo mounted at /work). Applies
     real-world scale so the .osgb consumer (esmini) doesn't need scaleMode=ModelToBB.
@@ -404,14 +433,23 @@ def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
 
     Textures stay external so every animal shares one file. osgconv records the path it
     loaded a texture from, inside the container, so a text .osgt pass rewrites it relative
-    to the .osgb, where OpenSceneGraph looks first."""
+    to the .osgb, where OpenSceneGraph looks first.
+
+    esmini's fixed-function OpenSceneGraph shows a material colour as is, with no gamma, so
+    the osgb is converted from a copy of the OBJ whose MTL holds the colours sRGB-encoded
+    (_srgb_mtl); the OBJ's own linear colours suit MuJoCo, whose lighting is brighter."""
     import os
 
     from .shading import TEXTURES_DIR
 
     _ensure_image()
     root = config.REPO_ROOT
-    src = f"/work/{obj_path.relative_to(root)}"
+    copy = obj_path.with_name(f"{obj_path.stem}.osg.obj")
+    text = obj_path.read_text()
+    mtllib = f"mtllib {obj_path.stem}.mtl"
+    if mtllib not in text:
+        raise RuntimeError(f"{obj_path.name} has no '{mtllib}' line for the sRGB copy")
+    src = f"/work/{copy.relative_to(root)}"
     dst = f"/work/{osgb_path.relative_to(root)}"
     tmp = f"{dst}.osgt"
     textures = Path(os.path.relpath(TEXTURES_DIR, osgb_path.parent)).as_posix()
@@ -422,8 +460,14 @@ def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
         f"sed -i 's|FileName \"[^\"]*/{TEXTURES_DIR.name}/|FileName \"{textures}/|' {tmp} && "
         f"osgconv {flags} {tmp} {dst}; status=$?; rm -f {tmp}; exit $status"
     )
-    subprocess.run(["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE, "bash", "-c", script],
-                   check=True, stdout=subprocess.DEVNULL)
+    try:
+        copy.write_text(text.replace(mtllib, f"mtllib {copy.stem}.mtl", 1))
+        _srgb_mtl(obj_path.with_suffix(".mtl"), copy.with_suffix(".mtl"))
+        subprocess.run(["docker", "run", "--rm", "-v", f"{root}:/work", IMAGE, "bash", "-c",
+                        script], check=True, stdout=subprocess.DEVNULL)
+    finally:
+        copy.unlink()
+        copy.with_suffix(".mtl").unlink()
     _log(f"osgb -> {osgb_path.name} ({osgb_path.stat().st_size // 1024} KiB)")
 
 
