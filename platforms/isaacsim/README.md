@@ -12,7 +12,7 @@ Each animal's USD has a `shading` variant set:
 |---------|------|
 | `flat` | the converted low-poly mesh, one normal per triangle |
 | `smooth` (default) | welded with smooth normals, edges sharper than 80° kept; matte |
-| `textured` | smooth plus fur strands scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead. The alpaca has none yet. |
+| `textured` | smooth plus fur (fleece on the alpaca) scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead |
 
 Every variant deforms identically (`animasim validate` checks it). Select one on the referenced prim:
 

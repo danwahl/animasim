@@ -23,15 +23,19 @@ copy rotated to make the strands vertical, so a typical hair spans **0.25** of a
 | horse, horse_white | *Equus caballus* | 12 | mean, neck | summer | 4.8 | Osthaus et al. 2018 | verified |
 | donkey | *Equus asinus* | 19 | mean, neck | summer | 7.6 | Osthaus et al. 2018 | verified |
 | cow, bull | *Bos taurus* (Friesian) | ~20 | longest, midside | summer | 5.1 | Udo 1978 | verified |
-| alpaca | *Vicugna pacos* | 128–149 | staple, 12 months | – | none yet | Radzik-Rant et al. 2021 | verified |
+| alpaca | *Vicugna pacos* | 70 | half the 12-month staple (128–149) | – | 140 | Radzik-Rant et al. 2021 | verified |
 
 Coats are summer coats: the texture shows lying strands and cannot render a shaggy winter coat.
 Winter lengths for reference: white-tailed deer 66 mm (Bubenik 1996), red deer ~60 mm (Ryder & Kay
 1973), horse 47, donkey 30 (Osthaus et al. 2018), cattle ~40 (Udo 1978).
 
-Alpaca fleece is dense crimped wool, not lying strands; this texture does not fit it at any scale,
-so the alpaca has no textured variant yet. The spider's textured variant is a gloss rather than
-fur, after a black widow's shiny abdomen.
+Alpaca fleece is dense crimped wool, not lying strands, so the alpaca takes a second texture,
+`fleece_detail.png`: the luminance of TextureCan's "Stylized Fur and Hair Texture" (Fabric 0034),
+scaled the same way. Its tufts read as locks, each spanning about **0.05** of a tile, paired with
+staple length. Alpacas are shorn once a year, so the tile uses half the 12-month staple, a fleece
+midway between shearings.
+
+The spider's textured variant is a gloss rather than fur, after a black widow's shiny abdomen.
 
 ## Citations
 

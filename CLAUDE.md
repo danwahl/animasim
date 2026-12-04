@@ -31,7 +31,7 @@ src/animasim/
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
 assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<animal>/ fbx/
                    usd/animals/<animal>/ (props per shading variant + one file per clip),
-                   usd/materials/ (fur MDL + texture shared by the textured variants)
+                   usd/materials/ (fur MDL + textures shared by the textured variants)
 platforms/<name>/  per-platform assets + example scene + run.sh + README
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)

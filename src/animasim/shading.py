@@ -9,9 +9,9 @@ root prim, defaulting to smooth:
             area-weighted normal of the faces around it within CREASE_DEG of its own face, so
             bodies are smooth and hooves, horns and antlers keep their edges. Every material
             becomes non-metallic at ROUGHNESS.
-  textured  smooth plus a surface suited to the animal (TEXTURES): a fur-strand texture scaled
-            to the species' hair length, or a gloss. Animals without an entry have no textured
-            variant.
+  textured  smooth plus a surface suited to the animal (TEXTURES): a fur or fleece texture
+            scaled to the species' hair length, or a gloss. Animals without an entry have no
+            textured variant.
 
 Welding moves no corner and changes no skin weight, so every variant deforms identically
 (validators.usd.validate_usd_shading checks this). Fur UVs are box-projected from the skinned
@@ -33,7 +33,8 @@ from . import config
 CREASE_DEG = 80.0  # low-poly limbs are ~6-sided (60 degrees between faces); hoof soles are 90
 ROUGHNESS = 0.9
 SHEEN = 0.5
-STRAND_FRACTION = {"mean": 0.25, "longest": 0.39}  # of a texture tile; see docs/fur.md
+# Fraction of a texture tile one hair (or fleece lock) spans; see docs/fur.md.
+STRAND_FRACTION = {"mean": 0.25, "longest": 0.39, "staple": 0.05}
 VARIANTS = ("flat", "smooth", "textured")
 MATERIALS_DIR = config.GENERATED_DIR / "usd" / "materials"
 
@@ -42,7 +43,8 @@ MATERIALS_DIR = config.GENERATED_DIR / "usd" / "materials"
 class Fur:
     materials: tuple[str, ...]
     hair_mm: float
-    kind: str  # "mean" or "longest", the statistic the hair length source reports
+    kind: str  # the STRAND_FRACTION key: the statistic the hair length source reports
+    texture: str = "fur_detail.png"
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,7 @@ class Gloss:
     roughness: float
 
 
-# Summer coats; sources in docs/fur.md. The alpaca waits on a fleece texture.
+# Summer coats; sources in docs/fur.md.
 TEXTURES: dict[str, Fur | Gloss] = {
     "rat": Fur(("Grey",), 25, "longest"),
     "fox": Fur(("Main", "Main_Light", "Grey"), 60, "longest"),
@@ -65,6 +67,7 @@ TEXTURES: dict[str, Fur | Gloss] = {
     "donkey": Fur(("Main", "Main_Light", "Main_Dark"), 19, "mean"),
     "cow": Fur(("Main", "Main_Light"), 20, "longest"),
     "bull": Fur(("Main", "Main_Light"), 20, "longest"),
+    "alpaca": Fur(("Main", "Main_Light"), 70, "staple", "fleece_detail.png"),
     "spider": Gloss(("Material", "Material_001"), 0.25),  # a black widow's shiny abdomen
 }
 
@@ -172,16 +175,16 @@ def _set_finish(stage, roughness: float, materials: tuple[str, ...] | None = Non
             shader.CreateInput("roughness_factor", Sdf.ValueTypeNames.Float).Set(roughness)
 
 
-def _set_fur(stage, materials: tuple[str, ...], props_dir: Path) -> None:
+def _set_fur(stage, fur: Fur, props_dir: Path) -> None:
     """Swap the named materials' shaders for the fur MDL, keeping each base colour."""
     import os
 
     from pxr import Gf, Sdf
 
     mdl = Path(os.path.relpath(MATERIALS_DIR / "fur.mdl", props_dir)).as_posix()
-    texture = Path(os.path.relpath(MATERIALS_DIR / "textures" / "fur_detail.png",
+    texture = Path(os.path.relpath(MATERIALS_DIR / "textures" / fur.texture,
                                    props_dir)).as_posix()
-    for shader in _shaders(stage, materials):
+    for shader in _shaders(stage, fur.materials):
         prim = shader.GetPrim()
         base = Gf.Vec3f(*shader.GetInput("base_color_factor").Get()[:3])
         for attr in [a for a in prim.GetAttributes() if a.GetName().startswith("inputs:")]:
@@ -217,7 +220,7 @@ def _write_variant(animal: config.Animal, variant: str) -> None:
             st.Set(Vt.Vec2fArray.FromNumpy(box_uvs(welded, tris, tile_m).astype(np.float32)))
     _set_finish(stage, ROUGHNESS)
     if isinstance(texture, Fur):
-        _set_fur(stage, texture.materials, props_path(animal, variant).parent)
+        _set_fur(stage, texture, props_path(animal, variant).parent)
     elif isinstance(texture, Gloss):
         _set_finish(stage, texture.roughness, texture.materials)
     stage.GetRootLayer().documentation = ""  # Flatten records the absolute source path
