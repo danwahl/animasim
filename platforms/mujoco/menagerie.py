@@ -1,4 +1,4 @@
-"""Render all 14 AnimaSim animals on a ground plane in four rows.
+"""Render all 12 AnimaSim animals on a ground plane in a 4x3 grid.
 
     uv run python platforms/mujoco/menagerie.py
 
@@ -23,13 +23,12 @@ CAM_ELEV_DEG = -25
 CAM_LOOKAT = (0.8, -0.8, 0.7)
 IMG_W, IMG_H = 1280, 720
 
-# World-XY grid: four columns at uniform X spacing, rows at increasing depth; None marks a gap.
+# World-XY grid: four columns at uniform X spacing, three rows at increasing depth.
 COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
-    {"y": +2.0, "animals": ("horse", "horse_white", "bull", "cow")},
-    {"y": -0.5, "animals": ("stag", "deer", "alpaca", "donkey")},
-    {"y": -2.0, "animals": ("wolf", "husky", "shibainu", "fox")},
-    {"y": -3.0, "animals": (None, "rat", "spider", None)},  # small animals, nearest the camera
+    {"y": +2.0, "animals": ("horse", "cow", "stag", "deer")},
+    {"y": -0.5, "animals": ("donkey", "alpaca", "wolf", "husky")},
+    {"y": -2.0, "animals": ("shibainu", "fox", "rat", "spider")},  # the smallest nearest the camera
 )
 
 

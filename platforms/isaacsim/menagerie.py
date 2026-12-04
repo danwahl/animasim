@@ -1,8 +1,7 @@
-"""Render all 14 AnimaSim animals walking together in Isaac Sim.
+"""Render all 12 AnimaSim animals walking together in Isaac Sim.
 
-Same animal lineup as ``platforms/mujoco/menagerie.py`` (the MuJoCo grid, just rotated
-so that with deer facing +X — the pilot's walking direction — stag sits at deer's
-body-left and husky directly ahead). Each animal is referenced under its own rig Xform
+Same animal lineup as ``platforms/mujoco/menagerie.py``, rotated so the herd faces +X,
+the pilot's walking direction. Each animal is referenced under its own rig Xform
 (no two share a Skeleton, even where the clip roster is shared) and bound to Walk
 independently. In ``--record`` mode the whole herd translates along +X together, so
 Walk's cyclic gait carries the gif loop cleanly.
@@ -22,30 +21,26 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "platforms/isaacsim/out"
 
-# MuJoCo's menagerie grid, remapped so that with deer facing +X (the pilot's
-# walking direction) the layout still reads as "stag on deer's left, husky in front":
-# the MuJoCo row axis (back-to-front) becomes Isaac's X axis (deer's body-back to
-# body-front), and the MuJoCo column axis becomes Isaac's Y axis (body-right to
-# body-left). The animal order matches platforms/mujoco/menagerie.py row-by-row.
+# MuJoCo's menagerie grid, remapped to the herd's march along +X: the MuJoCo row axis
+# (back-to-front) becomes Isaac's X axis and the MuJoCo column axis becomes Isaac's -Y axis.
+# Both cameras sit at the front corner by the spider, so this view reads mirrored. The animal
+# order matches platforms/mujoco/menagerie.py.
 PLACEMENTS = (
-    # behind deer (x=-2.5): big hoofed
-    ("horse",       -2.5,  +1.0),
-    ("horse_white", -2.5,   0.0),
-    ("bull",        -2.5,  -1.0),
-    ("cow",         -2.5,  -2.0),
-    # deer's row (x=0): stag is at body-left (+Y), the others at body-right
-    ("stag",          0.0,  +1.0),
-    ("deer",          0.0,   0.0),
-    ("alpaca",        0.0,  -1.0),
-    ("donkey",        0.0,  -2.0),
-    # in front of deer (x=+1.5): canines, husky directly ahead
-    ("wolf",        +1.5,  +1.0),
-    ("husky",       +1.5,   0.0),
-    ("shibainu",    +1.5,  -1.0),
-    ("fox",         +1.5,  -2.0),
-    # nearest the camera (x=+2.5): small animals
-    ("rat",         +2.5,   0.0),
-    ("spider",      +2.5,  -1.0),
+    # back row (x=-2.5): big hoofed, the stag beside the deer
+    ("horse",     -2.5,  +1.0),
+    ("cow",       -2.5,   0.0),
+    ("stag",      -2.5,  -1.0),
+    ("deer",      -2.5,  -2.0),
+    # middle row (x=0)
+    ("donkey",     0.0,  +1.0),
+    ("alpaca",     0.0,   0.0),
+    ("wolf",       0.0,  -1.0),
+    ("husky",      0.0,  -2.0),
+    # front row (x=+1.5): the smallest, the spider nearest the camera
+    ("shibainu",  +1.5,  +1.0),
+    ("fox",       +1.5,   0.0),
+    ("rat",       +1.5,  -1.0),
+    ("spider",    +1.5,  -2.0),
 )
 CLIP = "Walk"
 
@@ -57,19 +52,18 @@ CLIP = "Walk"
 # with Alexander's quadruped-locomotion biomechanics for walking gaits.
 STRIDE_FACTOR = 0.524
 BODY_LENGTH_M = {
-    "alpaca": 1.33, "bull": 2.86, "cow": 2.64, "deer": 1.56, "donkey": 1.68,
-    "fox": 0.93, "horse": 2.44, "horse_white": 2.44, "husky": 0.96,
+    "alpaca": 1.33, "cow": 2.64, "deer": 1.56, "donkey": 1.68,
+    "fox": 0.93, "horse": 2.44, "husky": 0.96,
     "shibainu": 0.71, "stag": 1.90, "wolf": 1.57, "rat": 0.35, "spider": 0.06,
 }
 
-# Pilot's camera: deer-at-origin 3/4 front-right framing. The grid is centred roughly
-# under the same lookat, so the same camera covers all 14 with room to spare.
+# Pilot's camera: 3/4 front-right framing of the origin. The grid is centred roughly
+# under the same lookat, so the same camera covers all 12 with room to spare.
 _CAM_EYE = [4.0, -4.5, 2.4]
 _CAM_TARGET = [0.0, 0.0, 0.6]
 _LIGHT_EMISSION = (-1.0, 1.0, -1.6)
 # At rest the converted USDs face -Y; +90deg about Z turns them to face +X (the herd's
-# march direction). From deer's body-frame, stag at (0, +1) is body-left and husky at
-# (+1.5, 0) is body-front.
+# march direction).
 _HEADING_DEG = 90.0
 
 parser = argparse.ArgumentParser(description="Render the AnimaSim menagerie in Isaac Sim.")

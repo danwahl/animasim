@@ -73,10 +73,8 @@ TEXTURES: dict[str, Fur | Gloss] = {
     "deer": Fur(("Main", "Main_Light", "Main_Dark", "Eye_Lighter"), 20, "mean"),
     "stag": Fur(("Material", "Material_003"), 30, "mean"),
     "horse": Fur(("Main", "Main_Light", "Main_Dark", "Hair"), 12, "mean"),
-    "horse_white": Fur(("Main", "Main_Light", "Hair"), 12, "mean"),
     "donkey": Fur(("Main", "Main_Light", "Main_Dark", "Hair"), 19, "mean"),
     "cow": Fur(("Main", "Main_Light"), 20, "longest"),
-    "bull": Fur(("Main", "Main_Light"), 20, "longest"),
     "alpaca": Fur(("Main", "Main_Light", "Main_Dark"), 70, "staple", "fleece_detail.png"),
     "spider": Gloss(("Material", "Material_001"), 0.25),  # a black widow's shiny abdomen
 }

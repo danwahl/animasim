@@ -1,8 +1,8 @@
 """Animal registry and asset paths.
 
 Each animal records the pack it came from (``Source``: author, URL, licence, download
-date) and the rig it is animated with (``Rig``: skeleton root and clip names). The 12
-Quaternius "Ultimate Animated Animals" share one skeleton ("AnimalArmature") and split
+date) and the rig it is animated with (``Rig``: skeleton root and clip names). Ten of
+Quaternius's "Ultimate Animated Animals" share one skeleton ("AnimalArmature") and split
 into two rigs by clip set; the rat and spider are single Quaternius models from Poly Pizza.
 """
 
@@ -136,12 +136,10 @@ class Animal:
 # grossly missing the other.
 _ANIMALS: tuple[Animal, ...] = (
     Animal("alpaca", QUATERNIUS_UAA, "Alpaca", RIG_HOOFED, 1.69, (0.39, 1.33, 1.69)),
-    Animal("bull", QUATERNIUS_UAA, "Bull", RIG_HOOFED, 1.62, (0.93, 2.86, 1.62)),
     Animal("cow", QUATERNIUS_UAA, "Cow", RIG_HOOFED, 1.50, (0.76, 2.64, 1.50)),
     Animal("deer", QUATERNIUS_UAA, "Deer", RIG_HOOFED, 1.53, (0.51, 1.56, 1.53)),
     Animal("donkey", QUATERNIUS_UAA, "Donkey", RIG_HOOFED, 1.42, (0.41, 1.68, 1.42)),
     Animal("horse", QUATERNIUS_UAA, "Horse", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07)),
-    Animal("horse_white", QUATERNIUS_UAA, "Horse_White", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07)),
     Animal("stag", QUATERNIUS_UAA, "Stag", RIG_HOOFED, 2.11, (1.00, 1.90, 2.11)),
     Animal("fox", QUATERNIUS_UAA, "Fox", RIG_CANINE, 0.45, (0.19, 0.93, 0.45)),
     Animal("husky", QUATERNIUS_UAA, "Husky", RIG_CANINE, 0.78, (0.24, 0.96, 0.78)),

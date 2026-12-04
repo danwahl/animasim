@@ -29,9 +29,9 @@ copy rotated to make the strands vertical, so a typical hair spans **0.25** of a
 | shibainu | Shiba Inu | 38–51 | coat at withers | – | 18 | AKC standard 1997 | breed standard |
 | deer | *Capreolus pygargus* (roe proxy) | 20 | mean, back | summer | 8 | Lee et al. 2024 | proxy species |
 | stag | *Cervus nippon* (sika, red deer proxy) | ~30 | typical | summer | 12 | ADW, after Feldhamer 1980 | proxy species |
-| horse, horse_white | *Equus caballus* | 12 | mean, neck | summer | 4.8 | Osthaus et al. 2018 | verified |
+| horse | *Equus caballus* | 12 | mean, neck | summer | 4.8 | Osthaus et al. 2018 | verified |
 | donkey | *Equus asinus* | 19 | mean, neck | summer | 7.6 | Osthaus et al. 2018 | verified |
-| cow, bull | *Bos taurus* (Friesian) | ~20 | longest, midside | summer | 5.1 | Udo 1978 | verified |
+| cow | *Bos taurus* (Friesian) | ~20 | longest, midside | summer | 5.1 | Udo 1978 | verified |
 | alpaca | *Vicugna pacos* | 70 | half the 12-month staple (128–149) | – | 140 | Radzik-Rant et al. 2021 | verified |
 
 Coats are summer coats: the texture shows lying strands and cannot render a shaggy winter coat.

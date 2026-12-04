@@ -17,15 +17,6 @@
             </BoundingBox>
             <Properties><Property name="model_id" value="100" /></Properties>
         </Pedestrian>
-        <Pedestrian name="bull" mass="700" model="bull" pedestrianCategory="animal"
-            model3d="../models/bull.osgb">
-            <ParameterDeclarations />
-            <BoundingBox>
-                <Center x="0.0" y="0.0" z="0.81" />
-                <Dimensions width="0.93" length="2.86" height="1.62" />
-            </BoundingBox>
-            <Properties><Property name="model_id" value="101" /></Properties>
-        </Pedestrian>
         <Pedestrian name="cow" mass="600" model="cow" pedestrianCategory="animal"
             model3d="../models/cow.osgb">
             <ParameterDeclarations />
@@ -61,15 +52,6 @@
                 <Dimensions width="0.60" length="2.44" height="2.07" />
             </BoundingBox>
             <Properties><Property name="model_id" value="105" /></Properties>
-        </Pedestrian>
-        <Pedestrian name="horse_white" mass="500" model="horse_white" pedestrianCategory="animal"
-            model3d="../models/horse_white.osgb">
-            <ParameterDeclarations />
-            <BoundingBox>
-                <Center x="0.0" y="0.0" z="1.035" />
-                <Dimensions width="0.60" length="2.44" height="2.07" />
-            </BoundingBox>
-            <Properties><Property name="model_id" value="106" /></Properties>
         </Pedestrian>
         <Pedestrian name="stag" mass="200" model="stag" pedestrianCategory="animal"
             model3d="../models/stag.osgb">

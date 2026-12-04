@@ -1,4 +1,4 @@
-"""Spawn all 14 AnimaSim animals in a grid in CARLA.
+"""Spawn all 12 AnimaSim animals in a grid in CARLA.
 
 Client script — same shape as spawn_deer.py, but composes the static.prop.<animal>
 blueprints into the menagerie layout that platforms/mujoco/menagerie.py renders.
@@ -18,15 +18,13 @@ import math
 
 import carla  # provided by the CARLA PythonAPI (not an AnimaSim dependency)
 
-# Same layout MuJoCo's menagerie renders: rows back-to-front, columns left-to-right;
-# None marks a gap.
+# Same layout MuJoCo's menagerie renders: rows back-to-front, columns left-to-right.
 # Coordinates are MuJoCo's world XY (metres); the grid is centred on (0, 0).
 COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
-    {"y": +2.0, "animals": ("horse", "horse_white", "bull", "cow")},
-    {"y": -0.5, "animals": ("stag", "deer", "alpaca", "donkey")},
-    {"y": -2.0, "animals": ("wolf", "husky", "shibainu", "fox")},
-    {"y": -3.0, "animals": (None, "rat", "spider", None)},  # small animals, nearest the camera
+    {"y": +2.0, "animals": ("horse", "cow", "stag", "deer")},
+    {"y": -0.5, "animals": ("donkey", "alpaca", "wolf", "husky")},
+    {"y": -2.0, "animals": ("shibainu", "fox", "rat", "spider")},  # the smallest nearest the camera
 )
 
 
