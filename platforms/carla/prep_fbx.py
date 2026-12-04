@@ -4,10 +4,18 @@ Runs inside Blender (headless) via prep.sh. CARLA props are static meshes, so th
 the skeleton and bakes the three things CARLA can't fix at import: real-world scale, an
 upright Z-up stance, and an origin at the feet (so the prop spawns standing on the ground).
 
-    blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx
+With --fur, a second FBX goes to --textured-dst: the named materials get box UVs and a colour
+texture per material, the base colour times twice the shared detail texture, as
+animasim.shading's fur does. CARLA's import cannot multiply a texture by a colour, so the
+colour is baked in. The textures are written beside that FBX, which names them without a path.
+--dst stays untextured, so it is complete on its own.
+
+    blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx \
+        [--fur '{"materials": [...], "span_m": S, "detail": PNG}' --textured-dst DIR/SM.fbx]
 """
 
 import argparse
+import json
 import math
 import os
 import sys
@@ -24,7 +32,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--src", required=True)
 parser.add_argument("--dst", required=True)
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
+parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
+parser.add_argument("--textured-dst", help="the textured FBX; its textures go beside it")
 args = parser.parse_args(argv)
+fur = json.loads(args.fur) if args.fur else None
 
 
 def mesh_bbox(obj):
@@ -84,6 +95,12 @@ if mesh.data.has_custom_normals:
     bpy.ops.mesh.customdata_custom_splitnormals_clear()
 bpy.ops.object.shade_smooth_by_angle(angle=math.radians(CREASE_DEG), keep_sharp_edges=False)
 
+# Pick out the fur materials before the renames below. glTF writes Blender's "Material.001" as
+# "Material_001", the form animasim.shading uses.
+fur_mats = [m for m in bpy.data.materials if fur and m.name.replace(".", "_") in fur["materials"]]
+if fur and len(fur_mats) != len(fur["materials"]):
+    raise SystemExit(f"fur materials {fur['materials']} vs {[m.name for m in bpy.data.materials]}")
+
 # Rename materials whose source names CARLA's prop importer rejects (substring "light"
 # or "sign", case-insensitive — known to hit the Quaternius hoofed-rig materials). The
 # sanity check after raises hard if any new offender slips through, so a future animal
@@ -113,19 +130,72 @@ bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
 mesh.location = (0, 0, 0)
 bpy.context.view_layer.update()
 
-os.makedirs(os.path.dirname(args.dst), exist_ok=True)
-bpy.ops.export_scene.fbx(
-    filepath=args.dst,
-    use_selection=True,
-    object_types={"MESH"},
-    apply_unit_scale=True,
-    apply_scale_options="FBX_SCALE_ALL",
-    bake_space_transform=True,  # bake axis into the mesh for a clean UE import
-    axis_forward="-Y",
-    axis_up="Z",
-    mesh_smooth_type="FACE",
-    path_mode="COPY",
-)
+
+def bake_fur():
+    """Box UVs on fur faces, in metres over span_m, and a baked colour texture per material.
+    Each face projects onto the plane of its dominant axis, with u along the body, as
+    animasim.shading.box_uvs does in the source's frame."""
+    import numpy as np
+
+    me = mesh.data
+    uv = me.uv_layers.active or me.uv_layers.new(name="UVMap")
+    lo, hi = mesh_bbox(mesh)
+    length = 0 if hi[0] - lo[0] > hi[1] - lo[1] else 1  # the body's horizontal long axis
+    width = 1 - length
+    planes = {width: (length, 2), 2: (length, width), length: (width, 2)}
+    slots = {s.material: i for i, s in enumerate(mesh.material_slots)}
+    fur_slots = {slots[m] for m in fur_mats if m in slots}
+    for poly in me.polygons:
+        if poly.material_index in fur_slots:
+            u, v = planes[max(range(3), key=lambda k: abs(poly.normal[k]))]
+            for li in poly.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                uv.data[li].uv = (co[u] / fur["span_m"], co[v] / fur["span_m"])
+
+    det = bpy.data.images.load(fur["detail"])
+    det.colorspace_settings.name = "Non-Color"
+    w, h = det.size
+    pixels = np.empty(w * h * 4, dtype=np.float32)
+    det.pixels.foreach_get(pixels)
+    detail = pixels.reshape(h, w, 4)[..., :1]
+    tex_dir = os.path.dirname(args.textured_dst)
+    os.makedirs(tex_dir, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(args.dst))[0]
+    for m in fur_mats:
+        bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        base = np.array(bsdf.inputs["Base Color"].default_value[:3], dtype=np.float32)
+        lin = np.minimum(base * 2 * detail, 1)
+        rgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055)
+        img = bpy.data.images.new(f"T_{stem}_{m.name}", w, h)  # a byte image keeps values as set
+        img.pixels.foreach_set(np.dstack([rgb, np.ones((h, w, 1), np.float32)]).ravel())
+        img.filepath_raw = os.path.join(tex_dir, f"{img.name}.png")
+        img.file_format = "PNG"
+        img.save()
+        tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def export(dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    bpy.ops.export_scene.fbx(
+        filepath=dst,
+        use_selection=True,
+        object_types={"MESH"},
+        apply_unit_scale=True,
+        apply_scale_options="FBX_SCALE_ALL",
+        bake_space_transform=True,  # bake axis into the mesh for a clean UE import
+        axis_forward="-Y",
+        axis_up="Z",
+        mesh_smooth_type="FACE",
+        path_mode="STRIP",  # textures by file name, beside the FBX
+    )
+
+
+export(args.dst)
+if fur:
+    bake_fur()
+    export(args.textured_dst)
 
 lo, hi = mesh_bbox(mesh)
 print(f"PREP_OK size={[round(hi[i] - lo[i], 4) for i in range(3)]} feet_z={round(lo[2], 4)}")

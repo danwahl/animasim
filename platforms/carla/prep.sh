@@ -10,8 +10,8 @@
 # Sources come from assets/source/<pack>/fbx/<Stem>.fbx, or the pack's glTF/glb when it
 # ships no FBX (all vendored). Output:
 # assets/generated/fbx/<animal>.fbx (committed) + platforms/carla/out/import/AnimaSim/
-# (the import tree, gitignored). Cooking the tree into a drop-in package needs a CARLA
-# build — see README.md.
+# (the import tree, gitignored, which also holds the baked fur textures each FBX names).
+# Cooking the tree into a drop-in package needs a CARLA build — see README.md.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,12 +24,18 @@ if ! command -v "$BLENDER" >/dev/null 2>&1; then
     exit 1
 fi
 
-# Read the animal registry once: "<name>\t<source_stem>\t<real_height_m>\t<source_path>".
+# Read the animal registry once:
+# "<name>\t<source_stem>\t<real_height_m>\t<source_path>\t<fur JSON, or {}>".
 REGISTRY=$(uv run --directory "$REPO" python -c "
+import json
 from animasim.config import REGISTRY, vendored_path
+from animasim.shading import TEXTURES, TEXTURES_DIR, Fur
 for a in REGISTRY.values():
     kind = 'fbx' if 'fbx' in a.source.formats else a.source.animated
-    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}')
+    f = TEXTURES.get(a.name)
+    fur = {'materials': list(f.materials), 'span_m': f.span_m,
+           'detail': str(TEXTURES_DIR / f.texture)} if isinstance(f, Fur) else {}
+    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}\t{json.dumps(fur)}')
 ")
 
 if [ $# -gt 0 ]; then
@@ -49,15 +55,22 @@ for animal in "${SELECTED[@]}"; do
     stem=$(cut -f2 <<<"$row")
     height=$(cut -f3 <<<"$row")
     src=$(cut -f4 <<<"$row")
+    fur=$(cut -f5 <<<"$row")
     if [ ! -f "$src" ]; then
         echo "  $animal: source not vendored at ${src#"$REPO"/}; import it first (see README)" >&2
         continue
     fi
     fbx="$REPO/assets/generated/fbx/$animal.fbx"
-    "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
-        --src "$src" --dst "$fbx" --height "$height" >/dev/null
+    fur_args=()
+    if [ "$fur" != "{}" ]; then
+        fur_args=(--fur "$fur" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx")
+    fi
     mkdir -p "$PKG/Props/$stem"
-    cp "$fbx" "$PKG/Props/$stem/SM_$stem.fbx"
+    "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
+        --src "$src" --dst "$fbx" --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
+    if [ ${#fur_args[@]} -eq 0 ]; then  # else prep_fbx.py wrote the textured one there
+        cp "$fbx" "$PKG/Props/$stem/SM_$stem.fbx"
+    fi
     echo "  $animal -> Props/$stem/SM_$stem.fbx (h=${height}m)"
 done
 

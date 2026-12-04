@@ -32,7 +32,7 @@ BLENDER=/path/to/blender bash platforms/carla/prep.sh             # every animal
 BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific animals
 ```
 
-Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped, so a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. All sources are vendored, so this runs offline; the generated FBXs are committed too, so it only reruns when the source changes.
+Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped, so a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. In the import tree each furred animal's FBX is the textured one, beside a colour texture per furred material ([docs/fur.md](../../docs/fur.md)); the textures are too large to commit, so the committed FBXs stay untextured. All sources are vendored, so this runs offline in seconds.
 
 ### Phase 1 — build a CARLA cooker
 
