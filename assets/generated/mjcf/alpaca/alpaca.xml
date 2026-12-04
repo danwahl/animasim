@@ -12,13 +12,13 @@
     <material name="alpaca_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.033621 0.033621 0.033621 1.000000" />
     <material name="alpaca_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.219062 0.127140 0.052651 1.000000" />
     <material name="alpaca_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.018920 0.018920 0.018920 1.000000" />
-    <mesh file="Alpaca_0.obj" name="alpaca_0" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_1.obj" name="alpaca_1" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_2.obj" name="alpaca_2" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_3.obj" name="alpaca_3" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_4.obj" name="alpaca_4" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_5.obj" name="alpaca_5" scale="0.311423 0.311423 0.311423" />
-    <mesh file="Alpaca_6.obj" name="alpaca_6" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_0.obj" name="alpaca_0" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_1.obj" name="alpaca_1" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_2.obj" name="alpaca_2" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_3.obj" name="alpaca_3" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_4.obj" name="alpaca_4" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_5.obj" name="alpaca_5" scale="0.311423 0.311423 0.311423" />
+    <mesh file="alpaca_6.obj" name="alpaca_6" scale="0.311423 0.311423 0.311423" />
   </asset>
   <worldbody>
     <body name="alpaca" quat="0.707107 0.707107 0 0">

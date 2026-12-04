@@ -254,6 +254,11 @@ def generated_metadata(animal: Animal) -> Path:
     return GENERATED_DIR / "metadata" / f"{animal.name}.json"
 
 
+def isaac_flat_glb(animal: Animal) -> Path:
+    # The glb with the source's flat normals that Isaac imports (gitignored; `animasim convert`).
+    return REPO_ROOT / "platforms" / "isaacsim" / "out" / f"{animal.name}_flat.glb"
+
+
 def generated_obj(animal: Animal) -> Path:
     # Rest-pose OBJ exported from the animated source, for packs that ship no OBJ.
     return GENERATED_DIR / "obj" / f"{animal.name}.obj"

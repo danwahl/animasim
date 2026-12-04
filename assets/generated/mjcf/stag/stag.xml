@@ -10,11 +10,11 @@
     <material name="stag_Material.003" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
     <material name="stag_Material.010" specular="0.5" shininess="0.09607843099999999" rgba="0.069710 0.041923 0.018751 1.000000" />
     <material name="stag_Material.011" specular="0.5" shininess="0.09607843099999999" rgba="0.007214 0.007214 0.007214 1.000000" />
-    <mesh file="Stag_0.obj" name="stag_0" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_1.obj" name="stag_1" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_2.obj" name="stag_2" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_3.obj" name="stag_3" scale="0.393164 0.393164 0.393164" />
-    <mesh file="Stag_4.obj" name="stag_4" scale="0.393164 0.393164 0.393164" />
+    <mesh file="stag_0.obj" name="stag_0" scale="0.393164 0.393164 0.393164" />
+    <mesh file="stag_1.obj" name="stag_1" scale="0.393164 0.393164 0.393164" />
+    <mesh file="stag_2.obj" name="stag_2" scale="0.393164 0.393164 0.393164" />
+    <mesh file="stag_3.obj" name="stag_3" scale="0.393164 0.393164 0.393164" />
+    <mesh file="stag_4.obj" name="stag_4" scale="0.393164 0.393164 0.393164" />
   </asset>
   <worldbody>
     <body name="stag" quat="0.707107 0.707107 0 0">

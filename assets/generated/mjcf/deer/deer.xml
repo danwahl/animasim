@@ -12,13 +12,13 @@
     <material name="deer_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.236911 0.099817 0.046244 1.000000" />
     <material name="deer_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.138682 0.059880 0.028592 1.000000" />
     <material name="deer_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
-    <mesh file="Deer_0.obj" name="deer_0" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_1.obj" name="deer_1" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_2.obj" name="deer_2" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_3.obj" name="deer_3" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_4.obj" name="deer_4" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_5.obj" name="deer_5" scale="0.354507 0.354507 0.354507" />
-    <mesh file="Deer_6.obj" name="deer_6" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_0.obj" name="deer_0" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_1.obj" name="deer_1" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_2.obj" name="deer_2" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_3.obj" name="deer_3" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_4.obj" name="deer_4" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_5.obj" name="deer_5" scale="0.354507 0.354507 0.354507" />
+    <mesh file="deer_6.obj" name="deer_6" scale="0.354507 0.354507 0.354507" />
   </asset>
   <worldbody>
     <body name="deer" quat="0.707107 0.707107 0 0">

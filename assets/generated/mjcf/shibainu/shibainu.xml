@@ -11,12 +11,12 @@
     <material name="shibainu_Eyes_White" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
     <material name="shibainu_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.254828 0.129053 0.036392 1.000000" />
     <material name="shibainu_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
-    <mesh file="ShibaInu_0.obj" name="shibainu_0" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_1.obj" name="shibainu_1" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_2.obj" name="shibainu_2" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_3.obj" name="shibainu_3" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_4.obj" name="shibainu_4" scale="0.171580 0.171580 0.171580" />
-    <mesh file="ShibaInu_5.obj" name="shibainu_5" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_0.obj" name="shibainu_0" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_1.obj" name="shibainu_1" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_2.obj" name="shibainu_2" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_3.obj" name="shibainu_3" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_4.obj" name="shibainu_4" scale="0.171580 0.171580 0.171580" />
+    <mesh file="shibainu_5.obj" name="shibainu_5" scale="0.171580 0.171580 0.171580" />
   </asset>
   <worldbody>
     <body name="shibainu" quat="0.707107 0.707107 0 0">

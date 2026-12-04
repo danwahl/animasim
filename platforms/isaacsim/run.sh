@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run AnimaSim Isaac Sim scripts inside NVIDIA's Isaac Sim container (GPU).
 #
-#   ./run.sh convert [animal]   # <animal>.glb -> <animal>.usd (all clips) + shading variants; default deer
+#   ./run.sh convert [animal]   # out/<animal>_flat.glb -> <animal>.usd (all clips) + shading variants; default deer
 #   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
 #   ./run.sh pilot              # play a clip and drive the deer along a path
 #   ./run.sh menagerie          # all 14 animals walking together
@@ -46,8 +46,12 @@ cmd="${1:-}"; shift || true
 case "$cmd" in
     convert)
         animal="${1:-deer}"
+        if [ ! -f "$HERE/out/${animal}_flat.glb" ]; then
+            echo "missing out/${animal}_flat.glb: run \`animasim convert ${animal}\` first" >&2
+            exit 1
+        fi
         run_py /work/platforms/isaacsim/convert_glb_to_usd.py \
-            "/work/assets/generated/glb/${animal}.glb" \
+            "/work/platforms/isaacsim/out/${animal}_flat.glb" \
             "/work/assets/generated/usd/animals/${animal}/${animal}.usd"
         (cd "$REPO" && uv run --extra pipeline animasim shade "$animal")
         ;;

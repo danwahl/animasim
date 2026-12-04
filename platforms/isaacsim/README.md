@@ -10,7 +10,7 @@ Each animal's USD has a `shading` variant set:
 
 | Variant | Look |
 |---------|------|
-| `flat` | the converted low-poly mesh, one normal per triangle |
+| `flat` | the source's faceted low-poly shading |
 | `smooth` (default) | welded with smooth normals, edges sharper than 80° kept; matte |
 | `textured` | smooth plus fur (fleece on the alpaca) scaled to the species' hair length ([docs/fur.md](../../docs/fur.md)); the spider is glossy instead |
 
@@ -26,7 +26,7 @@ The fur is an MDL material (OmniSurface), so it renders in Isaac Sim / Omniverse
 
 | File | Purpose |
 |------|---------|
-| `convert_glb_to_usd.py` | Convert `deer.glb` → USD, **preserving the skeleton and all animation clips** (`omni.kit.asset_converter`). |
+| `convert_glb_to_usd.py` | Convert a glb → USD, **preserving the skeleton and all animation clips** (`omni.kit.asset_converter`). |
 | `spawn_deer.py` | Spawn the deer USD on a ground plane (`UsdFileCfg`). |
 | `pilot_deer.py` | The **actor demo**: play a clip (UsdSkel) and drive the deer along a path. |
 | `menagerie.py` | Spawn all 14 animals and march them together (the gallery clip). |
@@ -47,8 +47,8 @@ Any recent `isaac-sim` tag works; override with `ISAAC_IMAGE=<repo:tag> ./run.sh
 Nothing is installed on the host; the engine runs in the container. First launch is slow (Isaac compiles shaders; the cache persists in named volumes for later runs).
 
 ```bash
-uv run animasim convert deer          # produce assets/generated/glb/deer.glb
-./run.sh convert                      # glb -> assets/generated/usd/animals/deer/deer.usd + shading
+uv run animasim convert deer          # produce out/deer_flat.glb, the glb with the source's normals
+./run.sh convert                      # out/deer_flat.glb -> assets/generated/usd/animals/deer/deer.usd + shading
 ./run.sh spawn                        # spawn the deer (headless screenshot to out/)
 ./run.sh pilot --clip Walk            # play a clip and walk the deer forward (still to out/)
 ./run.sh pilot --record               # also capture frames -> out/deer_pilot.{mp4,gif}

@@ -67,6 +67,8 @@ The twelve Ultimate Animated Animals share one skeleton and the rat and spider e
 | MuJoCo (mesh) | no (physics engine) | n/a |
 | CARLA (`.fbx` prop) | no (static prop) | n/a |
 
+Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp. The USD also carries the source's faceted look and a textured one as [variants](platforms/isaacsim/README.md#shading).
+
 ## How it fits together
 
 ```

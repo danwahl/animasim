@@ -25,7 +25,8 @@ animal: **Deer**.
 src/animasim/
   config.py        animal registry (source pack + licence, rig, size) + asset paths
   cli.py           `animasim` CLI: list / convert / shade / validate
-  pipeline.py      glTF->glb (pygltflib), OBJ vendor or export, osgconv (docker), metadata
+  pipeline.py      glTF->glb (pygltflib), OBJ vendor or export, creased smooth normals,
+                   osgconv (docker), metadata
   shading.py       USD shading variant set: flat / smooth (default) / textured
   validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
@@ -63,6 +64,10 @@ bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
   `SkelAnimation` prim per clip (validated). esmini and MuJoCo are static by design (no
   skeletal animation).
+- **Shading:** glb, OBJ (so osgb and MJCF) and the CARLA FBX get creased smooth normals
+  (`shading.CREASE_DEG`). The USD's `flat` variant is Isaac's import itself, so
+  `run.sh convert` imports `platforms/isaacsim/out/<animal>_flat.glb` (the source's
+  normals, written by `animasim convert`), not the committed glb.
 - Add a new animal: a row in `_ANIMALS` in `config.py` (with its `Source` and `Rig`,
   defining new ones for a new pack or skeleton), then `animasim convert` with
   `ANIMASIM_SOURCE_PACK` pointing at that animal's pack (nothing checks the directory

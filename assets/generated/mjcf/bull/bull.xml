@@ -12,13 +12,13 @@
     <material name="bull_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.021768 0.021768 0.021768 1.000000" />
     <material name="bull_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.074341 0.078803 0.066452 1.000000" />
     <material name="bull_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.035563 0.024662 0.016688 1.000000" />
-    <mesh file="Bull_0.obj" name="bull_0" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_1.obj" name="bull_1" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_2.obj" name="bull_2" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_3.obj" name="bull_3" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_4.obj" name="bull_4" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_5.obj" name="bull_5" scale="0.351849 0.351849 0.351849" />
-    <mesh file="Bull_6.obj" name="bull_6" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_0.obj" name="bull_0" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_1.obj" name="bull_1" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_2.obj" name="bull_2" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_3.obj" name="bull_3" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_4.obj" name="bull_4" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_5.obj" name="bull_5" scale="0.351849 0.351849 0.351849" />
+    <mesh file="bull_6.obj" name="bull_6" scale="0.351849 0.351849 0.351849" />
   </asset>
   <worldbody>
     <body name="bull" quat="0.707107 0.707107 0 0">

@@ -9,10 +9,10 @@
     <material name="wolf_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.147399 0.152140 0.134772 1.000000" />
     <material name="wolf_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.291507 0.300597 0.265210 1.000000" />
     <material name="wolf_Nose" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <mesh file="Wolf_0.obj" name="wolf_0" scale="0.296184 0.296184 0.296184" />
-    <mesh file="Wolf_1.obj" name="wolf_1" scale="0.296184 0.296184 0.296184" />
-    <mesh file="Wolf_2.obj" name="wolf_2" scale="0.296184 0.296184 0.296184" />
-    <mesh file="Wolf_3.obj" name="wolf_3" scale="0.296184 0.296184 0.296184" />
+    <mesh file="wolf_0.obj" name="wolf_0" scale="0.296184 0.296184 0.296184" />
+    <mesh file="wolf_1.obj" name="wolf_1" scale="0.296184 0.296184 0.296184" />
+    <mesh file="wolf_2.obj" name="wolf_2" scale="0.296184 0.296184 0.296184" />
+    <mesh file="wolf_3.obj" name="wolf_3" scale="0.296184 0.296184 0.296184" />
   </asset>
   <worldbody>
     <body name="wolf" quat="0.707107 0.707107 0 0">

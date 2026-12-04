@@ -13,14 +13,14 @@
     <material name="horse_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.088549 0.041881 0.016524 1.000000" />
     <material name="horse_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.261097 0.116293 0.040180 1.000000" />
     <material name="horse_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.037568 0.027516 0.015406 1.000000" />
-    <mesh file="Horse_0.obj" name="horse_0" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_1.obj" name="horse_1" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_2.obj" name="horse_2" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_3.obj" name="horse_3" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_4.obj" name="horse_4" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_5.obj" name="horse_5" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_6.obj" name="horse_6" scale="0.428246 0.428246 0.428246" />
-    <mesh file="Horse_7.obj" name="horse_7" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_0.obj" name="horse_0" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_1.obj" name="horse_1" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_2.obj" name="horse_2" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_3.obj" name="horse_3" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_4.obj" name="horse_4" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_5.obj" name="horse_5" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_6.obj" name="horse_6" scale="0.428246 0.428246 0.428246" />
+    <mesh file="horse_7.obj" name="horse_7" scale="0.428246 0.428246 0.428246" />
   </asset>
   <worldbody>
     <body name="horse" quat="0.707107 0.707107 0 0">

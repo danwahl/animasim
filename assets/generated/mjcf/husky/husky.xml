@@ -10,11 +10,11 @@
     <material name="husky_Material.002" specular="0.5" shininess="0.09607843099999999" rgba="0.005096 0.005096 0.005096 1.000000" />
     <material name="husky_Material.003" specular="0.5" shininess="0.09607843099999999" rgba="0.695104 0.695104 0.695104 1.000000" />
     <material name="husky_Material.006" specular="0.5" shininess="0.09607843099999999" rgba="0.021767 0.021767 0.021767 1.000000" />
-    <mesh file="Husky_0.obj" name="husky_0" scale="0.244750 0.244750 0.244750" />
-    <mesh file="Husky_1.obj" name="husky_1" scale="0.244750 0.244750 0.244750" />
-    <mesh file="Husky_2.obj" name="husky_2" scale="0.244750 0.244750 0.244750" />
-    <mesh file="Husky_3.obj" name="husky_3" scale="0.244750 0.244750 0.244750" />
-    <mesh file="Husky_4.obj" name="husky_4" scale="0.244750 0.244750 0.244750" />
+    <mesh file="husky_0.obj" name="husky_0" scale="0.244750 0.244750 0.244750" />
+    <mesh file="husky_1.obj" name="husky_1" scale="0.244750 0.244750 0.244750" />
+    <mesh file="husky_2.obj" name="husky_2" scale="0.244750 0.244750 0.244750" />
+    <mesh file="husky_3.obj" name="husky_3" scale="0.244750 0.244750 0.244750" />
+    <mesh file="husky_4.obj" name="husky_4" scale="0.244750 0.244750 0.244750" />
   </asset>
   <worldbody>
     <body name="husky" quat="0.707107 0.707107 0 0">

@@ -13,14 +13,14 @@
     <material name="donkey_Main_Dark" specular="0.5" shininess="0.09607843099999999" rgba="0.031743 0.031743 0.031743 1.000000" />
     <material name="donkey_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.389514 0.389514 0.389514 1.000000" />
     <material name="donkey_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.037568 0.027516 0.015406 1.000000" />
-    <mesh file="Donkey_0.obj" name="donkey_0" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_1.obj" name="donkey_1" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_2.obj" name="donkey_2" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_3.obj" name="donkey_3" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_4.obj" name="donkey_4" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_5.obj" name="donkey_5" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_6.obj" name="donkey_6" scale="0.353453 0.353453 0.353453" />
-    <mesh file="Donkey_7.obj" name="donkey_7" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_0.obj" name="donkey_0" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_1.obj" name="donkey_1" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_2.obj" name="donkey_2" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_3.obj" name="donkey_3" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_4.obj" name="donkey_4" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_5.obj" name="donkey_5" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_6.obj" name="donkey_6" scale="0.353453 0.353453 0.353453" />
+    <mesh file="donkey_7.obj" name="donkey_7" scale="0.353453 0.353453 0.353453" />
   </asset>
   <worldbody>
     <body name="donkey" quat="0.707107 0.707107 0 0">

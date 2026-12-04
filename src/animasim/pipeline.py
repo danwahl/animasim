@@ -98,10 +98,11 @@ def _blender(script: str, src: Path, dst: Path) -> None:
     )
 
 
-def _to_glb(src: Path, dst_glb: Path, scale: float) -> None:
+def _to_glb(src: Path, dst_glb: Path, scale: float, smooth: bool = True) -> None:
     """Package an animated source (.gltf or .glb) as a binary .glb. Multiplies the scene's
     root node scale by `scale` so the glb (and anything derived from it, like Isaac's USD)
-    is already at real-world size, with no downstream scale step. Preserves all clips.
+    is already at real-world size, with no downstream scale step. Preserves all clips. With
+    `smooth`, normals are creased smooth (_smooth_glb); otherwise they are the source's.
 
     A glTF with a rigidly bone-parented mesh (the stag's antlers) is exported through
     Blender, which welds the mesh into the skin so the skeleton drives it. The exported glb
@@ -123,8 +124,136 @@ def _to_glb(src: Path, dst_glb: Path, scale: float) -> None:
                 existing = node.scale or [1.0, 1.0, 1.0]
                 node.scale = [existing[i] * scale for i in range(3)]
         gltf.convert_buffers(BufferFormat.BINARYBLOB)
+        if smooth:
+            _smooth_glb(gltf)
         gltf.save_binary(str(dst_glb))
     _log(f"glb  -> {dst_glb.name} ({dst_glb.stat().st_size // 1024} KiB)")
+
+
+def _smooth_glb(gltf) -> None:
+    """Give every mesh creased smooth normals (shading.crease_normals). A vertex whose faces
+    need different normals is split, carrying its skin weights and every other attribute, so
+    no position or weight changes. All primitives of a mesh are smoothed together, so normals
+    stay continuous across material boundaries. Rewrites the binary blob, which must be the
+    only buffer and hold one tightly packed bufferView per accessor, each primitive indexed
+    triangles with accessors of its own (as the packs' exporters write)."""
+    import numpy as np
+
+    from .shading import CREASE_DEG, crease_normals
+
+    assert len(gltf.buffers) == 1, "one buffer"
+    blob = gltf.binary_blob()
+    ncomp = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+    dtype = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+    views = [blob[(v.byteOffset or 0):(v.byteOffset or 0) + v.byteLength]
+             for v in gltf.bufferViews]
+
+    def read(i: int) -> np.ndarray:
+        acc = gltf.accessors[i]
+        assert acc.bufferView is not None and acc.sparse is None, "sparse or compressed"
+        stride = gltf.bufferViews[acc.bufferView].byteStride
+        assert stride in (None, acc_bytes(acc)), "interleaved accessor"
+        return np.frombuffer(views[acc.bufferView], dtype[acc.componentType],
+                             acc.count * ncomp[acc.type], acc.byteOffset or 0
+                             ).reshape(acc.count, -1)
+
+    def acc_bytes(acc) -> int:
+        return np.dtype(dtype[acc.componentType]).itemsize * ncomp[acc.type]
+
+    def write(i: int, values: np.ndarray) -> None:
+        acc = gltf.accessors[i]
+        assert sum(a.bufferView == acc.bufferView for a in gltf.accessors) == 1, "shared view"
+        views[acc.bufferView] = values.astype(dtype[acc.componentType]).tobytes()
+        gltf.bufferViews[acc.bufferView].byteStride = None
+        acc.byteOffset, acc.count = 0, len(values)
+
+    for mesh in gltf.meshes:
+        prims = mesh.primitives
+        assert all(not p.targets for p in prims), f"{mesh.name}: morph targets"
+        assert all(p.indices is not None and p.mode in (None, 4) for p in prims), \
+            f"{mesh.name}: not indexed triangles"
+        used = [i for p in prims for i in [p.indices, *vars(p.attributes).values()]
+                if isinstance(i, int)]
+        assert len(used) == len(set(used)), f"{mesh.name}: primitives share an accessor"
+        assert all(p.attributes.TANGENT is None for p in prims), f"{mesh.name}: tangents"
+        pos = [read(p.attributes.POSITION).astype(np.float64) for p in prims]
+        idx = [read(p.indices).reshape(-1, 3).astype(np.int64) for p in prims]
+        base = np.cumsum([0] + [len(x) for x in pos])
+        corner = crease_normals(np.concatenate(pos),
+                                np.concatenate([t + b for t, b in zip(idx, base, strict=False)]),
+                                CREASE_DEG)
+        k = 0
+        for prim, tris in zip(prims, idx, strict=True):
+            n = corner[k:k + tris.size]
+            k += tris.size
+            key = np.concatenate([tris.reshape(-1, 1), np.round(n, 4)], axis=1)
+            _, first, remap = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            src = tris.reshape(-1)[first]  # the original vertex behind each new one
+            for name, i in vars(prim.attributes).items():
+                if isinstance(i, int):
+                    write(i, n[first] if name == "NORMAL" else read(i)[src])
+            acc = gltf.accessors[prim.indices]
+            if len(src) > np.iinfo(dtype[acc.componentType]).max:
+                acc.componentType = 5125
+            write(prim.indices, remap.reshape(-1))
+            if acc.max:
+                acc.min, acc.max = [0], [len(src) - 1]
+            pos_acc = gltf.accessors[prim.attributes.POSITION]
+            used_pos = read(prim.attributes.POSITION)
+            pos_acc.min, pos_acc.max = used_pos.min(0).tolist(), used_pos.max(0).tolist()
+
+    out = bytearray()
+    for view, data in zip(gltf.bufferViews, views, strict=True):
+        out += bytes(-len(out) % 4)
+        view.byteOffset, view.byteLength = len(out), len(data)
+        out += data
+    gltf.buffers[0].byteLength = len(out)
+    gltf.set_binary_blob(bytes(out))
+
+
+def _smooth_obj(src: Path, dst: Path) -> None:
+    """Write src with creased smooth normals (shading.crease_normals) to dst, beside a copy
+    of its material file. Positions and faces are unchanged; each face corner points at its
+    own normal."""
+    import numpy as np
+
+    from .shading import CREASE_DEG, crease_normals
+
+    lines = src.read_text().splitlines()
+    points = np.array([[float(x) for x in ln.split()[1:4]] for ln in lines
+                       if ln.startswith("v ")])
+    faces = [[(i - 1 if i > 0 else len(points) + i)
+              for i in (int(c.split("/")[0]) for c in ln.split()[1:])]
+             for ln in lines if ln.startswith("f ")]
+    assert all(len(f) >= 3 for f in faces), f"{src.name}: a face with fewer than 3 corners"
+    fan = [(f[0], f[i], f[i + 1]) for f in faces for i in range(1, len(f) - 1)]
+    corner = crease_normals(points, np.array(fan), CREASE_DEG).reshape(-1, 3, 3)
+    normals, k = [], 0  # a polygon's corner takes its normal from the first fan triangle
+    for f in faces:
+        normals += [corner[k, 0], corner[k, 1]] + [corner[k + i, 2] for i in range(len(f) - 2)]
+        k += len(f) - 2
+    uniq, ref = np.unique(np.round(normals, 6), axis=0, return_inverse=True)
+
+    mtl = src.with_suffix(".mtl")
+    out, n = [], 0
+    for ln in lines:
+        if ln.startswith("vn "):
+            continue
+        if ln.startswith("mtllib") and mtl.exists():
+            ln = f"mtllib {dst.with_suffix('.mtl').name}"
+        if ln.startswith("f ") and n == 0:  # normals just before the first face
+            out += [f"vn {x:.6f} {y:.6f} {z:.6f}" for x, y, z in uniq]
+        if ln.startswith("f "):
+            corners = [c.split("/") for c in ln.split()[1:]]
+            ln = "f " + " ".join(
+                f"{c[0]}/{c[1] if len(c) > 1 else ''}/{ref[n + i] + 1}"
+                for i, c in enumerate(corners))
+            n += len(corners)
+        out.append(ln)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text("\n".join(out) + "\n")
+    if mtl.exists() and mtl != dst.with_suffix(".mtl"):
+        shutil.copy(mtl, dst.with_suffix(".mtl"))
 
 
 def obj_bounds(obj_path: Path) -> tuple[list[float], list[float]]:
@@ -296,12 +425,13 @@ def convert_animal(
 
     # Vendor source, then derive artifacts from the vendored copies.
     animated = _ensure_vendored(animal, animal.source.animated, source_override)
+    obj = config.generated_obj(animal)
     if "obj" in animal.source.formats:
-        obj = _ensure_vendored(animal, "obj", source_override)
+        _smooth_obj(_ensure_vendored(animal, "obj", source_override), obj)
     else:
-        obj = config.generated_obj(animal)
         _blender("export_obj.py", animated, obj)
-        _log(f"obj  -> {obj.name} (rest pose, exported from {animated.name})")
+        _smooth_obj(obj, obj)
+    _log(f"obj  -> {obj.name} (smooth normals)")
 
     meta = _write_metadata(animal, obj, meta_path)
     scale = meta["scale_to_meters"]
@@ -328,9 +458,13 @@ def convert_animal(
         )
 
     if "isaac" in platforms:
+        # The USD's flat variant is the import itself, so Isaac imports the source's normals.
+        config.isaac_flat_glb(animal).parent.mkdir(parents=True, exist_ok=True)
+        _to_glb(animated, config.isaac_flat_glb(animal), scale, smooth=False)
         _log(
             "USD: run `platforms/isaacsim/run.sh convert` (Isaac container) to import "
-            f"{animal.name}.glb -> USD (preserves all {animal.clip_count} clips)."
+            f"{config.isaac_flat_glb(animal).name} -> USD (preserves all "
+            f"{animal.clip_count} clips)."
         )
 
     _log(f"done: {_rel(config.GENERATED_DIR)} ({animal.name})")

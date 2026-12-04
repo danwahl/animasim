@@ -12,13 +12,13 @@
     <material name="cow_Main" specular="0.5" shininess="0.09607843099999999" rgba="0.191638 0.086914 0.021723 1.000000" />
     <material name="cow_Main_Light" specular="0.5" shininess="0.09607843099999999" rgba="0.381588 0.319247 0.232992 1.000000" />
     <material name="cow_Muzzle" specular="0.5" shininess="0.09607843099999999" rgba="0.343377 0.142639 0.064915 1.000000" />
-    <mesh file="Cow_0.obj" name="cow_0" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_1.obj" name="cow_1" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_2.obj" name="cow_2" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_3.obj" name="cow_3" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_4.obj" name="cow_4" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_5.obj" name="cow_5" scale="0.327035 0.327035 0.327035" />
-    <mesh file="Cow_6.obj" name="cow_6" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_0.obj" name="cow_0" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_1.obj" name="cow_1" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_2.obj" name="cow_2" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_3.obj" name="cow_3" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_4.obj" name="cow_4" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_5.obj" name="cow_5" scale="0.327035 0.327035 0.327035" />
+    <mesh file="cow_6.obj" name="cow_6" scale="0.327035 0.327035 0.327035" />
   </asset>
   <worldbody>
     <body name="cow" quat="0.707107 0.707107 0 0">
