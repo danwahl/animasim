@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="cow">
+  <link name="cow">
+    <inertial>
+      <origin xyz="7.92881e-05 -0.412189 0.71763" />
+      <mass value="600" />
+      <inertia ixx="388.217" ixy="-0.0255734" ixz="-0.00721004" iyy="127.623" iyz="2.78366" izz="308.126" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_0.obj" />
+      </geometry>
+      <material name="cow_Horns">
+        <color rgba="0.328748 0.285149 0.141177 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_1.obj" />
+      </geometry>
+      <material name="cow_Eye_White">
+        <color rgba="0.800000 0.800000 0.800000 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_2.obj" />
+      </geometry>
+      <material name="cow_Eye_Black">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_3.obj" />
+      </geometry>
+      <material name="cow_Muzzle">
+        <color rgba="0.343377 0.142639 0.064915 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_4.obj" />
+      </geometry>
+      <material name="cow_Hooves">
+        <color rgba="0.138681 0.079120 0.024847 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_5.obj" />
+      </geometry>
+      <material name="cow_Main_Light">
+        <color rgba="0.763176 0.638494 0.465984 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_6.obj" />
+      </geometry>
+      <material name="cow_Main">
+        <color rgba="0.383276 0.173828 0.043446 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="cow_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

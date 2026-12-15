@@ -8,6 +8,7 @@ from .assets import (
     get_metadata,
     get_mjcf,
     get_osgb,
+    get_urdf,
     get_usd,
     list_animals,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "get_mjcf",
     "get_metadata",
     "get_osgb",
+    "get_urdf",
     "get_usd",
     "list_animals",
 ]

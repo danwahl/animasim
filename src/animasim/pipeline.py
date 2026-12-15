@@ -486,7 +486,7 @@ def _osgconv(obj_path: Path, osgb_path: Path, scale: float) -> None:
 def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
     """OBJ -> MuJoCo MJCF via obj2mjcf, split by material so the source's per-material colors
     survive (a single mesh would flatten them to one). Bakes in real-world scale and Z-up
-    orientation, and keeps only the visual geoms (animals are static props). Every name
+    orientation, and keeps only the visual geoms (``_add_collider`` adds the collider). Every name
     (model, body, meshes, materials) is or starts with the animal's name, so several animals'
     MJCF merge into one scene without clashes even when their packs share a file stem."""
     import os
@@ -549,10 +549,10 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
             material.set("name", f"{name}_{material.get('name')}")
         body = root.find(".//body")
         body.set("name", name)
-        # Source is Y-up; +90deg about X stands it up in MuJoCo's Z-up. A quaternion, since
-        # euler is read in the including model's angle unit (degrees unless it says radian).
-        body.set("quat", "0.707107 0.707107 0 0")
         for geom in body.findall("geom"):
+            # Source is Y-up; +90deg about X stands it up in the body's Z-up frame (the hulls').
+            # A quaternion, since euler is read in the including model's angle unit.
+            geom.set("quat", "0.707107 0.707107 0 0")
             geom.set("mesh", f"{name}_{part(geom.get('mesh'))}")
             if geom.get("material"):
                 geom.set("material", f"{name}_{geom.get('material')}")
@@ -573,7 +573,98 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
             if f.suffix != ".png":  # obj2mjcf's texture copies; the MJCF points at the shared ones
                 shutil.move(str(f), dst.parent / f.name)
         (dst.parent / f"{obj_path.stem}.xml").rename(dst)
+        # obj2mjcf's material.mtl keeps only its last material; every split mesh names it, so
+        # rewrite it whole for other OBJ readers (SAPIEN's URDF), the texture where MJCF has it.
+        if mtl.exists():
+            lines = []
+            for line in (work / mtl.name).read_text().splitlines():
+                if line.startswith("map_Kd"):
+                    path = textures[line.split(maxsplit=1)[1]]
+                    line = f"map_Kd {Path(os.path.relpath(path, dst.parent)).as_posix()}"
+                lines.append(line)
+            (dst.parent / "material.mtl").write_text("\n".join(lines) + "\n")
     _log(f"mjcf -> {dst.name} (+{len(list(dst.parent.glob('*.obj')))} material meshes)")
+
+
+def _add_collider(animal: Animal) -> None:
+    """Give the MJCF its collider and mass, and write the URDF of the same model: the trunk's
+    rest-pose hull standing (``hulls.rest``), at the animal's mass spread evenly through it.
+    The URDF shares the MJCF's meshes and material.mtl, and keeps its hull in an OBJ beside it."""
+    import xml.etree.ElementTree as ET
+
+    import numpy as np
+    from scipy.spatial import ConvexHull
+
+    from . import hulls
+
+    def numbers(xs) -> str:
+        return " ".join(f"{x:.6g}" for x in np.ravel(xs))
+
+    hull = hulls.rest(animal)
+    com, inertia = hulls.mass_properties(hull, animal.mass_kg)
+    name = animal.name
+
+    xml = config.generated_mjcf(animal)
+    tree = ET.parse(xml)
+    root = tree.getroot()
+    asset, body = root.find("asset"), root.find(".//body")
+    for parent, tag in ((asset, "mesh"), (body, "geom")):
+        for old in parent.findall(f"{tag}[@name='{name}_collider']"):
+            parent.remove(old)
+    for old in body.findall("inertial"):
+        body.remove(old)
+    ET.SubElement(asset, "mesh", name=f"{name}_collider", vertex=numbers(hull))
+    body.insert(0, ET.Element(
+        "inertial", pos=numbers(com), mass=f"{animal.mass_kg:g}",
+        fullinertia=numbers(inertia[[0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]]),
+    ))
+    ET.SubElement(body, "geom", name=f"{name}_collider", type="mesh", mesh=f"{name}_collider",
+                  group="3")
+    ET.indent(tree)
+    tree.write(xml)
+
+    urdf = config.generated_urdf(animal)
+    urdf.parent.mkdir(parents=True, exist_ok=True)
+
+    faces = ConvexHull(hull).simplices
+    centre = hull.mean(axis=0)
+    for f in faces:  # wind outward
+        a, b, c = hull[f]
+        if np.dot(np.cross(b - a, c - a), a - centre) < 0:
+            f[[1, 2]] = f[[2, 1]]
+    collider = urdf.with_name(f"{name}_collider.obj")
+    collider.write_text("".join(f"v {numbers(v)}\n" for v in hull)
+                        + "".join(f"f {numbers(f + 1)}\n" for f in faces))
+
+    robot = ET.Element("robot", name=name)
+    link = ET.SubElement(robot, "link", name=name)
+    inertial = ET.SubElement(link, "inertial")
+    ET.SubElement(inertial, "origin", xyz=numbers(com))
+    ET.SubElement(inertial, "mass", value=f"{animal.mass_kg:g}")
+    ET.SubElement(inertial, "inertia", **{
+        k: f"{inertia[i, j]:.6g}"
+        for k, (i, j) in zip(("ixx", "ixy", "ixz", "iyy", "iyz", "izz"),
+                             ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)), strict=True)
+    })
+    # One visual per material mesh, coloured as its MJCF material. URDF readers take a texture
+    # or a colour, not both, so the fur's detail texture is left out.
+    meshes = {m.get("name"): m for m in asset.findall("mesh")}
+    rgba = {m.get("name"): m.get("rgba") for m in asset.findall("material")}
+    for geom in body.findall("geom[@class='visual']"):
+        mesh = meshes[geom.get("mesh")]
+        visual = ET.SubElement(link, "visual")
+        ET.SubElement(visual, "origin", rpy="1.5707963 0 0")
+        geometry = ET.SubElement(visual, "geometry")
+        ET.SubElement(geometry, "mesh", scale=mesh.get("scale"), filename=Path(
+            os.path.relpath(xml.parent / mesh.get("file"), urdf.parent)).as_posix())
+        material = ET.SubElement(visual, "material", name=geom.get("material"))
+        ET.SubElement(material, "color", rgba=rgba[geom.get("material")])
+    geometry = ET.SubElement(ET.SubElement(link, "collision"), "geometry")
+    ET.SubElement(geometry, "mesh", filename=collider.name)
+    tree = ET.ElementTree(robot)
+    ET.indent(tree)
+    tree.write(urdf, xml_declaration=True, encoding="utf-8")
+    _log(f"collider -> {name}.xml, {urdf.name} ({len(hull)} vertices, {animal.mass_kg:g} kg)")
 
 
 # --- entry point -------------------------------------------------------------------
@@ -624,6 +715,7 @@ def convert_animal(
 
     if "mujoco" in platforms:
         _obj_to_mjcf(obj, config.generated_mjcf(animal), meta["scale_to_meters"])
+        _add_collider(animal)
 
     # Vendor the FBX when the pack ships one: platforms/carla/prep.sh bakes CARLA's prop
     # from it, else from the animated source.

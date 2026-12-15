@@ -20,16 +20,19 @@
     <mesh file="alpaca_5.obj" name="alpaca_5" scale="0.311423 0.311423 0.311423" />
     <mesh file="alpaca_6.obj" name="alpaca_6" scale="0.311423 0.311423 0.311423" />
     <texture type="2d" name="alpaca_fleece_detail" file="../../textures/fleece_detail.png" />
+    <mesh name="alpaca_collider" vertex="0.0662415 0.48608 0 0.009794 -0.630135 1.51519 0.0268736 -0.795403 0 -0.175759 0.290158 0 -0.0851026 0.417322 0.822237 0.216262 0.365853 0.65762 0.218585 0.210918 0 -0.16856 -0.323587 0.607305 -0.16856 -0.323587 0 0.190839 -0.340502 0.615877 0.0855799 0.414815 0.843012 0.0526684 -0.7834 1.38783 -0.116743 0.448587 0 -0.0830621 -0.629124 1.47118 0.103373 -0.614224 1.47582 0.190839 -0.340502 0 0.216262 0.365853 0 -0.172631 0.303348 0.711896 0.0275545 0.492036 0.690679 -0.00607007 -0.401562 1.41861 -0.00186059 -0.787758 1.38647 -0.162694 0.393803 0.690342 -0.0799084 -0.646403 0 0.12448 0.459855 0.738115 0.171893 0.363925 0.807375 -0.0563174 0.481397 0.688509 -0.167798 0.382621 0 0.0644447 -0.652943 1.50111 -0.0397799 -0.661273 1.49851 -0.0547198 -0.416451 1.40906 0.0593597 -0.768312 0 0.0240703 -0.779075 1.41984 -0.0563174 0.481397 0 -0.009652 0.473389 0.764424 -0.00186059 -0.787758 0 0.175472 0.417164 0.749089 0.0447379 -0.408503 1.41154 0.111619 0.472065 0 -0.0339002 0.411473 0.851155 -0.122241 0.402368 0.791763 -0.116743 0.448587 0.666498 0.0843369 -0.619119 1.49816 -0.0646184 -0.631024 1.49445 0.138392 0.429635 0.791924 0.0639527 0.471856 0.764424 -0.0697516 0.464815 0.751011 0.0119952 -0.656826 1.51246 0.218746 0.295206 0.713336 0.0268736 -0.795403 1.35964 0.027457 0.494061 0 -0.00514601 -0.772226 1.41768 0.0519 -0.767667 1.4191 0.172108 0.42252 0 -0.0752615 -0.437711 1.39741 0.106926 -0.631471 1.39651 0.0526684 -0.7834 0 -0.0648349 -0.649445 1.48983 0.0877029 -0.637254 1.49362 0.111619 0.472065 0.676263 0.02615 -0.794444 1.38564 0.106926 -0.631471 0 -0.0799084 -0.646403 1.39186 -0.0754922 -0.645956 1.47705 0.0982896 -0.632067 1.48138" />
   </asset>
   <worldbody>
-    <body name="alpaca" quat="0.707107 0.707107 0 0">
-      <geom mesh="alpaca_0" material="alpaca_Eyes_White" class="visual" />
-      <geom mesh="alpaca_1" material="alpaca_Eyes_Black" class="visual" />
-      <geom mesh="alpaca_2" material="alpaca_Muzzle" class="visual" />
-      <geom mesh="alpaca_3" material="alpaca_Main_Dark" class="visual" />
-      <geom mesh="alpaca_4" material="alpaca_Hooves" class="visual" />
-      <geom mesh="alpaca_5" material="alpaca_Main_Light" class="visual" />
-      <geom mesh="alpaca_6" material="alpaca_Main" class="visual" />
+    <body name="alpaca">
+      <inertial pos="0.0161018 -0.137828 0.574386" mass="65" fullinertia="15.2458 8.90004 7.49695 -0.0585794 0.0227489 2.16275" />
+      <geom mesh="alpaca_0" material="alpaca_Eyes_White" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_1" material="alpaca_Eyes_Black" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_2" material="alpaca_Muzzle" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_3" material="alpaca_Main_Dark" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_4" material="alpaca_Hooves" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_5" material="alpaca_Main_Light" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="alpaca_6" material="alpaca_Main" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom name="alpaca_collider" type="mesh" mesh="alpaca_collider" group="3" />
     </body>
   </worldbody>
 </mujoco>

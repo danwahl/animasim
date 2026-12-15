@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="fox">
+  <link name="fox">
+    <inertial>
+      <origin xyz="2.31755e-06 -0.134019 0.202004" />
+      <mass value="6" />
+      <inertia ixx="0.249304" ixy="-4.28883e-06" ixz="1.04518e-06" iyy="0.0970856" iyz="0.0123574" izz="0.178398" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_0.obj" />
+      </geometry>
+      <material name="fox_Grey">
+        <color rgba="0.157602 0.157602 0.157602 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_1.obj" />
+      </geometry>
+      <material name="fox_Main_Light">
+        <color rgba="0.583014 0.601194 0.530420 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_2.obj" />
+      </geometry>
+      <material name="fox_Eyes">
+        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_3.obj" />
+      </geometry>
+      <material name="fox_Black">
+        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_4.obj" />
+      </geometry>
+      <material name="fox_Main">
+        <color rgba="0.747516 0.272762 0.089488 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="fox_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="horse">
+  <link name="horse">
+    <inertial>
+      <origin xyz="-3.99822e-05 -0.25839 0.812956" />
+      <mass value="500" />
+      <inertia ixx="284.99" ixy="-0.0144236" ixz="-0.00560134" iyy="125.276" iyz="19.033" izz="179.753" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_0.obj" />
+      </geometry>
+      <material name="horse_Eye_Black">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_1.obj" />
+      </geometry>
+      <material name="horse_Eye_White">
+        <color rgba="0.389514 0.389514 0.389514 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_2.obj" />
+      </geometry>
+      <material name="horse_Muzzle">
+        <color rgba="0.037568 0.027516 0.015406 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_3.obj" />
+      </geometry>
+      <material name="horse_Hair">
+        <color rgba="0.063486 0.063486 0.063486 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_4.obj" />
+      </geometry>
+      <material name="horse_Hooves">
+        <color rgba="0.117849 0.105401 0.087212 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_5.obj" />
+      </geometry>
+      <material name="horse_Main_Light">
+        <color rgba="0.522194 0.232586 0.080360 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_6.obj" />
+      </geometry>
+      <material name="horse_Main_Dark">
+        <color rgba="0.177098 0.083762 0.033048 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_7.obj" />
+      </geometry>
+      <material name="horse_Main">
+        <color rgba="0.313576 0.142568 0.051246 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="horse_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

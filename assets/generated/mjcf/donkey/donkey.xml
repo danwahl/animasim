@@ -22,17 +22,20 @@
     <mesh file="donkey_6.obj" name="donkey_6" scale="0.353453 0.353453 0.353453" />
     <mesh file="donkey_7.obj" name="donkey_7" scale="0.353453 0.353453 0.353453" />
     <texture type="2d" name="donkey_fur_detail" file="../../textures/fur_detail.png" />
+    <mesh name="donkey_collider" vertex="5.07546e-08 -1.0599 0.924875 -2.41401e-08 0.543355 0.749958 0.03966 -1.05311 0 -0.206042 0.32722 0 0.192755 0.43239 0 0.206042 0.32722 0.824377 -0.0472909 -0.892453 1.22885 -1.50149e-08 0.444865 1.00273 -0.0909723 0.526199 0 -0.206042 0.32722 0.824377 0.104371 -0.851217 1.15478 -0.116445 -0.825844 0 -0.104949 0.506005 0.880939 0.104949 0.506005 0.880939 0.188856 -0.357224 0 0.138919 0.315751 0.992317 -0.138919 0.315751 0.992317 -0.0396599 -1.05311 0 -0.188856 -0.357224 0.766098 0.0909722 0.526199 0 -0.116445 -0.825844 1.05901 0.047291 -0.892453 1.22885 -0.191024 0.435717 0 0.192755 0.43239 0.807063 -0.192756 0.432391 0.807063 0.123934 0.447957 0.961587 -0.123934 0.447957 0.961587 -0.188856 -0.357224 0 -0.0406131 -1.0447 0.971997 0.03966 -1.05311 0.934346 0.188856 -0.357224 0.766098 0.116445 -0.825844 0 -0.104371 -0.851217 1.15478 0.148203 0.498244 0.730163 -0.148203 0.498244 0.730163 -0.0852907 0.313419 1.02718 0.0852907 0.313419 1.02718 0.148203 0.498244 0 -0.148203 0.498244 0 -0.170891 0.33084 0.953468 0.17089 0.33084 0.953468 -2.41401e-08 0.543355 0 -0.0595869 0.509124 0.912115 5.0612e-08 -1.05664 0.969 -9.26323e-09 0.313323 1.04162 -0.161722 0.430741 0.923601 0.161722 0.430741 0.923601 0.206042 0.32722 0 0.0595869 0.509124 0.912115 -0.0909723 0.526199 0.812469 0.0909722 0.526199 0.812469 -0.0708813 0.44507 0.9932 0.0708813 0.44507 0.9932 0.0406132 -1.0447 0.971997 -0.0355404 0.538898 0.813539 4.5197e-08 -0.902526 1.22832 -0.0396599 -1.05311 0.934346 0.116445 -0.825844 1.05901 0.0355404 0.538898 0.813539 5.07546e-08 -1.0599 0 0.147719 0.491763 0.788161 -0.147719 0.491763 0.788161 0.0519583 -1.02945 0.948062 -0.0519582 -1.02945 0.948062" />
   </asset>
   <worldbody>
-    <body name="donkey" quat="0.707107 0.707107 0 0">
-      <geom mesh="donkey_0" material="donkey_Eye_White" class="visual" />
-      <geom mesh="donkey_1" material="donkey_Eye_Dark" class="visual" />
-      <geom mesh="donkey_2" material="donkey_Muzzle" class="visual" />
-      <geom mesh="donkey_3" material="donkey_Hair" class="visual" />
-      <geom mesh="donkey_4" material="donkey_Hooves" class="visual" />
-      <geom mesh="donkey_5" material="donkey_Main_Dark" class="visual" />
-      <geom mesh="donkey_6" material="donkey_Main_Light" class="visual" />
-      <geom mesh="donkey_7" material="donkey_Main" class="visual" />
+    <body name="donkey">
+      <inertial pos="3.79985e-06 -0.192561 0.532035" mass="250" fullinertia="67.2762 26.8251 45.4399 -0.000531295 0.000373598 3.31297" />
+      <geom mesh="donkey_0" material="donkey_Eye_White" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_1" material="donkey_Eye_Dark" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_2" material="donkey_Muzzle" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_3" material="donkey_Hair" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_4" material="donkey_Hooves" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_5" material="donkey_Main_Dark" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_6" material="donkey_Main_Light" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="donkey_7" material="donkey_Main" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom name="donkey_collider" type="mesh" mesh="donkey_collider" group="3" />
     </body>
   </worldbody>
 </mujoco>

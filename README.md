@@ -1,6 +1,6 @@
 # AnimaSim
 
-A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports open animal models into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
+A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **SAPIEN**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports open animal models into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
 
 ## Install
 
@@ -8,11 +8,12 @@ A standard set of animal models and animations for robotics/AV simulators (**esm
 bundled in the wheel — resolve a path and hand it to your simulator:
 
 ```python
-from animasim import get_mjcf, get_usd, get_osgb, get_glb, list_animals
+from animasim import get_mjcf, get_urdf, get_usd, get_osgb, get_glb, list_animals
 import mujoco
 
 model = mujoco.MjModel.from_xml_path(str(get_mjcf("deer")))   # MuJoCo
-# get_usd("deer") -> Isaac Sim/USD   get_osgb("deer") -> esmini   get_glb("deer") -> Blender/glTF
+# get_urdf("deer") -> SAPIEN/URDF   get_usd("deer") -> Isaac Sim/USD
+# get_osgb("deer") -> esmini        get_glb("deer") -> Blender/glTF
 ```
 
 From the shell: `animasim path deer -f usd`. The CARLA cooked package is distributed
@@ -30,7 +31,7 @@ uv run animasim validate deer       # check the generated artifacts
 Regenerate the assets (needs Docker for the `osgconv` step):
 
 ```bash
-uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,metadata}/deer.*
+uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,urdf,metadata}/deer.*
 ```
 
 ## Platform support
@@ -38,11 +39,12 @@ uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,metadat
 | Platform | Status | How it runs | Example |
 |----------|--------|-------------|---------|
 | **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as `<include>` models — [`platforms/mujoco`](platforms/mujoco) |
+| **SAPIEN** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as URDF models — [`platforms/sapien`](platforms/sapien) |
 | **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a highway, ego brakes (OpenSCENARIO); animals in the catalog — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; animals as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
 | **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | animals as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
 
-Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI, validators, MuJoCo) runs in the **uv** environment.
+Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI, validators, MuJoCo, SAPIEN) runs in the **uv** environment.
 
 ## Gallery
 
@@ -51,6 +53,7 @@ Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI
 | **Isaac Sim** | ![Animals marching in Isaac Sim](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/isaac_menagerie.gif) |
 | **CARLA** | ![Animals in CARLA](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/carla_menagerie.png) |
 | **MuJoCo** | ![Animals in MuJoCo](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/mujoco_menagerie.png) |
+| **SAPIEN** | ![Animals in SAPIEN](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/sapien_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/esmini_deer.gif) |
 
 Each platform's README has the commands to reproduce its clip.
@@ -96,7 +99,7 @@ records = scorer.step(dt, contacts, before, after, others_before, others_after)
 
 ```
 assets/source/      vendored source by pack (glTF/OBJ/FBX, Git LFS)
-assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata, hulls)
+assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, urdf, fbx, carla, metadata, hulls)
 src/animasim/       CLI + animal registry (config.py) + pipeline + validators + hulls/injury/calibration
 platforms/<name>/   per-platform assets, example scene, and runner
 docker/             pipeline (osgconv) and esmini images

@@ -3,7 +3,7 @@
 The installed package bundles the generated assets, so consumers resolve a
 path with one call and hand it to their simulator::
 
-    from animasim import get_usd, get_mjcf, list_animals
+    from animasim import get_usd, get_mjcf, get_urdf, list_animals
 
     import mujoco
     model = mujoco.MjModel.from_xml_path(str(get_mjcf("deer")))
@@ -26,6 +26,7 @@ _RESOLVERS = {
     "osgb": config.generated_osgb,
     "usd": config.generated_usd,
     "mjcf": config.generated_mjcf,
+    "urdf": config.generated_urdf,
     "fbx": config.generated_fbx,
     "metadata": config.generated_metadata,
 }
@@ -33,7 +34,7 @@ _RESOLVERS = {
 FORMATS: tuple[str, ...] = tuple(_RESOLVERS)
 
 # Formats whose asset is a tree: the entry file references meshes or clips beside it.
-_TREE_FORMATS = ("mjcf", "usd")
+_TREE_FORMATS = ("mjcf", "urdf", "usd")
 
 
 def list_animals() -> list[str]:
@@ -58,7 +59,12 @@ def get_asset(name: str, fmt: str) -> Path:
             f"No {fmt} asset for {name!r} at {path}. In a source checkout run `git lfs pull`."
         )
     files = [f for f in path.parent.rglob("*") if f.is_file()] if fmt in _TREE_FORMATS else [path]
-    shared = {"usd": ["usd/materials", "textures"], "mjcf": ["textures"], "osgb": ["textures"]}
+    shared = {
+        "usd": ["usd/materials", "textures"],
+        "mjcf": ["textures"],
+        "osgb": ["textures"],
+        "urdf": [f"mjcf/{name}", "textures"],
+    }
     for d in shared.get(fmt, []):  # the materials and textures every animal references
         files += [f for f in (config.GENERATED_DIR / d).rglob("*") if f.is_file()]
     pointers = [f for f in files if config.is_lfs_pointer(f)]
@@ -78,6 +84,12 @@ def get_glb(name: str) -> Path:
 def get_osgb(name: str) -> Path:
     """OpenSceneGraph mesh for esmini. It reads its fur texture from ``../textures``."""
     return get_asset(name, "osgb")
+
+
+def get_urdf(name: str) -> Path:
+    """URDF model (SAPIEN, PyBullet and other URDF readers), the MJCF's twin: the same meshes,
+    read from ``mjcf/<name>/``, and collider. Copy the whole asset tree, not one folder."""
+    return get_asset(name, "urdf")
 
 
 def get_usd(name: str) -> Path:

@@ -506,3 +506,29 @@ def lying(points: np.ndarray) -> np.ndarray:
     ground where the skin does (Death's end pose sinks its paws below the root), ``MAX_VERTICES``
     at most."""
     return hull(np.c_[points[:, :2], np.maximum(points[:, 2], 0.0)])
+
+
+def rest(animal) -> np.ndarray:
+    """The trunk's hull in the rest pose, standing (``standing``): the collider of the static
+    MJCF and URDF models, whose meshes are the rest pose."""
+    s = skin(animal)
+    return standing(s.pose()[s.trunk])
+
+
+def mass_properties(vertices: np.ndarray, mass: float) -> tuple[np.ndarray, np.ndarray]:
+    """A uniform convex hull's centre of mass and its inertia tensor about it (kg m^2)."""
+    from scipy.spatial import ConvexHull
+
+    h = ConvexHull(vertices)
+    centre = vertices[h.vertices].mean(axis=0)
+    canonical = (np.ones((3, 3)) + np.eye(3)) / 120  # second moments of the unit tetrahedron
+    volume, first, second = 0.0, np.zeros(3), np.zeros((3, 3))
+    for face in h.simplices:  # a tetrahedron from an inner point to each face
+        a = (vertices[face] - centre).T
+        det = abs(np.linalg.det(a))
+        volume += det / 6
+        first += det / 24 * a.sum(axis=1)
+        second += det * a @ canonical @ a.T
+    com = first / volume
+    second = second * mass / volume - mass * np.outer(com, com)
+    return centre + com, np.trace(second) * np.eye(3) - second

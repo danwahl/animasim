@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="donkey">
+  <link name="donkey">
+    <inertial>
+      <origin xyz="3.79985e-06 -0.192561 0.532035" />
+      <mass value="250" />
+      <inertia ixx="67.2762" ixy="-0.000531295" ixz="0.000373598" iyy="26.8251" iyz="3.31297" izz="45.4399" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_0.obj" />
+      </geometry>
+      <material name="donkey_Eye_White">
+        <color rgba="0.598716 0.598716 0.598716 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_1.obj" />
+      </geometry>
+      <material name="donkey_Eye_Dark">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_2.obj" />
+      </geometry>
+      <material name="donkey_Muzzle">
+        <color rgba="0.037568 0.027516 0.015406 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_3.obj" />
+      </geometry>
+      <material name="donkey_Hair">
+        <color rgba="0.063486 0.063486 0.063486 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_4.obj" />
+      </geometry>
+      <material name="donkey_Hooves">
+        <color rgba="0.048574 0.043734 0.036624 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_5.obj" />
+      </geometry>
+      <material name="donkey_Main_Dark">
+        <color rgba="0.063486 0.063486 0.063486 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_6.obj" />
+      </geometry>
+      <material name="donkey_Main_Light">
+        <color rgba="0.779028 0.779028 0.779028 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.353453 0.353453 0.353453" filename="../../mjcf/donkey/donkey_7.obj" />
+      </geometry>
+      <material name="donkey_Main">
+        <color rgba="0.300994 0.313576 0.304112 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="donkey_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

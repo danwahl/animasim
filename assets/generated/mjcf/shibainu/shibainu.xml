@@ -18,15 +18,18 @@
     <mesh file="shibainu_4.obj" name="shibainu_4" scale="0.171580 0.171580 0.171580" />
     <mesh file="shibainu_5.obj" name="shibainu_5" scale="0.171580 0.171580 0.171580" />
     <texture type="2d" name="shibainu_fur_detail" file="../../textures/fur_detail.png" />
+    <mesh name="shibainu_collider" vertex="-0.0134349 -0.427926 0.445455 -0.0183306 0.192312 0.259095 0.0134349 -0.427926 0 0.08481 0.133628 0.262068 0.0517698 0.1867 0 -0.08481 0.133628 0 5.16527e-09 -0.253383 0.489709 0.0398394 0.125314 0.366732 0.0772991 -0.311681 0.414663 -0.077299 -0.311681 0 -0.0534907 0.127401 0.355056 0.0870636 -0.213666 0 -0.077299 -0.311681 0.414663 -0.0517698 0.1867 0 -0.0718824 0.172359 0.269225 0.0222754 -0.35983 0.481923 0.0517698 0.1867 0.274757 1.79804e-10 0.16964 0.353007 0.08481 0.133628 0 0.0713051 -0.338419 0 -0.0390875 -0.355761 0.470149 0.0134349 -0.427926 0.445455 -0.0134349 -0.427926 0 0.0408574 -0.260279 0.470033 -0.0408574 -0.260279 0.470033 4.60264e-09 -0.356619 0.490245 -0.08481 0.133628 0.262068 0.0651883 0.161066 0.302699 0.0713051 -0.338419 0.428179 -0.0894941 -0.168126 0.255037 -0.0894941 -0.168126 0 0.0718824 0.172359 0.269225 -0.0718824 0.172359 0 0.0718824 0.172359 0 -0.0713051 -0.338419 0.428179 -0.0517698 0.1867 0.274757 0.077585 0.128173 0.30532 -0.0448723 0.159193 0.336822 -0.0713051 -0.338419 0 -0.0398394 0.125314 0.366732 0.0448723 0.159193 0.336822 0.0894941 -0.168126 0.255037 -0.077585 0.128173 0.30532 0.0534907 0.127401 0.355056 0.0183306 0.192312 0 0.0390875 -0.355761 0.470149 -0.0238658 -0.255605 0.482759 0.0238658 -0.255605 0.482759 5.93793e-05 0.190981 0.280798 -0.0222754 -0.35983 0.481923 0.0159603 0.0762525 0.387078 -0.0651883 0.161067 0.302699 -0.0183306 0.192312 0 0.0894941 -0.168126 0 -0.0159603 0.0762525 0.387078 0.0183306 0.192312 0.259095 0.0772991 -0.311681 0 0.0351069 0.154509 0.349047 -0.0351069 0.154509 0.349047 -0.0154898 0.179904 0.319616 0.0154898 0.179904 0.319616 0.0430064 0.178356 0.303983 -0.0430064 0.178356 0.303983 -0.0220113 0.190637 0.278753" />
   </asset>
   <worldbody>
-    <body name="shibainu" quat="0.707107 0.707107 0 0">
-      <geom mesh="shibainu_0" material="shibainu_Eyes_Pupil" class="visual" />
-      <geom mesh="shibainu_1" material="shibainu_Eyes_White" class="visual" />
-      <geom mesh="shibainu_2" material="shibainu_Eyes_Black" class="visual" />
-      <geom mesh="shibainu_3" material="shibainu_Main_Light" class="visual" />
-      <geom mesh="shibainu_4" material="shibainu_Black" class="visual" />
-      <geom mesh="shibainu_5" material="shibainu_Main" class="visual" />
+    <body name="shibainu">
+      <inertial pos="4.90448e-05 -0.115873 0.206393" mass="10" fullinertia="0.414363 0.1723 0.283803 6.11911e-05 3.96426e-05 0.0339041" />
+      <geom mesh="shibainu_0" material="shibainu_Eyes_Pupil" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="shibainu_1" material="shibainu_Eyes_White" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="shibainu_2" material="shibainu_Eyes_Black" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="shibainu_3" material="shibainu_Main_Light" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="shibainu_4" material="shibainu_Black" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="shibainu_5" material="shibainu_Main" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom name="shibainu_collider" type="mesh" mesh="shibainu_collider" group="3" />
     </body>
   </worldbody>
 </mujoco>

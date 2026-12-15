@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="alpaca">
+  <link name="alpaca">
+    <inertial>
+      <origin xyz="0.0161018 -0.137828 0.574386" />
+      <mass value="65" />
+      <inertia ixx="15.2458" ixy="-0.0585794" ixz="0.0227489" iyy="8.90004" iyz="2.16275" izz="7.49695" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_0.obj" />
+      </geometry>
+      <material name="alpaca_Eyes_White">
+        <color rgba="0.800000 0.800000 0.800000 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_1.obj" />
+      </geometry>
+      <material name="alpaca_Eyes_Black">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_2.obj" />
+      </geometry>
+      <material name="alpaca_Muzzle">
+        <color rgba="0.018920 0.018920 0.018920 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_3.obj" />
+      </geometry>
+      <material name="alpaca_Main_Dark">
+        <color rgba="0.067242 0.067242 0.067242 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_4.obj" />
+      </geometry>
+      <material name="alpaca_Hooves">
+        <color rgba="0.048574 0.043734 0.036624 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_5.obj" />
+      </geometry>
+      <material name="alpaca_Main_Light">
+        <color rgba="0.438124 0.254280 0.105302 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_6.obj" />
+      </geometry>
+      <material name="alpaca_Main">
+        <color rgba="0.313576 0.183632 0.077542 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="alpaca_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

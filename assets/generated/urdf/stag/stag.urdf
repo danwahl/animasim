@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="stag">
+  <link name="stag">
+    <inertial>
+      <origin xyz="0.0148111 -0.386897 0.926276" />
+      <mass value="190" />
+      <inertia ixx="95.3447" ixy="0.0245996" ixz="0.00512853" iyy="69.8503" iyz="5.74592" izz="49.6752" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_0.obj" />
+      </geometry>
+      <material name="stag_Material.011">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_1.obj" />
+      </geometry>
+      <material name="stag_Material.010">
+        <color rgba="0.069710 0.041923 0.018751 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_2.obj" />
+      </geometry>
+      <material name="stag_Material.003">
+        <color rgba="0.763176 0.638494 0.465984 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_3.obj" />
+      </geometry>
+      <material name="stag_Material">
+        <color rgba="0.383276 0.223214 0.093134 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_4.obj" />
+      </geometry>
+      <material name="stag_Material.001">
+        <color rgba="0.028481 0.020993 0.012797 1.000000" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="stag_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

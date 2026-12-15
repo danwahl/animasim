@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="rat">
+  <link name="rat">
+    <inertial>
+      <origin xyz="7.21924e-06 0.0167409 0.0466203" />
+      <mass value="0.3" />
+      <inertia ixx="0.000978692" ixy="-4.40209e-08" ixz="-2.84634e-08" iyy="0.000316074" iyz="-1.6654e-05" izz="0.000821157" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_0.obj" />
+      </geometry>
+      <material name="rat_Eyes_Black">
+        <color rgba="0.005000 0.005000 0.005000 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_1.obj" />
+      </geometry>
+      <material name="rat_Pink">
+        <color rgba="0.640000 0.368318 0.329354 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_2.obj" />
+      </geometry>
+      <material name="rat_Grey">
+        <color rgba="0.227832 0.192098 0.210094 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="rat_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

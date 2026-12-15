@@ -37,12 +37,13 @@ src/animasim/
   validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
 assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<animal>/ fbx/
+                   urdf/<animal>/ (the MJCF's twin: its meshes, plus the collider OBJ)
                    hulls/<animal>.json (from the glb: rerun `hulls.write` when a glb changes)
                    usd/animals/<animal>/ (props per shading variant + one file per clip),
                    usd/materials/ (fur MDL), textures/ (fur textures every platform shares)
 platforms/<name>/  per-platform assets + example scene + run.sh + README; mujoco/ and
                    isaacsim/ also hold calibrate.py, the injury adapter and its cases;
-                   sapien/ holds only calibrate.py
+                   sapien/ holds run.py, menagerie.py and calibrate.py
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)
 .github/workflows/ ci.yml, commitlint.yml, sim-integration.yml (gated)
@@ -57,6 +58,7 @@ uv run animasim convert deer                      # glb + osgb + metadata (needs
 uv run animasim shade deer                        # USD shading variants (run.sh convert runs it)
 uv run animasim validate deer                     # glTF/USD clip-count + shading checks
 uv run python platforms/mujoco/run.py             # MuJoCo: render a frame
+uv run --with sapien --with pillow python platforms/sapien/run.py   # SAPIEN: render a frame (Vulkan GPU)
 bash platforms/esmini/run.sh [headless|window]    # esmini: deer crossing
 bash platforms/isaacsim/run.sh {convert|spawn|pilot|calibrate}   # Isaac Sim (NVIDIA GPU)
 uv run --extra mujoco python platforms/mujoco/calibrate.py   # injury calibration (docs/calibration.md)
@@ -69,7 +71,7 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
   pipeline-generation time** — into the glb root node (pygltflib), into the osgb (osgconv
   `-s`), into the MJCF mesh `scale` attribute. Consumers (Isaac spawn, esmini scenarios,
   MuJoCo scenes) just load the artifact at unit scale. Orientation is still per-platform:
-  esmini osgconv `-o 90-0,0,1` yaw; MuJoCo body `quat` +90° X; Isaac USD-converter handles
+  esmini osgconv `-o 90-0,0,1` yaw; MuJoCo visual geoms' `quat` and the URDF visuals' `rpy` +90° X (the body frame is Z-up, as the hulls'); Isaac USD-converter handles
   Y-up→Z-up automatically. The per-animal scale factor + source bbox are in
   `assets/generated/metadata/<animal>.json` as a record of what was baked in.
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
@@ -85,13 +87,22 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
   matches its `Source`). Three hand-kept tables repeat registry data and need the animal
   too: the esmini catalog (`platforms/esmini/catalogs/AnimalCatalog.xosc`), the CARLA prop
   list (`platforms/carla/AnimaSim.json`) and Isaac's `BODY_LENGTH_M`
-  (`platforms/isaacsim/menagerie.py`); the MuJoCo, Isaac and CARLA menageries place
+  (`platforms/isaacsim/menagerie.py`); the MuJoCo, SAPIEN, Isaac and CARLA menageries place
   animals by hand.
 - The pipeline reads an animated source per animal, plus an OBJ and an FBX when the pack
   ships them (`Source.formats`): the Ultimate Animated Animals pack keeps them in `glTF/`, `OBJ/` and `FBX/`
   subdirectories, and a single-model download is a glb at the top of the pack directory.
   Without an OBJ the pipeline exports the glTF's rest pose to `generated/obj/` (Blender);
   without an FBX, CARLA's prep bakes from the glTF.
+- **MJCF and URDF colliders:** `pipeline._add_collider` gives both the trunk's rest-pose hull
+  standing (`hulls.rest`) and the animal's mass; rerun it alone after a glb or MJCF change.
+  obj2mjcf re-triangulates some meshes differently each run, so restore unchanged OBJs.
+  URDF visuals carry their MJCF material's colour: SAPIEN draws a texture or a colour, and
+  the fur texture is a detail map to be tinted, so it is left out.
+- **SAPIEN:** a URDF's root is pinned unless `loader.fix_root_link = False`; a single-link
+  URDF loads as an actor (`load_multiple` or `parse`), not through `load`. One process
+  makes at most 15 render scenes (deleting them frees none), so `calibrate.py --record`
+  runs one animal per process.
 
 ## Status & next steps
 

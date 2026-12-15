@@ -293,5 +293,10 @@ def generated_mjcf(animal: Animal) -> Path:
     return GENERATED_DIR / "mjcf" / animal.name / f"{animal.name}.xml"
 
 
+def generated_urdf(animal: Animal) -> Path:
+    # The URDF and its collider OBJ; its visual meshes are the MJCF's, in mjcf/<animal>/.
+    return GENERATED_DIR / "urdf" / animal.name / f"{animal.name}.urdf"
+
+
 def generated_usd(animal: Animal) -> Path:
     return GENERATED_DIR / "usd" / "animals" / animal.name / f"{animal.name}.usd"

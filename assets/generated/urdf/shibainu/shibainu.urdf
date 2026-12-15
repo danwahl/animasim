@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="shibainu">
+  <link name="shibainu">
+    <inertial>
+      <origin xyz="4.90448e-05 -0.115873 0.206393" />
+      <mass value="10" />
+      <inertia ixx="0.414363" ixy="6.11911e-05" ixz="3.96426e-05" iyy="0.1723" iyz="0.0339041" izz="0.283803" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_0.obj" />
+      </geometry>
+      <material name="shibainu_Eyes_Pupil">
+        <color rgba="0.024850 0.014678 0.005932 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_1.obj" />
+      </geometry>
+      <material name="shibainu_Eyes_White">
+        <color rgba="0.695104 0.695104 0.695104 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_2.obj" />
+      </geometry>
+      <material name="shibainu_Eyes_Black">
+        <color rgba="0.005096 0.005096 0.005096 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_3.obj" />
+      </geometry>
+      <material name="shibainu_Main_Light">
+        <color rgba="0.583014 0.601194 0.530420 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_4.obj" />
+      </geometry>
+      <material name="shibainu_Black">
+        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.171580 0.171580 0.171580" filename="../../mjcf/shibainu/shibainu_5.obj" />
+      </geometry>
+      <material name="shibainu_Main">
+        <color rgba="0.509656 0.258106 0.072784 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="shibainu_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

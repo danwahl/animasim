@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="spider">
+  <link name="spider">
+    <inertial>
+      <origin xyz="2.5954e-10 0.00850489 0.00680885" />
+      <mass value="0.0005" />
+      <inertia ixx="7.16015e-08" ixy="-2.40824e-15" ixz="7.33065e-17" iyy="2.22154e-08" iyz="-5.92207e-09" izz="7.53856e-08" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.010773 0.010773 0.010773" filename="../../mjcf/spider/spider_0.obj" />
+      </geometry>
+      <material name="spider_Material.001">
+        <color rgba="0.005000 0.005000 0.005000 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.010773 0.010773 0.010773" filename="../../mjcf/spider/spider_1.obj" />
+      </geometry>
+      <material name="spider_Material">
+        <color rgba="0.041773 0.041773 0.041773 1.000000" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="spider_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

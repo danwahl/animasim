@@ -22,17 +22,20 @@
     <mesh file="horse_6.obj" name="horse_6" scale="0.428246 0.428246 0.428246" />
     <mesh file="horse_7.obj" name="horse_7" scale="0.428246 0.428246 0.428246" />
     <texture type="2d" name="horse_fur_detail" file="../../textures/fur_detail.png" />
+    <mesh name="horse_collider" vertex="-0.045061 -1.47866 1.53443 0.000401104 0.773526 1.18104 0.045061 -1.47866 0 -0.302221 0.451646 0 0.285759 0.608277 0 0.302221 0.451646 1.25289 -4.49818e-09 -0.935028 1.89997 -0.302221 0.451646 1.25289 -0.0528581 0.766742 0 -0.10515 0.627043 1.46938 0.138559 -1.22875 1.83677 -0.06695 -1.25989 1.90268 0.183571 0.631361 1.42741 -0.144131 -1.20406 0 -0.220938 0.703031 1.22912 0.254658 -0.570726 0 -0.219616 0.706119 0 0.220938 0.703031 1.22912 -0.045061 -1.47866 0 0.045061 -1.47866 1.53443 -0.254658 -0.570726 0.946324 -0.138559 -1.22875 1.83677 0.219616 0.706119 0 -0.239608 0.605898 1.37873 0.0887347 0.7242 1.3728 -0.254658 -0.570726 0 -0.0887347 0.7242 1.3728 0.06695 -1.25989 1.90268 0.138559 -1.22875 0 0.250005 0.457841 1.41068 -0.285759 0.608277 1.24419 -0.285759 0.608277 0 0.285759 0.608277 1.24419 0.254658 -0.570726 0.946324 0.10515 0.627043 1.46938 0.0528581 0.766742 0 0.302221 0.451646 0 -0.0507714 -0.941923 1.88254 0.239608 0.605898 1.37873 0.0507714 -0.941923 1.88254 0.0418863 -1.47014 1.58433 -0.0528581 0.766742 1.26277 0.0528581 0.766742 1.26277 -0.183571 0.631361 1.42741 -0.0418863 -1.47014 1.58433 -0.250005 0.457841 1.41068 -4.38095e-09 0.430186 1.53886 -0.155863 0.717355 1.3306 0.155863 0.717355 1.3306 -3.67159e-10 0.626756 1.48357 -9.53088e-09 -1.27306 1.90131 0.121158 0.430618 1.52 -0.121158 0.430618 1.52 0.200571 0.434676 1.46834 -0.200571 0.434676 1.46834 6.48986e-13 0.682406 1.43059 0.000401104 0.773526 0 0.108952 -1.25869 1.84825 -0.108952 -1.25869 1.84825 -0.0614682 -1.44429 0 0.0614682 -1.44429 1.54796 0.0614682 -1.44429 0 -0.0614682 -1.44429 1.54796 -0.138559 -1.22875 0" />
   </asset>
   <worldbody>
-    <body name="horse" quat="0.707107 0.707107 0 0">
-      <geom mesh="horse_0" material="horse_Eye_Black" class="visual" />
-      <geom mesh="horse_1" material="horse_Eye_White" class="visual" />
-      <geom mesh="horse_2" material="horse_Muzzle" class="visual" />
-      <geom mesh="horse_3" material="horse_Hair" class="visual" />
-      <geom mesh="horse_4" material="horse_Hooves" class="visual" />
-      <geom mesh="horse_5" material="horse_Main_Light" class="visual" />
-      <geom mesh="horse_6" material="horse_Main_Dark" class="visual" />
-      <geom mesh="horse_7" material="horse_Main" class="visual" />
+    <body name="horse">
+      <inertial pos="-3.99822e-05 -0.25839 0.812956" mass="500" fullinertia="284.99 125.276 179.753 -0.0144236 -0.00560134 19.033" />
+      <geom mesh="horse_0" material="horse_Eye_Black" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_1" material="horse_Eye_White" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_2" material="horse_Muzzle" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_3" material="horse_Hair" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_4" material="horse_Hooves" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_5" material="horse_Main_Light" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_6" material="horse_Main_Dark" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom mesh="horse_7" material="horse_Main" class="visual" quat="0.707107 0.707107 0 0" />
+      <geom name="horse_collider" type="mesh" mesh="horse_collider" group="3" />
     </body>
   </worldbody>
 </mujoco>

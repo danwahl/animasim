@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="deer">
+  <link name="deer">
+    <inertial>
+      <origin xyz="-7.95312e-06 -0.179174 0.604392" />
+      <mass value="70" />
+      <inertia ixx="19.1787" ixy="0.000171467" ixz="0.0002479" iyy="9.75369" iyz="1.76664" izz="10.7126" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_0.obj" />
+      </geometry>
+      <material name="deer_Eye_White">
+        <color rgba="0.578430 0.578430 0.578430 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_1.obj" />
+      </geometry>
+      <material name="deer_Eye_Black">
+        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_2.obj" />
+      </geometry>
+      <material name="deer_Eye_Lighter">
+        <color rgba="0.686754 0.285278 0.129830 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_3.obj" />
+      </geometry>
+      <material name="deer_Main_Dark">
+        <color rgba="0.277364 0.119760 0.057184 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_4.obj" />
+      </geometry>
+      <material name="deer_Main_Light">
+        <color rgba="0.763176 0.638494 0.465984 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_5.obj" />
+      </geometry>
+      <material name="deer_Hooves">
+        <color rgba="0.058584 0.042335 0.039865 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_6.obj" />
+      </geometry>
+      <material name="deer_Main">
+        <color rgba="0.473822 0.199634 0.092488 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="deer_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

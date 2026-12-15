@@ -27,4 +27,4 @@ Choose the offscreen renderer with `MUJOCO_GL=egl` (GPU, default) or `osmesa` (C
 
 ## Notes
 
-- MuJoCo is a physics engine with **no skeletal animation**, so the deer is a static mesh (the source's 13 animation clips are preserved only in the `glb`/USD outputs). The body has no joint, so it is welded to the world; add a `<freejoint/>` to drop it in as a rigid body.
+- MuJoCo is a physics engine with **no skeletal animation**, so the deer is a static mesh (the source's 13 animation clips are preserved only in the `glb`/USD outputs). The body has no joint, so it is welded to the world; add a `<freejoint/>` to drop it in as a rigid body. It carries the animal's mass and a collider: the convex hull of its trunk in the rest pose, extended down to the ground so it stands on its feet (`group="3"`, hidden by default).

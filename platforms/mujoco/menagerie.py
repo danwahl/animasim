@@ -78,13 +78,14 @@ def _add_animal(root: ET.Element, animal: str, x: float, y: float) -> None:
         asset.append(mat)
 
     for el in fragment.find("asset").findall("mesh") + fragment.find("asset").findall("texture"):
-        el.set("file", str((mjcf.parent / el.get("file")).resolve()))
+        if el.get("file"):  # the collider's vertices are inline
+            el.set("file", str((mjcf.parent / el.get("file")).resolve()))
         asset.append(el)
 
     body = fragment.find("worldbody/body")
     body.attrib.pop("name", None)
 
-    # Outer wrapper translates the animal; the inner body keeps its stand-up rotation.
+    # Outer wrapper translates the animal; the inner body keeps its mass and collider.
     pose = ET.SubElement(worldbody, "body", name=animal, pos=f"{x:.3f} {y:.3f} 0")
     pose.append(body)
 

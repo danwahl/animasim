@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="wolf">
+  <link name="wolf">
+    <inertial>
+      <origin xyz="1.90859e-06 -0.200216 0.346546" />
+      <mass value="40" />
+      <inertia ixx="4.90182" ixy="-1.39728e-05" ixz="-2.49948e-05" iyy="1.92128" iyz="0.27413" izz="3.49385" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_0.obj" />
+      </geometry>
+      <material name="wolf_Eyes_Black">
+        <color rgba="0.007215 0.007215 0.007215 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_1.obj" />
+      </geometry>
+      <material name="wolf_Main_Light">
+        <color rgba="0.583014 0.601194 0.530420 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_2.obj" />
+      </geometry>
+      <material name="wolf_Nose">
+        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_3.obj" />
+      </geometry>
+      <material name="wolf_Main">
+        <color rgba="0.294798 0.304280 0.269544 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="wolf_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>
