@@ -5,6 +5,7 @@
 #   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
 #   ./run.sh pilot              # play a clip and drive the deer along a path
 #   ./run.sh menagerie          # all 12 animals walking together
+#   ./run.sh calibrate [animal ...]  # the injury calibration cases in PhysX (all animals by default)
 #
 # Append --windowed to spawn/pilot/menagerie for an interactive session (needs display/livestream).
 #
@@ -56,6 +57,7 @@ case "$cmd" in
         (cd "$REPO" && uv run --extra pipeline animasim shade "$animal")
         ;;
     spawn)   run_py /work/platforms/isaacsim/spawn_deer.py "$@" ;;
+    calibrate) run_py /work/platforms/isaacsim/calibrate.py "$@" ;;
     menagerie)
         run_py /work/platforms/isaacsim/menagerie.py "$@"
         # menagerie.py captures at 30 fps; the mp4 keeps 30, the gif decimates to 15
@@ -83,5 +85,5 @@ case "$cmd" in
             echo "wrote $out/deer_pilot.{mp4,gif}"
         fi
         ;;
-    *)       echo "usage: $0 {convert|spawn|pilot|menagerie} [args]" >&2; exit 2 ;;
+    *)       echo "usage: $0 {convert|spawn|pilot|menagerie|calibrate} [args]" >&2; exit 2 ;;
 esac
