@@ -25,6 +25,15 @@ deer = builder.build(name="deer")                # an Entity; builder.set_physx_
 animasim.sapien.fur(deer, "deer")                # its fur texture, 1024 px; size=None for the full 4096
 ```
 
+In ManiSkill, the scene's loader returns a dict, and an actor holds one SAPIEN entity per sub-scene:
+
+```python
+(builder,) = loader.parse(str(animasim.get_urdf("rat")))["actor_builders"]
+rat = builder.build(name="rat")
+for entity in rat._objs:
+    animasim.sapien.fur(entity, "rat")
+```
+
 ## Run
 
 SAPIEN is a Python library, so this runs in the uv environment. Rendering needs a Vulkan GPU:
