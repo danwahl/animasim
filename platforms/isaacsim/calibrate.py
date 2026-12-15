@@ -1,11 +1,12 @@
 """Run the injury calibration cases (``animasim.calibration``) in Isaac Sim (PhysX), for each
-animal. Run inside the container via ``run.sh calibrate [animal ...]``.
+animal. Run inside the container via ``run.sh calibrate [animal ...] [--record]``.
 
 Prints each case's reading against its load and writes the table to
-``out/calibration.json``. PhysX runs on the CPU with its default solver (TGS), at the
-timestep ``calibration.timestep`` gives the animal. Every collider's contact offset is 2% of
-the animal's smallest dimension, and its rest offset 0: PhysX's default offset (2 cm) is
-larger than a small animal.
+``out/calibration.json``. ``--record`` also renders each case to ``out/calibration/``, as
+GIFs: the container has no ffmpeg. PhysX runs on the CPU with its default solver (TGS), at
+the timestep ``calibration.timestep`` gives the animal. Every collider's contact offset is
+2% of the animal's smallest dimension, and its rest offset 0: PhysX's default offset (2 cm)
+is larger than a small animal.
 
 The adapter is ``contacts``: PhysX's contact report on a body as ``injury.Contact``s.
 """
@@ -22,6 +23,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 
 parser = argparse.ArgumentParser(description="Injury calibration in Isaac Sim.")
 parser.add_argument("animals", nargs="*")
+parser.add_argument("--record", action="store_true")
 args = parser.parse_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -34,7 +36,7 @@ import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.prims import RigidPrim  # noqa: E402
 from omni.physx import get_physx_simulation_interface  # noqa: E402
-from pxr import Gf, PhysicsSchemaTools, PhysxSchema, Sdf, UsdGeom, UsdPhysics  # noqa: E402
+from pxr import Gf, PhysicsSchemaTools, PhysxSchema, Sdf, UsdGeom, UsdLux, UsdPhysics  # noqa: E402
 from scipy.spatial import ConvexHull  # noqa: E402
 
 from animasim import calibration, config, injury  # noqa: E402
@@ -101,15 +103,26 @@ def build(stage, animal, case: Case, t: injury.Thresholds) -> np.ndarray:
     offset = 0.02 * float(np.ptp(points, axis=0).min())
     ground = UsdGeom.Plane.Define(stage, "/World/ground")
     ground.CreateAxisAttr("Z")
+    ground.CreateWidthAttr(20.0)  # seen; it collides as an infinite plane at any size
+    ground.CreateLengthAttr(20.0)
+    ground.CreateDisplayColorAttr([Gf.Vec3f(0.6, 0.6, 0.6)])
+    UsdLux.DistantLight.Define(stage, "/World/sun").CreateIntensityAttr(1500.0)
+    UsdLux.DomeLight.Define(stage, "/World/sky").CreateIntensityAttr(300.0)
     collider(ground.GetPrim(), offset)
 
-    faces = ConvexHull(points).simplices
+    hull = ConvexHull(points)
+    faces = hull.simplices.copy()  # wound outward, for rendering
+    a, b, c = (points[faces[:, k]] for k in range(3))
+    inward = np.einsum("ij,ij->i", np.cross(b - a, c - a), hull.equations[:, :3]) < 0
+    faces[inward] = faces[inward][:, ::-1]
     com = centroid(points, faces)
     rigid(stage, "/World/animal", t.mass, com)
     mesh = UsdGeom.Mesh.Define(stage, "/World/animal/hull")
     mesh.CreatePointsAttr([Gf.Vec3f(*map(float, p)) for p in points])
     mesh.CreateFaceVertexCountsAttr([3] * len(faces))
     mesh.CreateFaceVertexIndicesAttr([int(i) for i in faces.ravel()])
+    mesh.CreateDisplayColorAttr([Gf.Vec3f(0.8, 0.7, 0.5)])
+    mesh.CreateSubdivisionSchemeAttr("none")
     collider(mesh.GetPrim(), offset)
     UsdPhysics.MeshCollisionAPI.Apply(mesh.GetPrim()).CreateApproximationAttr("convexHull")
     report = PhysxSchema.PhysxContactReportAPI.Apply(stage.GetPrimAtPath("/World/animal"))
@@ -122,6 +135,8 @@ def build(stage, animal, case: Case, t: injury.Thresholds) -> np.ndarray:
         cube = UsdGeom.Cube.Define(stage, f"{path}/box")
         cube.CreateSizeAttr(2.0)
         cube.AddScaleOp().Set(Gf.Vec3f(*map(float, part.half)))
+        color = (0.8, 0.3, 0.2) if part.push is None else (0.3, 0.4, 0.8)
+        cube.CreateDisplayColorAttr([Gf.Vec3f(*color)])
         collider(cube.GetPrim(), offset)
         if part.push is None:
             continue
@@ -141,9 +156,9 @@ def build(stage, animal, case: Case, t: injury.Thresholds) -> np.ndarray:
     return com
 
 
-def run(animal, case: Case, mass: float | None = None) -> dict:
+def run(animal, case: Case, record: Path | None = None, mass: float | None = None) -> dict:
     """One case: build it, simulate it, score every physics step, and check the records.
-    ``mass`` overrides the animal's."""
+    ``record`` renders it to that video; ``mass`` overrides the animal's."""
     t = injury.thresholds(animal, mass)
     dt = calibration.timestep(t.mass)
     omni.usd.get_context().new_stage()
@@ -172,11 +187,15 @@ def run(animal, case: Case, mass: float | None = None) -> dict:
     sub = get_physx_simulation_interface().subscribe_contact_report_events(
         lambda headers, data: reported.append((list(headers), list(data)))
     )
-    scorer, records = injury.Scorer(t), []
+    scorer, records, frames = injury.Scorer(t), [], []
     before = states()
-    for _ in range(round(calibration.seconds(case, t) / dt)):
+    camera = _camera(before["animal"].com, calibration.body(animal)) if record else None
+    every = max(1, round(1 / 30 / dt))
+    for step in range(round(calibration.seconds(case, t) / dt)):
         reported.clear()
-        world.step(render=False)
+        world.step(render=camera is not None and step % every == 0)
+        if camera is not None and step % every == 0:
+            frames.append(np.asarray(camera.get_data())[..., :3])
         after = states()
         found = [c for h, d in reported for c in contacts(h, d, "/World/animal", dt)]
         others = [n for n in names if n != "animal"]
@@ -192,15 +211,51 @@ def run(animal, case: Case, mass: float | None = None) -> dict:
     records += scorer.close()
     del sub  # unsubscribes
     world.stop()
+    if camera is not None:
+        camera.detach()
+        _save([f for f in frames if f.size], record)
     return {"animal": animal.name, "dt": dt, **calibration.check(case, t, records)}
+
+
+APERTURE = 20.955  # mm, Isaac's default camera's width
+
+
+def _camera(centre, points, azimuth=60.0, elevation=-20.0):
+    """An RGB annotator on a camera at the body's centre, as MuJoCo's recordings place theirs:
+    4 body radii away, turned ``azimuth`` about z and tilted ``elevation``."""
+    import omni.replicator.core as rep
+
+    distance = 4 * np.linalg.norm(points - points.mean(axis=0), axis=1).max()
+    az, el = np.radians(azimuth), np.radians(elevation)
+    forward = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+    eye = centre - distance * forward
+    camera = rep.create.camera(
+        position=tuple(map(float, eye)),
+        look_at=tuple(map(float, centre)),
+        clipping_range=(distance / 100, distance * 100),
+        horizontal_aperture=APERTURE,
+        focal_length=APERTURE * 0.75 / (2 * np.tan(np.radians(22.5))),  # 45 degrees tall, as theirs
+    )
+    rgb = rep.AnnotatorRegistry.get_annotator("rgb")
+    rgb.attach([rep.create.render_product(camera, (640, 480))])
+    return rgb
+
+
+def _save(frames, path: Path) -> None:
+    import imageio.v3 as iio
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    iio.imwrite(path, np.stack(frames), duration=1000 / 30, loop=0)
 
 
 def main() -> None:
     carb.settings.get_settings().set_bool("/physics/disableContactProcessing", False)
     rows = []
+    out = HERE / "out"
     for name in args.animals or [a.name for a in config._ANIMALS]:
         for case in calibration.CASES:
-            row = run(config.get(name), case)
+            video = out / "calibration" / f"{name}-{case.name.replace(' x', '-')}.gif"
+            row = run(config.get(name), case, video if args.record else None)
             rows.append(row)
             ratio = f"{row['ratio']:.2f}" if row["ratio"] is not None else "-"
             print(
@@ -209,7 +264,6 @@ def main() -> None:
                 f"injured {row['cause'] or '-'}",
                 flush=True,
             )
-    out = HERE / "out"
     out.mkdir(exist_ok=True)
     (out / "calibration.json").write_text(json.dumps(rows, indent=1) + "\n")
 

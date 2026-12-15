@@ -36,10 +36,10 @@ All 84 cases pass in each simulator: every x2 case injures by its own cause and 
 | rat | 0.81 / 0.86 / 0.88 | 0.88 / 0.91 / 0.90 | 1.01 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.98 / 1.02 / 0.99 | 0.97 / 1.02 / 1.00 |
 | spider | 0.91 / 0.66 / 0.94 | 0.93 / 0.65 / 0.93 | 0.98 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 | 0.98 / 0.99 / 0.99 | 0.97 / 1.00 / 0.99 |
 
-A stand reads 0 in each, and a press or pin its force to within 6%. A drop reads 78% to 109% of the cube's energy, but for the spider in Isaac Sim at 65%: the rest leaves as the cube's rebound and the animal's motion, which the simulators resolve differently. The spider is under 5 cm long and 2 cm tall; SAPIEN, on the same PhysX, reads its drops at 93%.
+A stand reads 0 in each, and a press or pin its force to within 6%. A drop reads 78% to 109% of the cube's energy, but for the spider in Isaac Sim at 65%: the rest leaves as the cube's rebound and the animal's motion, which the simulators resolve differently. The spider is under 5 cm long and 2 cm tall, and the cube glances off its back: in Isaac Sim the cube keeps 28% of its energy, in SAPIEN 3%. Isaac's contact report matches the spider's change of momentum, so its reading is faithful to that glance.
 
 ## Simulator settings
 
 - **MuJoCo:** contacts stiffened to `solref="2*timestep 1"`. With the default (0.02 s) a plate under a few hundred times its weight sinks into the animal and the press reads short. After `mj_step`, body velocities are those of the step's start: refresh them (`mj_kinematics`, `mj_comPos`, `mj_comVel`) before reading the state after the step.
-- **PhysX:** contact offset 2% of the animal's smallest dimension and rest offset 0. The default 2 cm is larger than the spider. The contact report's impulse acts on `actor0`.
+- **PhysX:** contact offset 2% of the animal's smallest dimension and rest offset 0. The default 2 cm is larger than the spider. The contact report's impulse acts on `actor0`. PhysX reports each contact point's normal impulse alone, in Isaac Sim and SAPIEN both: friction is missing from their readings (MuJoCo's include it).
 - **SAPIEN:** PhysX as in Isaac Sim, with its default material (friction 0.5, no restitution). A plate is a link on a prismatic joint whose drive damping holds its speed: a rigid body's linear damping is explicit, and at the rat's plate mass it stops the plate dead. Nothing sleeps, or a plate creeping at `PRESS_SPEED` would. The scene has no render system (`sapien.Scene([physx.PhysxCpuSystem()])`), so it needs no GPU. A contact's impulse acts on `bodies[0]`.
