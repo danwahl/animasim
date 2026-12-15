@@ -612,6 +612,9 @@ def convert_animal(
     scale = meta["scale_to_meters"]
     _texture_obj(obj, animal, scale)
     _to_glb(animal, animated, glb, scale)
+    from . import hulls
+
+    _log(f"hulls -> {_rel(hulls.write(animal))} (trunk, per clip)")
 
     if "esmini" in platforms:
         if docker_available():

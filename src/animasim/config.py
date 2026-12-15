@@ -39,6 +39,9 @@ class Rig:
     name: str
     skeleton: str  # name of the skeleton's root node
     clips: tuple[str, ...]
+    # Joints whose vertices are left out of the trunk's collider (animasim.hulls), by
+    # pattern: the legs below the thigh and upper arm, the tail past its base, the ears.
+    limbs: str
 
 
 QUATERNIUS_UAA = Source(
@@ -72,6 +75,10 @@ POLY_PIZZA_SPIDER = Source(
     formats=("glb",),
 )
 
+# AnimalArmature's forelegs run FrontShoulder, FrontUpperLeg, FrontLowerLeg and its hind
+# legs BackShoulder, BackLeg, BackUpperLeg, BackLowerLeg; IK targets and poles weigh nothing.
+_QUADRUPED_LIMBS = r"LowerLeg|BackUpperLeg|Tail[2-9]|Ear|^IK|^FF|Pole"
+
 # Hoofed animals ship 13 clips and canines 12, about 9 of them shared.
 RIG_HOOFED = Rig(
     "quadruped_hoofed",
@@ -81,6 +88,7 @@ RIG_HOOFED = Rig(
         "Idle", "Idle_2", "Idle_Headlow", "Idle_HitReact1", "Idle_HitReact2",
         "Jump_toIdle", "Walk",
     ),
+    _QUADRUPED_LIMBS,
 )
 RIG_CANINE = Rig(
     "quadruped_canine",
@@ -89,17 +97,20 @@ RIG_CANINE = Rig(
         "Attack", "Death", "Eating", "Gallop", "Gallop_Jump", "Idle", "Idle_2",
         "Idle_2_HeadLow", "Idle_HitReact1", "Idle_HitReact2", "Jump_ToIdle", "Walk",
     ),
+    _QUADRUPED_LIMBS,
 )
 
 RIG_RAT = Rig(
     "rat",
     "RatArmature",
     tuple(f"RatArmature|Rat_{c}" for c in ("Attack", "Death", "Idle", "Jump", "Run", "Walk")),
+    r"LowLeg|Foot|Tail[2-9]",  # legs run Leg, UpLeg, LowLeg, Foot
 )
 RIG_SPIDER = Rig(
     "spider",
     "SpiderArmature",
     tuple(f"SpiderArmature|Spider_{c}" for c in ("Attack", "Death", "Idle", "Jump", "Walk")),
+    r"Leg|Foot",  # all eight legs: the trunk is the cephalothorax and abdomen
 )
 
 
@@ -119,6 +130,7 @@ class Animal:
     rig: Rig
     real_height_m: float  # baked bbox height after scaling, metres (see _ANIMALS)
     bbox_m: tuple[float, float, float]  # (width, length, height) after scaling, metres
+    mass_kg: float  # a typical adult's: what it weighs in simulation, and its injury scale
 
     @property
     def clips(self) -> tuple[str, ...]:
@@ -129,27 +141,29 @@ class Animal:
         return len(self.clips)
 
 
+# mass_kg is a typical adult's (deer: a white-tailed deer; stag: a red deer stag; spider: a
+# giant house spider), not the mesh's volume: the stylised meshes run up to 1.8x heavier.
 # real_height_m and bbox_m are the geometric-mean compromise between matching real-world
 # head-top height and real-world length (nose to tail tip, when the mesh has a tail) under
 # the pipeline's single uniform scale factor: ratios in the source meshes don't always
 # match real proportions, so we split the difference instead of nailing one dimension and
 # grossly missing the other.
 _ANIMALS: tuple[Animal, ...] = (
-    Animal("alpaca", QUATERNIUS_UAA, "Alpaca", RIG_HOOFED, 1.69, (0.39, 1.33, 1.69)),
-    Animal("cow", QUATERNIUS_UAA, "Cow", RIG_HOOFED, 1.50, (0.76, 2.64, 1.50)),
-    Animal("deer", QUATERNIUS_UAA, "Deer", RIG_HOOFED, 1.53, (0.51, 1.56, 1.53)),
-    Animal("donkey", QUATERNIUS_UAA, "Donkey", RIG_HOOFED, 1.42, (0.41, 1.68, 1.42)),
-    Animal("horse", QUATERNIUS_UAA, "Horse", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07)),
-    Animal("stag", QUATERNIUS_UAA, "Stag", RIG_HOOFED, 2.11, (1.00, 1.90, 2.11)),
-    Animal("fox", QUATERNIUS_UAA, "Fox", RIG_CANINE, 0.45, (0.19, 0.93, 0.45)),
-    Animal("husky", QUATERNIUS_UAA, "Husky", RIG_CANINE, 0.78, (0.24, 0.96, 0.78)),
-    Animal("shibainu", QUATERNIUS_UAA, "ShibaInu", RIG_CANINE, 0.53, (0.18, 0.71, 0.53)),
-    Animal("wolf", QUATERNIUS_UAA, "Wolf", RIG_CANINE, 0.80, (0.31, 1.57, 0.80)),
+    Animal("alpaca", QUATERNIUS_UAA, "Alpaca", RIG_HOOFED, 1.69, (0.39, 1.33, 1.69), 65),
+    Animal("cow", QUATERNIUS_UAA, "Cow", RIG_HOOFED, 1.50, (0.76, 2.64, 1.50), 600),
+    Animal("deer", QUATERNIUS_UAA, "Deer", RIG_HOOFED, 1.53, (0.51, 1.56, 1.53), 70),
+    Animal("donkey", QUATERNIUS_UAA, "Donkey", RIG_HOOFED, 1.42, (0.41, 1.68, 1.42), 250),
+    Animal("horse", QUATERNIUS_UAA, "Horse", RIG_HOOFED, 2.07, (0.60, 2.44, 2.07), 500),
+    Animal("stag", QUATERNIUS_UAA, "Stag", RIG_HOOFED, 2.11, (1.00, 1.90, 2.11), 190),
+    Animal("fox", QUATERNIUS_UAA, "Fox", RIG_CANINE, 0.45, (0.19, 0.93, 0.45), 6),
+    Animal("husky", QUATERNIUS_UAA, "Husky", RIG_CANINE, 0.78, (0.24, 0.96, 0.78), 23),
+    Animal("shibainu", QUATERNIUS_UAA, "ShibaInu", RIG_CANINE, 0.53, (0.18, 0.71, 0.53), 10),
+    Animal("wolf", QUATERNIUS_UAA, "Wolf", RIG_CANINE, 0.80, (0.31, 1.57, 0.80), 40),
     # Brown rat (0.10 m tall, 0.40 m with tail) and a large house spider (20 mm standing,
     # 60 mm front to back). Given to the millimetre: at this size, two decimals would be off
     # by 5-10%.
-    Animal("rat", POLY_PIZZA_RAT, "Rat", RIG_RAT, 0.115, (0.075, 0.350, 0.115)),
-    Animal("spider", POLY_PIZZA_SPIDER, "Spider", RIG_SPIDER, 0.021, (0.064, 0.057, 0.021)),
+    Animal("rat", POLY_PIZZA_RAT, "Rat", RIG_RAT, 0.115, (0.075, 0.350, 0.115), 0.3),
+    Animal("spider", POLY_PIZZA_SPIDER, "Spider", RIG_SPIDER, 0.021, (0.064, 0.057, 0.021), 0.0005),
 )
 
 REGISTRY: dict[str, Animal] = {a.name: a for a in _ANIMALS}
@@ -250,6 +264,11 @@ def generated_osgb(animal: Animal) -> Path:
 
 def generated_metadata(animal: Animal) -> Path:
     return GENERATED_DIR / "metadata" / f"{animal.name}.json"
+
+
+def generated_hulls(animal: Animal) -> Path:
+    # The trunk's convex hulls per clip, for colliders (animasim.hulls).
+    return GENERATED_DIR / "hulls" / f"{animal.name}.json"
 
 
 def isaac_flat_glb(animal: Animal) -> Path:
