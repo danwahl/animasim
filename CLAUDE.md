@@ -41,7 +41,8 @@ assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<a
                    usd/animals/<animal>/ (props per shading variant + one file per clip),
                    usd/materials/ (fur MDL), textures/ (fur textures every platform shares)
 platforms/<name>/  per-platform assets + example scene + run.sh + README; mujoco/ and
-                   isaacsim/ also hold calibrate.py, the injury adapter and its cases
+                   isaacsim/ also hold calibrate.py, the injury adapter and its cases;
+                   sapien/ holds only calibrate.py
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)
 .github/workflows/ ci.yml, commitlint.yml, sim-integration.yml (gated)
@@ -59,6 +60,7 @@ uv run python platforms/mujoco/run.py             # MuJoCo: render a frame
 bash platforms/esmini/run.sh [headless|window]    # esmini: deer crossing
 bash platforms/isaacsim/run.sh {convert|spawn|pilot|calibrate}   # Isaac Sim (NVIDIA GPU)
 uv run --extra mujoco python platforms/mujoco/calibrate.py   # injury calibration (docs/calibration.md)
+uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPIEN (PhysX, CPU)
 ```
 
 ## Asset gotchas

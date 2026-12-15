@@ -90,7 +90,7 @@ records = scorer.step(dt, contacts, before, after, others_before, others_after)
 - **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period.
 - **Injury** (`injury.Scorer`): judges each physics step from the contact impulses on the animal and the body velocities. An impact injures at `impact_j` of contact work, a crush at `clamp_n` held over `clamp_s`. The thresholds are the rat's, scaled to each animal's mass. `injury.crush` and `Thresholds` are there to call directly, for another mass or other limits.
 
-[docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for all 12 animals in MuJoCo and Isaac Sim (PhysX), with adapters in `platforms/mujoco/calibrate.py` and `platforms/isaacsim/calibrate.py`.
+[docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for all 12 animals in MuJoCo, Isaac Sim and SAPIEN (both PhysX), with adapters in `platforms/mujoco/calibrate.py`, `platforms/isaacsim/calibrate.py` and `platforms/sapien/calibrate.py`.
 
 ## How it fits together
 
