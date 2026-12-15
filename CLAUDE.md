@@ -30,12 +30,18 @@ src/animasim/
   blender/         scripts Blender runs: export_glb, export_obj, rig welds, fixups (per-animal
                    corrections such as the rat's eyes)
   shading.py       USD shading variant set: flat / smooth / textured (default)
+  hulls.py         convex colliders (per clip, per bone with poses), loop periods and gait
+                   speeds from the generated glb; `write` regenerates generated/hulls/
+  injury.py        simulator-agnostic injury scorer (impact work, crush) and thresholds
+  calibration.py   primitive cases (stand/drop/press/pin) that check a simulator's adapter
   validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
 assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<animal>/ fbx/
+                   hulls/<animal>.json (from the glb: rerun `hulls.write` when a glb changes)
                    usd/animals/<animal>/ (props per shading variant + one file per clip),
                    usd/materials/ (fur MDL), textures/ (fur textures every platform shares)
-platforms/<name>/  per-platform assets + example scene + run.sh + README
+platforms/<name>/  per-platform assets + example scene + run.sh + README; mujoco/ and
+                   isaacsim/ also hold calibrate.py, the injury adapter and its cases
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
 tests/             pytest (cheap; runs in CI)
 .github/workflows/ ci.yml, commitlint.yml, sim-integration.yml (gated)
@@ -51,7 +57,8 @@ uv run animasim shade deer                        # USD shading variants (run.sh
 uv run animasim validate deer                     # glTF/USD clip-count + shading checks
 uv run python platforms/mujoco/run.py             # MuJoCo: render a frame
 bash platforms/esmini/run.sh [headless|window]    # esmini: deer crossing
-bash platforms/isaacsim/run.sh {convert|spawn|pilot}   # Isaac Sim (NVIDIA GPU)
+bash platforms/isaacsim/run.sh {convert|spawn|pilot|calibrate}   # Isaac Sim (NVIDIA GPU)
+uv run --extra mujoco python platforms/mujoco/calibrate.py   # injury calibration (docs/calibration.md)
 ```
 
 ## Asset gotchas

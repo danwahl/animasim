@@ -69,12 +69,35 @@ The ten Ultimate Animated Animals share one skeleton and the rat and spider each
 
 Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur scaled to each species' hair length ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).
 
+## Colliders, gaits and injury
+
+For a simulation where animals get touched, the wheel ships per-animal data and a simulator-agnostic injury scorer:
+
+```python
+from animasim import hulls, injury
+
+rat = hulls.load("rat")
+body = hulls.standing(rat["clips"]["Walk"]["clip"])  # one rigid convex hull, on the ground
+injured = hulls.lying(rat["clips"]["Death"]["end"])  # the Death clip's last pose, on the ground
+speed = rat["gaits"]["Walk"]["speed"]                # m/s that keeps the planted feet still
+period = rat["loops"]["Walk"]                        # s per loop of the clip
+
+scorer = injury.Scorer(injury.thresholds("rat"))     # or thresholds("horse", mass=50) for a foal
+records = scorer.step(dt, contacts, before, after, others_before, others_after)
+```
+
+- **Hulls** (`hulls.load`): each clip's trunk hull, over the whole clip and in its last frame, plus a hull per trunk bone with its pose per frame, for a body of several rigid parts. Every hull has at most 64 vertices, Isaac's limit, so every simulator collides with the same shape.
+- **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period.
+- **Injury** (`injury.Scorer`): judges each physics step from the contact impulses on the animal and the body velocities. An impact injures at `impact_j` of contact work, a crush at `clamp_n` held over `clamp_s`. The thresholds are the rat's, scaled to each animal's mass. `injury.crush` and `Thresholds` are there to call directly, for another mass or other limits.
+
+[docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for all 12 animals in MuJoCo and Isaac Sim (PhysX), with adapters in `platforms/mujoco/calibrate.py` and `platforms/isaacsim/calibrate.py`.
+
 ## How it fits together
 
 ```
 assets/source/      vendored source by pack (glTF/OBJ/FBX, Git LFS)
-assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata)
-src/animasim/       CLI + animal registry (config.py) + pipeline + validators
+assets/generated/   derived artifacts grouped by format (glb, osgb, usd, mjcf, fbx, carla, metadata, hulls)
+src/animasim/       CLI + animal registry (config.py) + pipeline + validators + hulls/injury/calibration
 platforms/<name>/   per-platform assets, example scene, and runner
 docker/             pipeline (osgconv) and esmini images
 ```
