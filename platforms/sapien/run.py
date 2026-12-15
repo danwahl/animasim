@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from animasim import get_urdf
+from animasim.sapien import fur
 
 HERE = Path(__file__).resolve().parent
 SIZE = (1280, 720)
@@ -30,15 +31,19 @@ def scene():
     return s
 
 
-def add(s, animal: str, xyz=(0.0, 0.0, 0.0)):
-    """The animal as a dynamic rigid body at xyz: its URDF's meshes, mass and collider."""
+def add(s, animal: str, xyz=(0.0, 0.0, 0.0), fur_size: int | None = None, textured=True):
+    """The animal as a dynamic rigid body at xyz: its URDF's meshes, mass and collider, and
+    with ``textured`` its fur at ``fur_size`` pixels (``None``: full resolution)."""
     import sapien
 
     loader = s.create_urdf_loader()
     loader.fix_root_link = False  # the default pins a URDF's root to the world
     _, (builder,), _ = loader.parse(str(get_urdf(animal)))
     builder.initial_pose = sapien.Pose(list(xyz))
-    return builder.build(name=animal)
+    entity = builder.build(name=animal)
+    if textured:
+        fur(entity, animal, fur_size)
+    return entity
 
 
 def render(s, eye, target, path: Path) -> Path:

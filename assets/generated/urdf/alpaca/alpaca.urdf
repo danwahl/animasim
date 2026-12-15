@@ -12,7 +12,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_0.obj" />
       </geometry>
       <material name="alpaca_Eyes_White">
-        <color rgba="0.800000 0.800000 0.800000 1.000000" />
+        <color rgba="0.8 0.8 0.8 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_1.obj" />
       </geometry>
       <material name="alpaca_Eyes_Black">
-        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+        <color rgba="0.007214 0.007214 0.007214 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_2.obj" />
       </geometry>
       <material name="alpaca_Muzzle">
-        <color rgba="0.018920 0.018920 0.018920 1.000000" />
+        <color rgba="0.01892 0.01892 0.01892 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_3.obj" />
       </geometry>
       <material name="alpaca_Main_Dark">
-        <color rgba="0.067242 0.067242 0.067242 1" />
+        <color rgba="0.033621 0.033621 0.033621 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_4.obj" />
       </geometry>
       <material name="alpaca_Hooves">
-        <color rgba="0.048574 0.043734 0.036624 1.000000" />
+        <color rgba="0.048574 0.043734 0.036624 1" />
       </material>
     </visual>
     <visual>
@@ -57,7 +57,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_5.obj" />
       </geometry>
       <material name="alpaca_Main_Light">
-        <color rgba="0.438124 0.254280 0.105302 1" />
+        <color rgba="0.219062 0.12714 0.052651 1" />
       </material>
     </visual>
     <visual>
@@ -66,7 +66,7 @@
         <mesh scale="0.311423 0.311423 0.311423" filename="../../mjcf/alpaca/alpaca_6.obj" />
       </geometry>
       <material name="alpaca_Main">
-        <color rgba="0.313576 0.183632 0.077542 1" />
+        <color rgba="0.156788 0.091816 0.038771 1" />
       </material>
     </visual>
     <collision>

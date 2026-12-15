@@ -52,6 +52,8 @@ The USD's fur is an MDL material that computes colour × 2 × detail itself. MuJ
 multiply a material colour by its texture, so their materials carry twice the coat colour
 (capped at 1) and share the grey texture. CARLA's FBX import cannot multiply the two, so
 `platforms/carla/prep.sh` bakes a colour texture per furred material at the same resolution.
+SAPIEN's shaders likewise draw a texture in place of the colour, so the URDF carries the coat
+colour alone and `animasim.sapien.fur` tints a copy per material in memory after loading.
 
 ## Citations
 

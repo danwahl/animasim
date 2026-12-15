@@ -12,7 +12,7 @@
         <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_0.obj" />
       </geometry>
       <material name="stag_Material.011">
-        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+        <color rgba="0.007214 0.007214 0.007214 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_1.obj" />
       </geometry>
       <material name="stag_Material.010">
-        <color rgba="0.069710 0.041923 0.018751 1.000000" />
+        <color rgba="0.06971 0.041923 0.018751 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_2.obj" />
       </geometry>
       <material name="stag_Material.003">
-        <color rgba="0.763176 0.638494 0.465984 1" />
+        <color rgba="0.381588 0.319247 0.232992 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_3.obj" />
       </geometry>
       <material name="stag_Material">
-        <color rgba="0.383276 0.223214 0.093134 1" />
+        <color rgba="0.191638 0.111607 0.046567 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.393164 0.393164 0.393164" filename="../../mjcf/stag/stag_4.obj" />
       </geometry>
       <material name="stag_Material.001">
-        <color rgba="0.028481 0.020993 0.012797 1.000000" />
+        <color rgba="0.028481 0.020993 0.012797 1" />
       </material>
     </visual>
     <collision>

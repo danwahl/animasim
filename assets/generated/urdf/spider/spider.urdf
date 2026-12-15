@@ -12,7 +12,7 @@
         <mesh scale="0.010773 0.010773 0.010773" filename="../../mjcf/spider/spider_0.obj" />
       </geometry>
       <material name="spider_Material.001">
-        <color rgba="0.005000 0.005000 0.005000 1.000000" />
+        <color rgba="0.005 0.005 0.005 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.010773 0.010773 0.010773" filename="../../mjcf/spider/spider_1.obj" />
       </geometry>
       <material name="spider_Material">
-        <color rgba="0.041773 0.041773 0.041773 1.000000" />
+        <color rgba="0.041773 0.041773 0.041773 1" />
       </material>
     </visual>
     <collision>

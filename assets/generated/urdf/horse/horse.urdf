@@ -12,7 +12,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_0.obj" />
       </geometry>
       <material name="horse_Eye_Black">
-        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+        <color rgba="0.007214 0.007214 0.007214 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_1.obj" />
       </geometry>
       <material name="horse_Eye_White">
-        <color rgba="0.389514 0.389514 0.389514 1.000000" />
+        <color rgba="0.389514 0.389514 0.389514 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_2.obj" />
       </geometry>
       <material name="horse_Muzzle">
-        <color rgba="0.037568 0.027516 0.015406 1.000000" />
+        <color rgba="0.037568 0.027516 0.015406 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_3.obj" />
       </geometry>
       <material name="horse_Hair">
-        <color rgba="0.063486 0.063486 0.063486 1" />
+        <color rgba="0.031743 0.031743 0.031743 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_4.obj" />
       </geometry>
       <material name="horse_Hooves">
-        <color rgba="0.117849 0.105401 0.087212 1.000000" />
+        <color rgba="0.117849 0.105401 0.087212 1" />
       </material>
     </visual>
     <visual>
@@ -57,7 +57,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_5.obj" />
       </geometry>
       <material name="horse_Main_Light">
-        <color rgba="0.522194 0.232586 0.080360 1" />
+        <color rgba="0.261097 0.116293 0.04018 1" />
       </material>
     </visual>
     <visual>
@@ -66,7 +66,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_6.obj" />
       </geometry>
       <material name="horse_Main_Dark">
-        <color rgba="0.177098 0.083762 0.033048 1" />
+        <color rgba="0.088549 0.041881 0.016524 1" />
       </material>
     </visual>
     <visual>
@@ -75,7 +75,7 @@
         <mesh scale="0.428246 0.428246 0.428246" filename="../../mjcf/horse/horse_7.obj" />
       </geometry>
       <material name="horse_Main">
-        <color rgba="0.313576 0.142568 0.051246 1" />
+        <color rgba="0.156788 0.071284 0.025623 1" />
       </material>
     </visual>
     <collision>

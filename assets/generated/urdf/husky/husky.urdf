@@ -12,7 +12,7 @@
         <mesh scale="0.244750 0.244750 0.244750" filename="../../mjcf/husky/husky_0.obj" />
       </geometry>
       <material name="husky_Material.003">
-        <color rgba="0.695104 0.695104 0.695104 1.000000" />
+        <color rgba="0.695104 0.695104 0.695104 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.244750 0.244750 0.244750" filename="../../mjcf/husky/husky_1.obj" />
       </geometry>
       <material name="husky_Material.002">
-        <color rgba="0.005096 0.005096 0.005096 1.000000" />
+        <color rgba="0.005096 0.005096 0.005096 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.244750 0.244750 0.244750" filename="../../mjcf/husky/husky_2.obj" />
       </geometry>
       <material name="husky_Material.001">
-        <color rgba="0.583014 0.601194 0.530420 1" />
+        <color rgba="0.291507 0.300597 0.26521 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.244750 0.244750 0.244750" filename="../../mjcf/husky/husky_3.obj" />
       </geometry>
       <material name="husky_Material.006">
-        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+        <color rgba="0.021767 0.021767 0.021767 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.244750 0.244750 0.244750" filename="../../mjcf/husky/husky_4.obj" />
       </geometry>
       <material name="husky_Material">
-        <color rgba="0.103766 0.106888 0.095434 1" />
+        <color rgba="0.051883 0.053444 0.047717 1" />
       </material>
     </visual>
     <collision>

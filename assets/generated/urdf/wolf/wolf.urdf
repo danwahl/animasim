@@ -12,7 +12,7 @@
         <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_0.obj" />
       </geometry>
       <material name="wolf_Eyes_Black">
-        <color rgba="0.007215 0.007215 0.007215 1.000000" />
+        <color rgba="0.007215 0.007215 0.007215 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_1.obj" />
       </geometry>
       <material name="wolf_Main_Light">
-        <color rgba="0.583014 0.601194 0.530420 1" />
+        <color rgba="0.291507 0.300597 0.26521 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_2.obj" />
       </geometry>
       <material name="wolf_Nose">
-        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+        <color rgba="0.021767 0.021767 0.021767 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.296184 0.296184 0.296184" filename="../../mjcf/wolf/wolf_3.obj" />
       </geometry>
       <material name="wolf_Main">
-        <color rgba="0.294798 0.304280 0.269544 1" />
+        <color rgba="0.147399 0.15214 0.134772 1" />
       </material>
     </visual>
     <collision>

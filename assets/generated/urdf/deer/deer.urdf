@@ -12,7 +12,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_0.obj" />
       </geometry>
       <material name="deer_Eye_White">
-        <color rgba="0.578430 0.578430 0.578430 1.000000" />
+        <color rgba="0.57843 0.57843 0.57843 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_1.obj" />
       </geometry>
       <material name="deer_Eye_Black">
-        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+        <color rgba="0.007214 0.007214 0.007214 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_2.obj" />
       </geometry>
       <material name="deer_Eye_Lighter">
-        <color rgba="0.686754 0.285278 0.129830 1" />
+        <color rgba="0.343377 0.142639 0.064915 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_3.obj" />
       </geometry>
       <material name="deer_Main_Dark">
-        <color rgba="0.277364 0.119760 0.057184 1" />
+        <color rgba="0.138682 0.05988 0.028592 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_4.obj" />
       </geometry>
       <material name="deer_Main_Light">
-        <color rgba="0.763176 0.638494 0.465984 1" />
+        <color rgba="0.381588 0.319247 0.232992 1" />
       </material>
     </visual>
     <visual>
@@ -57,7 +57,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_5.obj" />
       </geometry>
       <material name="deer_Hooves">
-        <color rgba="0.058584 0.042335 0.039865 1.000000" />
+        <color rgba="0.058584 0.042335 0.039865 1" />
       </material>
     </visual>
     <visual>
@@ -66,7 +66,7 @@
         <mesh scale="0.354507 0.354507 0.354507" filename="../../mjcf/deer/deer_6.obj" />
       </geometry>
       <material name="deer_Main">
-        <color rgba="0.473822 0.199634 0.092488 1" />
+        <color rgba="0.236911 0.099817 0.046244 1" />
       </material>
     </visual>
     <collision>

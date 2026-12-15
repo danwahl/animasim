@@ -647,9 +647,14 @@ def _add_collider(animal: Animal) -> None:
                              ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)), strict=True)
     })
     # One visual per material mesh, coloured as its MJCF material. URDF readers take a texture
-    # or a colour, not both, so the fur's detail texture is left out.
+    # or a colour, not both, so the fur's detail texture is left out, and a furred material
+    # keeps its coat colour: the MJCF's is twice it, for a texture of mean 0.5 (docs/fur.md).
     meshes = {m.get("name"): m for m in asset.findall("mesh")}
-    rgba = {m.get("name"): m.get("rgba") for m in asset.findall("material")}
+    rgba = {}
+    for m in asset.findall("material"):
+        r, g, b, a = (float(x) for x in m.get("rgba").split())
+        half = 0.5 if m.get("texture") else 1.0
+        rgba[m.get("name")] = numbers([r * half, g * half, b * half, a])
     for geom in body.findall("geom[@class='visual']"):
         mesh = meshes[geom.get("mesh")]
         visual = ET.SubElement(link, "visual")

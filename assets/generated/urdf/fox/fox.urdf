@@ -12,7 +12,7 @@
         <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_0.obj" />
       </geometry>
       <material name="fox_Grey">
-        <color rgba="0.157602 0.157602 0.157602 1" />
+        <color rgba="0.078801 0.078801 0.078801 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_1.obj" />
       </geometry>
       <material name="fox_Main_Light">
-        <color rgba="0.583014 0.601194 0.530420 1" />
+        <color rgba="0.291507 0.300597 0.26521 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_2.obj" />
       </geometry>
       <material name="fox_Eyes">
-        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+        <color rgba="0.021767 0.021767 0.021767 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_3.obj" />
       </geometry>
       <material name="fox_Black">
-        <color rgba="0.021767 0.021767 0.021767 1.000000" />
+        <color rgba="0.021767 0.021767 0.021767 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.167155 0.167155 0.167155" filename="../../mjcf/fox/fox_4.obj" />
       </geometry>
       <material name="fox_Main">
-        <color rgba="0.747516 0.272762 0.089488 1" />
+        <color rgba="0.373758 0.136381 0.044744 1" />
       </material>
     </visual>
     <collision>

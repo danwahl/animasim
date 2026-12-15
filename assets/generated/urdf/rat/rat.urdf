@@ -12,7 +12,7 @@
         <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_0.obj" />
       </geometry>
       <material name="rat_Eyes_Black">
-        <color rgba="0.005000 0.005000 0.005000 1.000000" />
+        <color rgba="0.005 0.005 0.005 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_1.obj" />
       </geometry>
       <material name="rat_Pink">
-        <color rgba="0.640000 0.368318 0.329354 1.000000" />
+        <color rgba="0.64 0.368318 0.329354 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.050184 0.050184 0.050184" filename="../../mjcf/rat/rat_2.obj" />
       </geometry>
       <material name="rat_Grey">
-        <color rgba="0.227832 0.192098 0.210094 1" />
+        <color rgba="0.113916 0.096049 0.105047 1" />
       </material>
     </visual>
     <collision>

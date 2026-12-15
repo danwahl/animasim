@@ -97,8 +97,9 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
 - **MJCF and URDF colliders:** `pipeline._add_collider` gives both the trunk's rest-pose hull
   standing (`hulls.rest`) and the animal's mass; rerun it alone after a glb or MJCF change.
   obj2mjcf re-triangulates some meshes differently each run, so restore unchanged OBJs.
-  URDF visuals carry their MJCF material's colour: SAPIEN draws a texture or a colour, and
-  the fur texture is a detail map to be tinted, so it is left out.
+  URDF visuals carry the coat colour (half a furred MJCF material's, docs/fur.md). SAPIEN's
+  shaders draw a texture in place of the base colour, so `animasim.sapien.fur` tints a copy
+  of the fur texture per material after loading.
 - **SAPIEN:** a URDF's root is pinned unless `loader.fix_root_link = False`; a single-link
   URDF loads as an actor (`load_multiple` or `parse`), not through `load`. One process
   makes at most 15 render scenes (deleting them frees none), so `calibrate.py --record`

@@ -12,7 +12,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_0.obj" />
       </geometry>
       <material name="cow_Horns">
-        <color rgba="0.328748 0.285149 0.141177 1.000000" />
+        <color rgba="0.328748 0.285149 0.141177 1" />
       </material>
     </visual>
     <visual>
@@ -21,7 +21,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_1.obj" />
       </geometry>
       <material name="cow_Eye_White">
-        <color rgba="0.800000 0.800000 0.800000 1.000000" />
+        <color rgba="0.8 0.8 0.8 1" />
       </material>
     </visual>
     <visual>
@@ -30,7 +30,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_2.obj" />
       </geometry>
       <material name="cow_Eye_Black">
-        <color rgba="0.007214 0.007214 0.007214 1.000000" />
+        <color rgba="0.007214 0.007214 0.007214 1" />
       </material>
     </visual>
     <visual>
@@ -39,7 +39,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_3.obj" />
       </geometry>
       <material name="cow_Muzzle">
-        <color rgba="0.343377 0.142639 0.064915 1.000000" />
+        <color rgba="0.343377 0.142639 0.064915 1" />
       </material>
     </visual>
     <visual>
@@ -48,7 +48,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_4.obj" />
       </geometry>
       <material name="cow_Hooves">
-        <color rgba="0.138681 0.079120 0.024847 1.000000" />
+        <color rgba="0.138681 0.07912 0.024847 1" />
       </material>
     </visual>
     <visual>
@@ -57,7 +57,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_5.obj" />
       </geometry>
       <material name="cow_Main_Light">
-        <color rgba="0.763176 0.638494 0.465984 1" />
+        <color rgba="0.381588 0.319247 0.232992 1" />
       </material>
     </visual>
     <visual>
@@ -66,7 +66,7 @@
         <mesh scale="0.327035 0.327035 0.327035" filename="../../mjcf/cow/cow_6.obj" />
       </geometry>
       <material name="cow_Main">
-        <color rgba="0.383276 0.173828 0.043446 1" />
+        <color rgba="0.191638 0.086914 0.021723 1" />
       </material>
     </visual>
     <collision>

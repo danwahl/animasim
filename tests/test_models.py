@@ -49,3 +49,19 @@ def test_urdf_stands_on_the_ground(animal):
     assert body.mass == pytest.approx(config.get(animal).mass_kg)
     assert abs(entity.pose.p[2]) < 1e-3
     assert np.abs(entity.pose.q[1:3]).max() < 0.01  # upright
+
+
+def test_sapien_fur_tints_each_furred_material():
+    sapien = pytest.importorskip("sapien")
+    from animasim.sapien import fur
+
+    try:
+        scene = sapien.Scene()
+    except RuntimeError as exc:  # no GPU renderer on this runner
+        pytest.skip(f"no SAPIEN renderer: {exc}")
+    _, (builder,), _ = scene.create_urdf_loader().parse(str(get_urdf("rat")))
+    rat = builder.build()
+    fur(rat, "rat", size=64)
+    body = rat.find_component_by_type(sapien.render.RenderBodyComponent)
+    textured = [s for s in body.render_shapes if s.parts[0].material.base_color_texture]
+    assert len(textured) == 1  # the rat's grey coat
