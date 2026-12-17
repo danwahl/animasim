@@ -672,6 +672,144 @@ def _add_collider(animal: Animal) -> None:
     _log(f"collider -> {name}.xml, {urdf.name} ({len(hull)} vertices, {animal.mass_kg:g} kg)")
 
 
+def _joint_weights(s):
+    """Each vertex's weight on each joint of Skin s."""
+    import numpy as np
+
+    weights = np.zeros((len(s.positions), len(s.joints)))
+    rows = np.repeat(np.arange(len(s.positions)), s.weights.shape[1])
+    np.add.at(weights, (rows, s.vertex_joints.ravel()), s.weights.ravel())
+    return weights
+
+
+def skin_parts(s):
+    """The animated MJCF's skins for Skin s, one per glb material: (material, each skin
+    vertex's source vertex, faces). A skin vertex is a position, a smoothing group of
+    ``shading.crease_normals`` and a set of joint weights."""
+    import numpy as np
+
+    from .hulls import _Z_UP
+    from .shading import CREASE_DEG, crease_normals
+
+    vertices = s.positions @ _Z_UP[:3, :3].T
+    _, position = np.unique(vertices.round(6), axis=0, return_inverse=True)
+    normal = crease_normals(vertices, s.faces, CREASE_DEG).round(4)
+    _, weight = np.unique(_joint_weights(s).round(4), axis=0, return_inverse=True)
+    corner = s.faces.ravel()
+    keys = np.c_[position.ravel()[corner], normal, weight.ravel()[corner]]
+    _, group = np.unique(keys, axis=0, return_inverse=True)
+    group = group.ravel()
+    first = np.zeros(group.max() + 1, int)
+    first[group[::-1]] = corner[::-1]  # each group's source vertex
+    grouped = group.reshape(-1, 3)
+    parts = []
+    for material in dict.fromkeys(s.materials):
+        groups, faces = np.unique(grouped[s.materials == material], return_inverse=True)
+        parts.append((material, first[groups], faces.reshape(-1, 3)))
+    return parts
+
+
+def _add_skin(animal: Animal) -> None:
+    """Write the animated MJCF beside the static one: the glb's mesh as one MuJoCo skin per
+    material, bound to a mocap body per joint, with each trunk bone's hulls on its body
+    (``hulls.load``), and every joint's pose through each clip at ``Skin.times`` in an .npz
+    of the same stem, for ``animasim.mujoco.Animation``. MuJoCo blends the bones linearly
+    as the glb does; bones are rigid, so a clip that scales one (the spider's Attack) plays
+    it unscaled. MuJoCo shades a skin by its own vertex normals, so each skin vertex is a
+    position and smoothing group of ``shading.crease_normals``, as the static model is shaded;
+    fur gets box UVs along each vertex's normal."""
+    import xml.etree.ElementTree as ET
+
+    import numpy as np
+
+    from . import hulls
+    from .shading import TEXTURES, Fur
+
+    def numbers(xs) -> str:
+        return " ".join(f"{x:.6g}" for x in np.ravel(xs))
+
+    name = animal.name
+    s = hulls.skin(animal)
+    joints = [s.gltf.nodes[j].name for j in s.joints]
+    bodies = [f"{name}_{j}" for j in joints]
+    static = ET.parse(config.generated_mjcf(animal)).getroot()
+
+    # Bind pose: each bone's rigid bind transform, Z-up, with the mesh in metres.
+    z = hulls._Z_UP
+    rest = s._world(None, 0.0)
+    scale = np.cbrt(np.linalg.det((z @ rest[0] @ s.inverse_bind[0])[:3, :3]))
+    binds = []
+    for ib in s.inverse_bind:
+        m = z @ np.linalg.inv(ib)
+        u, _, vt = np.linalg.svd(m[:3, :3])
+        binds.append(np.r_[m[:3, 3] * scale, hulls._quats([u @ vt])[0]])
+    vertices = (s.positions @ z[:3, :3].T) * scale
+    weights = _joint_weights(s)
+
+    root = ET.Element("mujoco", model=f"{name}_skin")
+    asset = ET.SubElement(root, "asset")
+    for tag in ("texture", "material"):
+        for e in static.find("asset").findall(tag):
+            asset.append(e)
+    materials = {m.get("name"): m for m in asset.findall("material")}
+    world = ET.SubElement(root, "worldbody")
+    stored = hulls.load(animal)
+    poses = s.bone_poses()
+    for joint, body in zip(joints, bodies, strict=True):
+        m = poses[joint]
+        b = ET.SubElement(world, "body", name=body, mocap="true", pos=numbers(m[:3, 3]),
+                          quat=numbers(hulls._quats([m[:3, :3]])[0]))
+        for i, v in enumerate(stored["bones"].get(joint, [])):
+            ET.SubElement(asset, "mesh", name=f"{body}_{i}", vertex=numbers(v))
+            ET.SubElement(b, "geom", name=f"{body}_{i}", type="mesh", mesh=f"{body}_{i}",
+                          group="3")
+
+    look = TEXTURES.get(name)
+    deformable = ET.SubElement(root, "deformable")
+    for gltf_material, used, faces in skin_parts(s):
+        material = f"{name}_{gltf_material}"
+        v = vertices[used]
+        skin = ET.SubElement(deformable, "skin", name=material, material=material,
+                             vertex=numbers(v), face=numbers(faces))
+        if materials[material].get("texture") and isinstance(look, Fur):
+            normal = np.zeros_like(v)
+            p = v[faces]
+            n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+            for k in range(3):
+                np.add.at(normal, faces[:, k], n)
+            # _texture_obj's planes for the Y-up mesh, in Z-up axes.
+            planes = np.array([[1, 2], [0, 2], [1, 0]])
+            uv = np.take_along_axis(v, planes[np.abs(normal).argmax(1)], axis=1)
+            skin.set("texcoord", numbers(uv / look.span_m))
+        for k, body in enumerate(bodies):
+            ids = np.flatnonzero(weights[used, k] > 0)
+            if len(ids):
+                ET.SubElement(skin, "bone", body=body, bindpos=numbers(binds[k][:3]),
+                              bindquat=numbers(binds[k][3:]), vertid=numbers(ids),
+                              vertweight=numbers(weights[used[ids], k]))
+    static_xml = config.generated_mjcf(animal)
+    xml = static_xml.with_name(f"{name}_skin.xml")
+    tree = ET.ElementTree(root)
+    ET.indent(tree)
+    tree.write(xml)
+
+    clips = {}
+    for clip in s.clips:
+        frames = [s.bone_poses(clip, t) for t in s.times(clip)]
+        clips[clip] = np.stack([
+            np.c_[[f[j][:3, 3] for f in frames], hulls._quats([f[j][:3, :3] for f in frames])]
+            for j in joints
+        ], axis=1).astype(np.float32)
+    np.savez_compressed(
+        xml.with_suffix(".npz"), bodies=np.array(bodies),
+        loops=np.array([stored["loops"][c] for c in clips]), clips=np.array(list(clips)),
+        **{f"clip_{c}": p for c, p in clips.items()},
+        **{f"times_{c}": s.times(c).astype(np.float32) for c in clips},
+    )
+    _log(f"skin -> {xml.name}, {xml.with_suffix('.npz').name} ({len(joints)} bones, "
+         f"{len(clips)} clips)")
+
+
 # --- entry point -------------------------------------------------------------------
 
 
@@ -721,6 +859,7 @@ def convert_animal(
     if "mujoco" in platforms:
         _obj_to_mjcf(obj, config.generated_mjcf(animal), meta["scale_to_meters"])
         _add_collider(animal)
+        _add_skin(animal)
 
     # Vendor the FBX when the pack ships one: platforms/carla/prep.sh bakes CARLA's prop
     # from it, else from the animated source.

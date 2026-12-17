@@ -33,10 +33,13 @@ src/animasim/
   hulls.py         convex colliders (per clip, per bone with poses), loop periods and gait
                    speeds from the generated glb; `write` regenerates generated/hulls/
   injury.py        simulator-agnostic injury scorer (impact work, crush) and thresholds
+  mujoco.py        Animation: plays the animated MJCF's clips on its mocap bones
+  sapien.py        fur: restores the fur texture on a loaded URDF animal
   calibration.py   primitive cases (stand/drop/press/pin) that check a simulator's adapter
   validators/      gltf (clip count), usd (SkelAnimation count, shading variants), mjcf, openscenario
 assets/source/     vendored source by pack, then format: <pack>/gltf|glb|obj|fbx/ (LFS)
 assets/generated/  derived, grouped by format: glb/ obj/ osgb/ metadata/ mjcf/<animal>/ fbx/
+                   (mjcf/<animal>/ also holds <animal>_skin.xml/.npz, the animated model)
                    urdf/<animal>/ (the MJCF's twin: its meshes, plus the collider OBJ)
                    hulls/<animal>.json (from the glb: rerun `hulls.write` when a glb changes)
                    usd/animals/<animal>/ (props per shading variant + one file per clip),
@@ -58,6 +61,7 @@ uv run animasim convert deer                      # glb + osgb + metadata (needs
 uv run animasim shade deer                        # USD shading variants (run.sh convert runs it)
 uv run animasim validate deer                     # glTF/USD clip-count + shading checks
 uv run python platforms/mujoco/run.py             # MuJoCo: render a frame
+uv run python platforms/mujoco/animate.py Idle 6  # MuJoCo: the animated menagerie, to MP4 (ffmpeg)
 uv run --with sapien --with pillow python platforms/sapien/run.py   # SAPIEN: render a frame (Vulkan GPU)
 bash platforms/esmini/run.sh [headless|window]    # esmini: deer crossing
 bash platforms/isaacsim/run.sh {convert|spawn|pilot|calibrate}   # Isaac Sim (NVIDIA GPU)
@@ -75,8 +79,8 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
   Y-up→Z-up automatically. The per-animal scale factor + source bbox are in
   `assets/generated/metadata/<animal>.json` as a record of what was baked in.
 - **Animation fidelity:** `glb` keeps all clips natively; **USD** must keep one
-  `SkelAnimation` prim per clip (validated). esmini and MuJoCo are static by design (no
-  skeletal animation).
+  `SkelAnimation` prim per clip (validated); MuJoCo's `<animal>_skin.xml` keeps them all as
+  skins on mocap bones, with the poses in `<animal>_skin.npz`. esmini is static by design.
 - **Shading:** glb, OBJ (so osgb and MJCF) and the CARLA FBX get creased smooth normals
   (`shading.CREASE_DEG`). The USD's `flat` variant is Isaac's import itself, so
   `run.sh convert` imports `platforms/isaacsim/out/flat/<animal>.glb` (the source's
@@ -94,6 +98,10 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
   subdirectories, and a single-model download is a glb at the top of the pack directory.
   Without an OBJ the pipeline exports the glTF's rest pose to `generated/obj/` (Blender);
   without an FBX, CARLA's prep bakes from the glTF.
+- **MuJoCo skins:** `pipeline._add_skin` builds them from the glb, not the OBJ (some packs
+  vendor an OBJ in another pose), after `_add_collider`; rerun it after a glb or hulls change.
+  A skin vertex is a position and crease group (MuJoCo derives skin normals itself), and bind
+  translations are in metres. Clip frame times are stored: some clips end off the 30 fps grid.
 - **MJCF and URDF colliders:** `pipeline._add_collider` gives both the trunk's rest-pose hull
   standing (`hulls.rest`) and the animal's mass; rerun it alone after a glb or MJCF change.
   obj2mjcf re-triangulates some meshes differently each run, so restore unchanged OBJs.

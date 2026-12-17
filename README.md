@@ -38,7 +38,7 @@ uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,urdf,me
 
 | Platform | Status | How it runs | Example |
 |----------|--------|-------------|---------|
-| **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as `<include>` models — [`platforms/mujoco`](platforms/mujoco) |
+| **MuJoCo** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as `<include>` models, or skinned and animated — [`platforms/mujoco`](platforms/mujoco) |
 | **SAPIEN** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as URDF models — [`platforms/sapien`](platforms/sapien) |
 | **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a highway, ego brakes (OpenSCENARIO); animals in the catalog — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; animals as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
@@ -52,7 +52,7 @@ Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI
 |:---------:|:-----|
 | **Isaac Sim** | ![Animals marching in Isaac Sim](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/isaac_menagerie.gif) |
 | **CARLA** | ![Animals in CARLA](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/carla_menagerie.png) |
-| **MuJoCo** | ![Animals in MuJoCo](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/mujoco_menagerie.png) |
+| **MuJoCo** | ![Animals idling in MuJoCo](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/mujoco_menagerie.gif) |
 | **SAPIEN** | ![Animals in SAPIEN](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/sapien_menagerie.png) |
 | **esmini** | ![Deer crossing in esmini](https://raw.githubusercontent.com/danwahl/animasim/main/docs/images/esmini_deer.gif) |
 
@@ -67,7 +67,7 @@ The ten Ultimate Animated Animals share one skeleton and the rat and spider each
 | `glb` (interchange) | yes | **all** (native) |
 | Isaac Sim / USD | yes (UsdSkel) | **all** — one `SkelAnimation` prim per clip, CI-validated |
 | esmini (`.osgb`) | no (static scene-graph model) | n/a |
-| MuJoCo (mesh) | no (physics engine) | n/a |
+| MuJoCo (MJCF) | yes (`<skin>` on a mocap body per bone) | **all** — `get_mjcf(name, skinned=True)`, played by `animasim.mujoco.Animation` |
 | CARLA (`.fbx` prop) | no (static prop) | n/a |
 
 Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur scaled to each species' hair length ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).

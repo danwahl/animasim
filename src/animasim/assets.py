@@ -97,10 +97,13 @@ def get_usd(name: str) -> Path:
     return get_asset(name, "usd")
 
 
-def get_mjcf(name: str) -> Path:
-    """MJCF model for MuJoCo, beside its meshes. Its fur texture is shared by every animal
-    in ``textures/`` two levels up, so copy the whole asset tree, not one animal's folder."""
-    return get_asset(name, "mjcf")
+def get_mjcf(name: str, skinned: bool = False) -> Path:
+    """MJCF model for MuJoCo, beside its meshes: one rigid body, or with ``skinned`` the
+    animated model, posed by ``animasim.mujoco.Animation``. Its fur texture is shared by every
+    animal in ``textures/`` two levels up, so copy the whole asset tree, not one animal's
+    folder."""
+    path = get_asset(name, "mjcf")
+    return path.with_name(f"{path.stem}_skin.xml") if skinned else path
 
 
 def get_fbx(name: str) -> Path:
