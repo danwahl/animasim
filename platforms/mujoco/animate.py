@@ -4,7 +4,8 @@
 
 Each animal is its animated MJCF (``get_mjcf(animal, skinned=True)``): its mesh skinned to a
 mocap body per bone, posed each frame by ``animasim.mujoco.Animation``. An animal without the
-clip plays Idle. Needs ffmpeg.
+clip plays Idle. The animals start at different points in their loops (STAGGER), so they
+don't move in step. Needs ffmpeg.
 """
 
 from __future__ import annotations
@@ -31,6 +32,9 @@ from animasim import get_mjcf
 
 HERE = Path(__file__).resolve().parent
 FPS = 30
+# The i-th animal starts frac(i * STAGGER) of the way into its loop: the golden-ratio sequence
+# spreads the twelve starts evenly. 0 plays them in step.
+STAGGER = 0.618
 
 
 def _add_animal(root: ET.Element, animal: str) -> None:
@@ -65,6 +69,9 @@ def main(clip: str = "Walk", seconds: float = 4.0) -> Path:
     model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     data = mujoco.MjData(model)
     animations = {a: Animation(model, a) for a in places}
+    clips = {a: clip if clip in anim.clips else "Idle" for a, anim in animations.items()}
+    starts = {a: (i * STAGGER) % 1 * animations[a].loops[clips[a]]
+              for i, a in enumerate(animations)}
 
     cam = mujoco.MjvCamera()
     mujoco.mjv_defaultFreeCamera(model, cam)
@@ -100,9 +107,7 @@ def main(clip: str = "Walk", seconds: float = 4.0) -> Path:
     with mujoco.Renderer(model, height=IMG_H, width=IMG_W) as renderer:
         for k in range(int(seconds * FPS)):
             for animal, anim in animations.items():
-                anim.apply(
-                    data, clip if clip in anim.clips else "Idle", k / FPS, pos=places[animal]
-                )
+                anim.apply(data, clips[animal], starts[animal] + k / FPS, pos=places[animal])
             mujoco.mj_forward(model, data)
             renderer.update_scene(data, cam)
             ffmpeg.stdin.write(renderer.render().tobytes())
