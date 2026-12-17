@@ -53,6 +53,11 @@ _DTYPES = {
 _WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 
+def clip_name(animation: str) -> str:
+    """A clip's name without the armature prefixes Blender adds ("HorseArmature|Horse_Idle")."""
+    return animation.split("|")[-1].split("_", 1)[-1] if "|" in animation else animation
+
+
 def _accessor(gltf, index):
     acc = gltf.accessors[index]
     view = gltf.bufferViews[acc.bufferView]
@@ -170,7 +175,7 @@ class Skin:
                 channels.append(
                     (ch.target.node, ch.target.path, times, values, sampler.interpolation)
                 )
-            name = anim.name.split("|")[-1].split("_", 1)[-1] if "|" in anim.name else anim.name
+            name = clip_name(anim.name)
             if name in self.clips:
                 raise ValueError(f"{path}: two clips named {name}")
             self.clips[name] = channels

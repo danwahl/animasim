@@ -109,6 +109,90 @@ def _fixups() -> set[str]:
     return set(module.FIXUPS)
 
 
+# Clips where the source paws the ground with the front left hoof: the leg is still, then
+# swings at about 600 deg/s from one key to the next, faster than any other motion in the clip.
+PAW_SCRAPES = {
+    "alpaca": ("Idle", "Eating"),
+    "cow": ("Idle", "Eating"),
+    "deer": ("Idle", "Eating"),
+    "donkey": ("Idle", "Eating"),
+    "horse": ("Idle", "Eating"),
+    "stag": ("Idle",),
+}
+
+
+def _remove_paw_scrape(gltf, clip: str) -> None:
+    """Hold the front left leg still through the scrape in `clip`: between the still keys on
+    either side of it, each rotation and translation key of FrontShoulder.L, of IKFrontLeg.L
+    (the IK target, which carries the hoof) and of the bones under them becomes an
+    interpolation from one to the other. The scrape is where FrontLowerLeg.L turns fastest,
+    and spans the keys around that which turn more than half a degree. Rewrites the keys in
+    place in the binary blob."""
+    import numpy as np
+
+    from .hulls import _accessor, clip_name
+
+    nodes = gltf.nodes
+    leg, todo = set(), [i for i, n in enumerate(nodes) if n.name in ("FrontShoulder.L",
+                                                                      "IKFrontLeg.L")]
+    if len(todo) != 2:
+        raise ValueError(f"{clip}: no FrontShoulder.L and IKFrontLeg.L")
+    while todo:
+        i = todo.pop()
+        leg.add(i)
+        todo += nodes[i].children or []
+    anim = next(a for a in gltf.animations if clip_name(a.name) == clip)
+    channels = {
+        (nodes[c.target.node].name, c.target.path): anim.samplers[c.sampler]
+        for c in anim.channels
+        if c.target.node in leg and c.target.path in ("rotation", "translation")
+    }
+
+    lower = channels["FrontLowerLeg.L", "rotation"]
+    times = _accessor(gltf, lower.input)[:, 0]
+    q = _accessor(gltf, lower.output)
+    turn = np.degrees(2 * np.arccos(np.clip(np.abs(np.sum(q[1:] * q[:-1], axis=1)), 0, 1)))
+    if turn.max() < 10:
+        raise ValueError(f"{clip}: FrontLowerLeg.L turns at most {turn.max():.1f} deg a key, "
+                         "no paw scrape")
+    k0 = k1 = int(turn.argmax())
+    while k0 > 0 and turn[k0 - 1] > 0.5:
+        k0 -= 1
+    while k1 < len(turn) - 1 and turn[k1 + 1] > 0.5:
+        k1 += 1
+    k0, k1 = max(k0 - 1, 0), min(k1 + 2, len(times) - 1)
+
+    blob = bytearray(gltf.binary_blob())
+    for (name, path), sampler in channels.items():
+        keys = _accessor(gltf, sampler.output)
+        if np.all(keys == keys[0]):
+            continue
+        if not np.array_equal(_accessor(gltf, sampler.input)[:, 0], times):
+            raise ValueError(f"{clip}: {name} is keyed at other times than FrontLowerLeg.L")
+        if sum(s.output == sampler.output for a in gltf.animations for s in a.samplers) > 1:
+            raise ValueError(f"{clip}: {name}'s {path} keys are shared with another clip")
+        acc = gltf.accessors[sampler.output]
+        view = gltf.bufferViews[acc.bufferView]
+        if (sampler.interpolation or "LINEAR") != "LINEAR" or acc.sparse is not None:
+            raise ValueError(f"{clip}: {name}'s {path} keys are not linear and dense")
+        if acc.componentType != 5126 or view.byteStride not in (None, keys.shape[1] * 4):
+            raise ValueError(f"{clip}: {name}'s {path} keys are not packed float32")
+        a, b = keys[k0], keys[k1]
+        if path == "rotation" and np.dot(a, b) < 0:
+            keys[k1:] *= -1  # the same rotations, with no sign flip across the held keys
+            b = keys[k1]
+        u = ((times[k0 + 1:k1] - times[k0]) / (times[k1] - times[k0]))[:, None]
+        held = a + u * (b - a)
+        if path == "rotation":
+            held /= np.linalg.norm(held, axis=1, keepdims=True)
+        keys[k0 + 1:k1] = held
+        start = (view.byteOffset or 0) + (acc.byteOffset or 0)
+        blob[start:start + keys.size * 4] = keys.astype("<f4").tobytes()
+        if acc.min:
+            acc.min, acc.max = keys.min(axis=0).tolist(), keys.max(axis=0).tolist()
+    gltf.set_binary_blob(bytes(blob))
+
+
 def _to_glb(animal: Animal, src: Path, dst_glb: Path, scale: float, smooth: bool = True) -> None:
     """Package an animated source (.gltf or .glb) as a binary .glb. Multiplies the scene's
     root node scale by `scale` so the glb (and anything derived from it, like Isaac's USD)
@@ -118,7 +202,7 @@ def _to_glb(animal: Animal, src: Path, dst_glb: Path, scale: float, smooth: bool
     A glTF with a rigidly bone-parented mesh (the stag's antlers) is exported through
     Blender, which welds the mesh into the skin so the skeleton drives it, and so is an
     animal with a fixup (blender/fixups.py). The exported glb is then scaled here exactly
-    like every other animal's."""
+    like every other animal's. The paw scrapes in PAW_SCRAPES are removed."""
     import tempfile
 
     from pygltflib import GLTF2, BufferFormat
@@ -136,6 +220,9 @@ def _to_glb(animal: Animal, src: Path, dst_glb: Path, scale: float, smooth: bool
                 existing = node.scale or [1.0, 1.0, 1.0]
                 node.scale = [existing[i] * scale for i in range(3)]
         gltf.convert_buffers(BufferFormat.BINARYBLOB)
+        for clip in PAW_SCRAPES.get(animal.name, ()):
+            _remove_paw_scrape(gltf, clip)
+            _log(f"glb  : removed the paw scrape from {clip}")
         if smooth:
             _smooth_glb(gltf)
         gltf.save_binary(str(dst_glb))
