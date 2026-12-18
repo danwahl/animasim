@@ -12,6 +12,19 @@ VERSION="$(grep -m1 '^version' "$REPO/pyproject.toml" | cut -d'"' -f2)"
 IMPORT="$HERE/out/import/AnimaSim"
 [ -d "$IMPORT/Props" ] || { echo "no import tree: run platforms/carla/prep.sh first" >&2; exit 1; }
 
+# carla-pack init sets the pack's version once; keep an existing pack's in step.
+PACKDIR="$CARLA1/carla/Unreal/CarlaUnreal/Plugins/Packs/AnimaSim"
+if [ -f "$PACKDIR/carla-pack.json" ]; then
+  python3 - "$PACKDIR" "$VERSION" <<'PY'
+import json, re, sys
+d, v = sys.argv[1], sys.argv[2]
+m = json.load(open(f"{d}/carla-pack.json")); m["version"] = v
+json.dump(m, open(f"{d}/carla-pack.json", "w"), indent=2)
+u = open(f"{d}/AnimaSim.uplugin").read()
+open(f"{d}/AnimaSim.uplugin", "w").write(re.sub(r'"VersionName": "[^"]*"', f'"VersionName": "{v}"', u))
+PY
+fi
+
 # The editor job: every animal in the manifest, by its FBX in the import tree.
 mkdir -p "$HERE/out/pack"
 python3 - "$HERE/AnimaSim.json" "$HERE/out/pack/job.json" <<'PY'
