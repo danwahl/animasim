@@ -2,11 +2,11 @@
 
 Client script — same shape as spawn_deer.py, but composes the static.prop.<animal>
 blueprints into the menagerie layout that platforms/mujoco/menagerie.py renders.
-Anchor with --x/--y/--z (grid centre, in CARLA's world frame, metres) and rotate the
-whole grid with --yaw; each animal inherits the grid yaw so they face the same way.
+Anchor with --x/--y (grid centre, in CARLA's world frame, metres) and rotate the whole
+grid with --yaw; each animal inherits the grid yaw so they face the same way. Each animal
+stands on the ground below it unless --z gives a fixed height.
 
-    python spawn_menagerie.py --host 127.0.0.1 --port 2000 \
-        --x 0 --y 0 --z 0 --yaw 0
+    python spawn_menagerie.py --host 127.0.0.1 --port 2000 --x 0 --y 0 --yaw 0
 
 Requires a running CARLA server with the AnimaSim package imported (README.md).
 """
@@ -35,13 +35,20 @@ def _placements():
                 yield animal, x, row["y"]
 
 
+def ground_z(world, x: float, y: float) -> float:
+    """Height of the highest surface at (x, y); roads sit a few cm above z=0."""
+    hits = world.cast_ray(carla.Location(x=x, y=y, z=5), carla.Location(x=x, y=y, z=-5))
+    return max((h.location.z for h in hits), default=0.0)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Spawn the AnimaSim animals in CARLA.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2000)
     parser.add_argument("--x", type=float, default=0.0, help="grid centre X (m)")
     parser.add_argument("--y", type=float, default=0.0, help="grid centre Y (m)")
-    parser.add_argument("--z", type=float, default=0.0, help="ground height (m)")
+    parser.add_argument("--z", type=float,
+                        help="fixed height (m); default: the ground below each animal")
     parser.add_argument("--yaw", type=float, default=0.0,
                         help="grid yaw in degrees; rotates positions and each animal")
     args = parser.parse_args()
@@ -64,8 +71,10 @@ def main() -> None:
             continue
         rx = cos_y * dx - sin_y * dy
         ry = sin_y * dx + cos_y * dy
+        x, y = args.x + rx, args.y + ry
+        z = ground_z(world, x, y) if args.z is None else args.z
         transform = carla.Transform(
-            carla.Location(x=args.x + rx, y=args.y + ry, z=args.z),
+            carla.Location(x=x, y=y, z=z),
             carla.Rotation(yaw=args.yaw),
         )
         actor = world.spawn_actor(blueprint, transform)

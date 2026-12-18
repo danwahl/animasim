@@ -1,10 +1,11 @@
 # AnimaSim — CARLA
 
-Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`), packaged as a drop-in **standalone asset package** (`animasim-carla-0.4.1.tar.gz`, built for CARLA 0.9.16).
+Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`). CARLA can't ingest a new mesh at runtime: an FBX must be *cooked* into Unreal assets, so each CARLA line gets a cooked package that drops into a **prebuilt** CARLA with no build on the consumer's side:
 
-CARLA can't ingest a new mesh at runtime — an FBX must be *cooked* into an Unreal asset. The cooked package drops into a **prebuilt** CARLA with no build on the consumer's side.
-
-This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is mature (see *UE5 / 0.10* below).
+| CARLA | Engine | Package | Install |
+|-------|--------|---------|---------|
+| **1.0** | UE 5.8 | content pack `AnimaSim-<version>-carla-1.0-Linux.tar.gz` | `Tools/carla_pack.py install --server` |
+| **0.9.16** | UE 4.26 | standalone package `animasim-carla-0.4.1.tar.gz` | `ImportAssets.sh` |
 
 ## Files
 
@@ -12,10 +13,41 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 |------|---------|
 | `prep.sh` / `prep_fbx.py` | Bake the source FBX (or glTF, for packs without one) into a CARLA-ready static mesh and assemble the import package (needs Blender). |
 | `AnimaSim.json` | Package manifest: declares every prop for CARLA's cooker. |
-| `patch_carla_import.sh` | One-line patch to a CARLA source checkout's `Import.py` (needed before Phase 1; see below). |
-| `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full menagerie grid, once the package is imported. |
+| `pack.sh` / `ue5_import.py` | CARLA 1.0: import the FBXs into a content pack and cook it. |
+| `patch_carla_import.sh` | CARLA 0.9.16: one-line patch to a CARLA source checkout's `Import.py` (needed before Phase 1; see below). |
+| `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full menagerie grid, once the package is installed. |
+| `render_menagerie.py` | Client script: renders the README's CARLA still. |
 
-## The three phases
+## CARLA 1.0
+
+### Install and spawn
+
+In a CARLA 1.0 release (the `carlasim/carla:1.0` image, or the Linux package), with the pack from the release:
+
+```bash
+gh release download v0.7.0 -p 'AnimaSim-*-carla-1.0-Linux.tar.gz'
+python3 "$CARLA_ROOT/Tools/carla_pack.py" install --server "$CARLA_ROOT" AnimaSim-0.7.0-carla-1.0-Linux.tar.gz
+"$CARLA_ROOT/CarlaUnreal.sh" &                # start the server, then:
+python platforms/carla/spawn_menagerie.py --x -47.8 --y 20.4   # a Town10HD junction
+```
+
+The client needs the release's Python API (`PythonAPI/carla/dist/carla-1.0-*.whl`).
+
+### Build the pack
+
+Phase 0 below prepares the import tree. The cook needs a CARLA 1.0 source build in its dev container, following CARLA's [Linux build](https://carla.readthedocs.io/en/latest/build_linux_ue5/): the `1.0` branches of CARLA, its UE 5.8 fork and its content, the editor (`cmake --build Build --target carla-unreal-editor`) and `UnrealPak` (`make UnrealPak` in the engine), plus `CARLA_1.0_release-metadata.tar.gz` from CARLA's downloads, which the pack is cooked against. With those under one folder:
+
+```bash
+CARLA1=/path/with/carla+UnrealEngine5_carla bash platforms/carla/pack.sh
+```
+
+`ue5_import.py` imports each FBX as a static mesh and makes each of its materials an instance of CARLA's `M_SimpleMaster` with the same base colour. The importer's own materials derive from an Interchange material that a CARLA release doesn't ship; cooked into a pack, they don't draw. `pack.sh` then cooks the pack with CARLA's `carla-pack`.
+
+## CARLA 0.9.16
+
+This line uses the 0.9.x / UE 4.26 import pipeline, which cooks a standalone package.
+
+### The three phases
 
 | Phase | Who runs it | Needs |
 |-------|-------------|-------|
@@ -25,7 +57,7 @@ This targets the **0.9.x / UE 4.26** line, the version whose asset pipeline is m
 
 Phases 1–2 happen once and produce a release artifact; Phase 3 is all a downstream user ever does.
 
-### Phase 0 — prep the asset (no CARLA needed)
+#### Phase 0 — prep the asset (no CARLA needed)
 
 ```bash
 BLENDER=/path/to/blender bash platforms/carla/prep.sh             # every animal
@@ -34,7 +66,7 @@ BLENDER=/path/to/blender bash platforms/carla/prep.sh deer wolf   # specific ani
 
 Bakes `assets/generated/fbx/<animal>.fbx` (real-world scale, Z-up, origin at the feet, materials preserved, skeleton dropped, so a static mesh) and assembles the import tree at `platforms/carla/out/import/AnimaSim/`. The import tree's FBXs are textured: UE's FBX import sets material inputs other than base colour only from a texture, so each material gets a flat roughness texture to stay matte, and each furred material a baked colour texture ([docs/fur.md](../../docs/fur.md)). The colour textures are too large to commit, so the committed FBXs stay untextured. All sources are vendored, so this runs offline in seconds.
 
-### Phase 1 — build a CARLA cooker
+#### Phase 1 — build a CARLA cooker
 
 Get UE 4.26 access (a [GitHub account linked to Epic](https://www.unrealengine.com/en-US/ue4-on-github)), then either build from source ([build_linux](https://carla.readthedocs.io/en/latest/build_linux/)) or build the Docker images ([build_docker_unreal](https://carla.readthedocs.io/en/latest/build_docker_unreal/)). The Docker route is preferred here — it keeps the engine off the host (project convention) and gives a clean headless cook in Phase 2.
 
@@ -44,7 +76,7 @@ Before building, apply our one-line patch to the CARLA checkout's `Util/BuildToo
 bash platforms/carla/patch_carla_import.sh /path/to/carla
 ```
 
-### Phase 2 — cook the standalone package
+#### Phase 2 — cook the standalone package
 
 With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assembled import tree:
 
@@ -62,7 +94,7 @@ cp /path/to/dist/AnimaSim*.tar.gz animasim-carla-0.4.1.tar.gz
 gh release upload v0.4.1 animasim-carla-0.4.1.tar.gz
 ```
 
-### Phase 3 — consume in a prebuilt CARLA
+#### Phase 3 — consume in a prebuilt CARLA
 
 No build, no Epic account — just a stock CARLA (e.g. the public `carlasim/carla:0.9.16` image or a release package). Download the cooked package from the release, then import it:
 
@@ -76,7 +108,8 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- All animals are **static** props: they carry no skeletal animation (CARLA animation is on the roadmap below). They spawn standing on the ground; set `--yaw` to face them.
+- All animals are **static** props: they carry no skeletal animation (CARLA animation is on the roadmap below). Their origin is at the feet and they face the same way in both packages; set `--yaw` to turn them. Roads sit a few cm above z=0, so `spawn_menagerie.py` stands each animal on the surface below it; at z=0 the spider would be buried.
+- CARLA 1.0's RGB camera defaults to the `AutomotiveHDR` post-process profile, which imitates a car camera. `render_menagerie.py` uses `Cinematic`, as CARLA's docs advise for overview shots.
 - The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation — CARLA has no animal class, so this is the closest fit.
 
 ## Animation roadmap
@@ -85,10 +118,6 @@ CARLA's Python API only exposes skeletal animation through `walker.pedestrian.*`
 
 - **Tier 2 — `walker.pedestrian.deer` variant.** Content-only (no engine fork): author a UE Blueprint that derives from CARLA's walker `Character`, swap in our SkeletalMesh + a quadruped AnimBP driven by movement speed. Buys spawn + `WalkerControl(direction, speed)` + likely the AI nav-mesh controller. Semantic-seg class is wrong (tagged Pedestrian).
 - **Tier 3 — `walker.animal.deer` family.** New actor class, AI controller, semantic tag, Python binding in CARLA's C++ side. Full parity with pedestrians including correct perception labels. CARLA fork + upstream PR.
-
-## UE5 / 0.10 (future work)
-
-CARLA 0.10 (UE 5.5) has a nicer renderer but its scriptable import is disabled — `make import` is gone in the CMake migration ([#8601](https://github.com/carla-simulator/carla/issues/8601)), and prop authoring is currently an in-editor drag-and-drop, with no standalone-package cook confirmed. So 0.10 can't yet produce the drop-in deliverable above. Two follow-ups: validate the editor import path on 0.10, and watch for the cook pipeline returning so the same `AnimaSim` package can target UE5.
 
 ## Reusing the OpenSCENARIO scene
 

@@ -16,7 +16,7 @@ model = mujoco.MjModel.from_xml_path(str(get_mjcf("deer")))   # MuJoCo
 # get_osgb("deer") -> esmini        get_glb("deer") -> Blender/glTF
 ```
 
-From the shell: `animasim path deer -f usd`. The CARLA cooked package is distributed
+From the shell: `animasim path deer -f usd`. The CARLA cooked packages are distributed
 separately as a release asset (see [`platforms/carla`](platforms/carla)).
 
 ## Quickstart (from source)
@@ -42,7 +42,7 @@ uv run animasim convert deer        # -> assets/generated/{glb,osgb,mjcf,urdf,me
 | **SAPIEN** | ✅ verified (runs + renders) | uv (Python lib) | deer on a ground plane; animals as URDF models — [`platforms/sapien`](platforms/sapien) |
 | **esmini** | ✅ verified (headless run + offscreen recording) | esmini container | deer crosses a highway, ego brakes (OpenSCENARIO); animals in the catalog — [`platforms/esmini`](platforms/esmini) |
 | **Isaac Sim** | ✅ verified (GPU: convert + spawn + pilot) | Isaac Sim container (NGC) | spawn + pilot the deer; animals as UsdSkel — [`platforms/isaacsim`](platforms/isaacsim) |
-| **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn) | prebuilt CARLA container | animals as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
+| **CARLA** | ✅ verified (GPU: drop-in cooked package + spawn, 1.0 and 0.9.16) | prebuilt CARLA container | animals as `static.prop.<animal>` — [`platforms/carla`](platforms/carla) |
 
 Sim **engines run in Docker** (esmini, Isaac, CARLA); Python (the `animasim` CLI, validators, MuJoCo, SAPIEN) runs in the **uv** environment.
 
