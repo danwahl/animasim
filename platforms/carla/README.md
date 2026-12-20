@@ -1,6 +1,6 @@
 # AnimaSim — CARLA
 
-Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`). CARLA can't ingest a new mesh at runtime: an FBX must be *cooked* into Unreal assets, so each CARLA line gets a cooked package that drops into a **prebuilt** CARLA with no build on the consumer's side:
+Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.deer`) and, in CARLA 1.0, as animated **walkers** (`walker.pedestrian.<animal>`). CARLA can't ingest a new mesh at runtime: an FBX must be *cooked* into Unreal assets, so each CARLA line gets a cooked package that drops into a **prebuilt** CARLA with no build on the consumer's side:
 
 | CARLA | Engine | Package | Install |
 |-------|--------|---------|---------|
@@ -11,11 +11,12 @@ Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.dee
 
 | File | Purpose |
 |------|---------|
-| `prep.sh` / `prep_fbx.py` | Bake the source FBX (or glTF, for packs without one) into a CARLA-ready static mesh and assemble the import package (needs Blender). |
+| `prep.sh` / `prep_fbx.py` | Bake the source FBX (or glTF, for packs without one) into a CARLA-ready static mesh and a skinned mesh with every clip, and assemble the import package (needs Blender). |
 | `AnimaSim.json` | Package manifest: declares every prop for CARLA's cooker. |
-| `pack.sh` / `ue5_import.py` | CARLA 1.0: import the FBXs into a content pack and cook it. |
+| `pack.sh` / `ue5_import.py` | CARLA 1.0: import the FBXs into a content pack as props and walkers, and cook it. |
 | `patch_carla_import.sh` | CARLA 0.9.16: one-line patch to a CARLA source checkout's `Import.py` (needed before Phase 1; see below). |
 | `spawn_deer.py` / `spawn_menagerie.py` | Client scripts: spawn `static.prop.deer`, or the full menagerie grid, once the package is installed. |
+| `cross_road.py` | Client script (CARLA 1.0): an animal walks or runs across the road, after a delay or once a vehicle is near. |
 | `render_menagerie.py` | Client script: renders the README's CARLA still. |
 
 ## CARLA 1.0
@@ -33,6 +34,14 @@ python platforms/carla/spawn_menagerie.py --x -47.8 --y 20.4   # a Town10HD junc
 
 The client needs the release's Python API (`PythonAPI/carla/dist/carla-1.0-*.whl`).
 
+Each animal is also a walker, driven like a pedestrian: `WalkerControl(direction, speed)`, or CARLA's AI walker controller. Its `speed` attribute recommends 0, its walk and its run (gallop) speed:
+
+```bash
+python platforms/carla/cross_road.py --animal deer --x -47.8 --y 20.4 --gait run --trigger 30
+```
+
+A walker's animation blueprint crossfades Idle, Walk and Gallop (Run for the rat; the spider only walks) by ground speed, and advances each gait at speed / its gait speed from `animasim.hulls`, as in Isaac Sim, so planted feet stay put. Collision is CARLA's pedestrian setup: an upright capsule spanning half the body's length, and `sensor.other.collision` reports a car's hit. The ragdoll CARLA switches to on that hit does not work yet: the animal vanishes. Semantic segmentation labels walkers `Pedestrian`; CARLA has no animal class.
+
 ### Build the pack
 
 Phase 0 below prepares the import tree. The cook needs a CARLA 1.0 source build in its dev container, following CARLA's [Linux build](https://carla.readthedocs.io/en/latest/build_linux_ue5/): the `1.0` branches of CARLA, its UE 5.8 fork and its content, the editor (`cmake --build Build --target carla-unreal-editor`) and `UnrealPak` (`make UnrealPak` in the engine), plus `CARLA_1.0_release-metadata.tar.gz` from CARLA's downloads, which the pack is cooked against. With those under one folder:
@@ -41,7 +50,7 @@ Phase 0 below prepares the import tree. The cook needs a CARLA 1.0 source build 
 CARLA1=/path/with/carla+UnrealEngine5_carla bash platforms/carla/pack.sh
 ```
 
-`ue5_import.py` imports each FBX as a static mesh and makes each of its materials an instance of CARLA's `M_SimpleMaster` with the same base colour. The importer's own materials derive from an Interchange material that a CARLA release doesn't ship; cooked into a pack, they don't draw. `pack.sh` then cooks the pack with CARLA's `carla-pack`.
+`ue5_import.py` imports each prop FBX as a static mesh and each walker FBX as a skeletal mesh with its clips, an animation blueprint and a child of CARLA's `BP_Walker`. It makes each of their materials an instance of CARLA's `M_SimpleMaster` with the same base colour. The importer's own materials derive from an Interchange material that a CARLA release doesn't ship; cooked into a pack, they don't draw. `pack.sh` then cooks the pack with CARLA's `carla-pack`.
 
 ## CARLA 0.9.16
 
@@ -108,15 +117,15 @@ python platforms/carla/spawn_deer.py --host 127.0.0.1 --port 2000
 
 ## Asset notes
 
-- All animals are **static** props: they carry no skeletal animation (CARLA animation is on the roadmap below). Their origin is at the feet and they face the same way in both packages; set `--yaw` to turn them. Roads sit a few cm above z=0, so `spawn_menagerie.py` stands each animal on the surface below it; at z=0 the spider would be buried.
+- Props are **static**: they carry no skeletal animation. In CARLA 1.0 the walkers animate (above). Their origin is at the feet and they face the same way in both packages; set `--yaw` to turn them. Roads sit a few cm above z=0, so `spawn_menagerie.py` stands each animal on the surface below it; at z=0 the spider would be buried.
 - CARLA 1.0's RGB camera defaults to the `AutomotiveHDR` post-process profile, which imitates a car camera. `render_menagerie.py` uses `Cinematic`, as CARLA's docs advise for overview shots.
 - The manifest tags every animal `Dynamic` (a movable object) for semantic segmentation — CARLA has no animal class, so this is the closest fit.
 
 ## Animation roadmap
 
-CARLA's Python API only exposes skeletal animation through `walker.pedestrian.*`, which is biped-only. Two follow-up tiers from here:
+CARLA's Python API only exposes skeletal animation through `walker.pedestrian.*`, built for people. Two tiers:
 
-- **Tier 2 — `walker.pedestrian.deer` variant.** Content-only (no engine fork): author a UE Blueprint that derives from CARLA's walker `Character`, swap in our SkeletalMesh + a quadruped AnimBP driven by movement speed. Buys spawn + `WalkerControl(direction, speed)` + likely the AI nav-mesh controller. Semantic-seg class is wrong (tagged Pedestrian).
+- **Tier 2 — `walker.pedestrian.<animal>`.** Done for CARLA 1.0 (above): content only, no engine fork. The semantic class is Pedestrian, and the capsule is upright.
 - **Tier 3 — `walker.animal.deer` family.** New actor class, AI controller, semantic tag, Python binding in CARLA's C++ side. Full parity with pedestrians including correct perception labels. CARLA fork + upstream PR.
 
 ## Reusing the OpenSCENARIO scene

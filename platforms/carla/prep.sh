@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bake CARLA-ready static-prop FBXs and assemble the standalone import package that
+# Bake CARLA-ready static-prop and skinned walker FBXs and assemble the standalone import package that
 # CARLA's cooker consumes. This is the only step that needs Blender; point $BLENDER at
 # it if it isn't on PATH (e.g. BLENDER=~/Downloads/blender-5.1.1-linux-x64/blender).
 #
@@ -69,7 +69,11 @@ for animal in "${SELECTED[@]}"; do
     "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
         --src "$src" --dst "$fbx" --animal "$animal" --textured-dst "$PKG/Props/$stem/SM_$stem.fbx" \
         --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
-    echo "  $animal -> Props/$stem/SM_$stem.fbx (h=${height}m)"
+    mkdir -p "$PKG/Walkers/$stem"
+    "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
+        --src "$src" --animal "$animal" --skinned --textured-dst "$PKG/Walkers/$stem/SK_$stem.fbx" \
+        --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
+    echo "  $animal -> Props/$stem/SM_$stem.fbx, Walkers/$stem/SK_$stem.fbx (h=${height}m)"
 done
 
 cp "$HERE/AnimaSim.json" "$PKG/AnimaSim.json"

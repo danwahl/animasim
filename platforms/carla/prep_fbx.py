@@ -35,13 +35,17 @@ from rig import weld_bone_parented_meshes  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument("--src", required=True)
-parser.add_argument("--dst", required=True)
+parser.add_argument("--dst", help="the untextured static FBX (not with --skinned)")
 parser.add_argument("--animal", required=True, help="registry name, for fixups.apply")
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
 parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
 parser.add_argument("--textured-dst", required=True,
                     help="the FBX for CARLA's import; its textures go beside it")
+parser.add_argument("--skinned", action="store_true",
+                    help="keep the skeleton and every clip, for a CARLA walker; writes --textured-dst only")
 args = parser.parse_args(argv)
+if not args.skinned and not args.dst:
+    parser.error("--dst is required without --skinned")
 fur = json.loads(args.fur) if args.fur else None
 
 
@@ -75,9 +79,15 @@ weld_bone_parented_meshes()
 for o in [o for o in bpy.data.objects if o.type == "MESH" and not o.visible_get()]:
     bpy.data.objects.remove(o, do_unlink=True)
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None) if args.skinned else None
+if arm:
+    # Pose the rig at rest while the mesh is prepared and measured.
+    arm.data.pose_position = "REST"
+    bpy.context.view_layer.update()
 bpy.ops.object.select_all(action="DESELECT")
 for m in meshes:
-    m.modifiers.clear()
+    if not args.skinned:
+        m.modifiers.clear()
     world = m.matrix_world.copy()
     m.parent = None
     m.matrix_world = world
@@ -88,7 +98,7 @@ if len(meshes) > 1:
     bpy.ops.object.join()
 mesh = bpy.context.view_layer.objects.active
 for obj in list(bpy.data.objects):
-    if obj.type == "ARMATURE":
+    if obj.type == "ARMATURE" and obj is not arm:
         bpy.data.objects.remove(obj, do_unlink=True)
 
 # Weld the source's per-face vertices and shade smooth, keeping edges sharper than CREASE_DEG
@@ -122,21 +132,69 @@ remaining = [m.name for m in bpy.data.materials if any(s in m.name.lower() for s
 if remaining:
     raise SystemExit(f"materials still triggering CARLA's substring filter: {remaining}")
 
-# Scale to real-world height, then apply so the size lives in the mesh data (no factor left).
-lo, hi = mesh_bbox(mesh)
-mesh.scale = [args.height / (hi[2] - lo[2])] * 3
-bpy.ops.object.select_all(action="DESELECT")
-mesh.select_set(True)
-bpy.context.view_layer.objects.active = mesh
-bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+def fcurves(action):
+    """Every F-curve of an action, slotted (Blender 4.4+) or else legacy."""
+    layers = getattr(action, "layers", ())
+    if not layers:
+        yield from getattr(action, "fcurves", ())
+    for layer in layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                yield from bag.fcurves
 
-# Origin to bottom-center (the feet), then to the world origin: spawning at z=0 stands it
-# on the ground.
-lo, hi = mesh_bbox(mesh)
-bpy.context.scene.cursor.location = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2])
-bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-mesh.location = (0, 0, 0)
-bpy.context.view_layer.update()
+
+def bake_rig():
+    """Scale the rig to --height with its feet at z = 0 and apply the armature's transform, so
+    the skeleton exports at unit scale: an importer that drops the armature's own scale (UE's
+    Interchange glTF does) then still gets a reference pose at true size. Bone location keys
+    are in bone space, so a uniform scale multiplies them; rotations need nothing."""
+    lo, hi = mesh_bbox(mesh)
+    k = mathutils.Matrix.Diagonal((*[args.height / (hi[2] - lo[2])] * 3, 1.0))
+    arm_world, mesh_world = arm.matrix_world.copy(), mesh.matrix_world.copy()
+    arm.parent = None
+    arm.matrix_world = k @ arm_world
+    mesh.parent = None
+    mesh.matrix_world = k @ mesh_world
+    bpy.context.view_layer.update()
+    s = arm.matrix_world.to_scale()[0]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in (arm, mesh):
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    for action in bpy.data.actions:
+        for fc in fcurves(action):
+            if fc.data_path.startswith("pose.bones") and fc.data_path.endswith(".location"):
+                for kp in fc.keyframe_points:
+                    for co in (kp.co, kp.handle_left, kp.handle_right):
+                        co[1] *= s
+    lo, _ = mesh_bbox(mesh)
+    for o in (arm, mesh):
+        o.location.z -= lo[2]
+    bpy.context.view_layer.update()
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+    mesh.parent = arm
+    arm.data.pose_position = "POSE"
+
+
+if arm:
+    bake_rig()
+else:
+    # Scale to real-world height, then apply so the size lives in the mesh data (no factor left).
+    lo, hi = mesh_bbox(mesh)
+    mesh.scale = [args.height / (hi[2] - lo[2])] * 3
+    bpy.ops.object.select_all(action="DESELECT")
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active = mesh
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+    # Origin to bottom-center (the feet), then to the world origin: spawning at z=0 stands it
+    # on the ground.
+    lo, hi = mesh_bbox(mesh)
+    bpy.context.scene.cursor.location = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2])
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    mesh.location = (0, 0, 0)
+    bpy.context.view_layer.update()
 
 
 def bake_fur():
@@ -203,6 +261,26 @@ def matte():
 
 def export(dst):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if arm:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in (arm, mesh):
+            o.select_set(True)
+        bpy.ops.export_scene.fbx(
+            filepath=dst,
+            use_selection=True,
+            object_types={"ARMATURE", "MESH"},
+            apply_unit_scale=True,
+            apply_scale_options="FBX_SCALE_ALL",
+            axis_forward="-Y",
+            axis_up="Z",
+            add_leaf_bones=False,
+            bake_anim=True,
+            bake_anim_use_all_actions=True,
+            bake_anim_use_nla_strips=False,
+            mesh_smooth_type="FACE",
+            path_mode="STRIP",
+        )
+        return
     bpy.ops.export_scene.fbx(
         filepath=dst,
         use_selection=True,
@@ -218,10 +296,11 @@ def export(dst):
 
 
 ROUGHNESS = 0.9  # animasim.shading.ROUGHNESS
-stem = os.path.splitext(os.path.basename(args.dst))[0]
+stem = os.path.splitext(os.path.basename(args.dst or args.textured_dst))[0]
 tex_dir = os.path.dirname(args.textured_dst)
 os.makedirs(tex_dir, exist_ok=True)
-export(args.dst)
+if not args.skinned:
+    export(args.dst)
 matte()
 if fur:
     bake_fur()

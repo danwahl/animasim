@@ -2,7 +2,8 @@
 each animal's FBX into the AnimaSim content pack and writes what it imported, with
 the measured size, to a JSON file (print() does not reach the commandlet's output).
 
-The job file (CARLA_PACK_JOB) lists {"name", "fbx"} per animal and a "result" path.
+The job file (CARLA_PACK_JOB) lists {"name", "fbx"} per prop, the walkers (below) and a
+"result" path.
 Meshes go to /AnimaSim/Static/Dynamic/<name>/: the folder after Static is the
 semantic label, and CARLA has no animal class, so Dynamic as in the 0.9 package.
 
@@ -10,6 +11,12 @@ The FBX importer makes each material an instance of an Interchange material that
 CARLA release does not ship: cooked into a pack, its shaders are not the release's and
 the mesh does not draw. Each instance is reparented to CARLA's M_SimpleMaster with the
 diffuse texture, or white tinted to the diffuse colour, so it uses the release's shaders.
+
+Each walker ({"name", "fbx", "clips": [[clip, speed m/s], ...], "capsule": [radius, half
+height] m}) is a skeletal mesh in /AnimaSim/Walkers/<name>/ with a child of CARLA's BP_Walker,
+so CARLA lists it as walker.pedestrian.<name> and drives it like a pedestrian. Its animation
+blueprint crossfades the clips by ground speed, the first (Idle) at 0, and advances each
+moving clip at speed / its gait speed, which keeps the planted feet still as in Isaac Sim.
 """
 
 import json
@@ -19,6 +26,7 @@ import traceback
 import unreal
 
 MASTER = "/Game/Carla/Static/GenericMaterials/000_Masters/M_SimpleMaster.M_SimpleMaster"
+WALKER = "/Game/Carla/Blueprints/Walkers/BP_Walker"
 SIZES = ((0.5, "Tiny"), (2.0, "Small"), (8.0, "Medium"), (float("inf"), "Big"))
 
 
@@ -98,15 +106,155 @@ def import_one(prop):
     return {"name": prop["name"], "meshes": meshes}
 
 
+def skeletal_options():
+    ui = unreal.FbxImportUI()
+    for k, v in (("import_mesh", True), ("import_as_skeletal", True), ("import_animations", True),
+                 ("create_physics_asset", True), ("import_materials", True), ("import_textures", True),
+                 ("mesh_type_to_import", unreal.FBXImportType.FBXIT_SKELETAL_MESH)):
+        ui.set_editor_property(k, v)
+    return ui
+
+
+def link(a, b):
+    if not unreal.BlueprintGraphPinLibrary.try_create_connection(a, b):
+        raise RuntimeError(f"cannot link {a.get_pin_name()} to {b.get_pin_name()}")
+
+
+def anim_blueprint(dest, skeleton, clips):
+    """An AnimBlueprint (parent WalkerAnim, which CARLA's bone control expects) over
+    [(AnimSequence, gait speed m/s)], the first at rest. Speed is the pawn's horizontal speed in cm/s.
+    A blend space would be the usual tool, but one built from Python plays nothing once cooked."""
+    bel, pin = unreal.BlueprintEditorLibrary, unreal.BlueprintEditorLibrary.find_input_pin
+    out = unreal.BlueprintEditorLibrary.find_output_pin
+    f = unreal.AnimBlueprintFactory()
+    f.set_editor_property("target_skeleton", skeleton)
+    f.set_editor_property("parent_class", unreal.WalkerAnim)
+    abp = unreal.AssetToolsHelpers.get_asset_tools().create_asset("ABP_Walker", dest, unreal.AnimBlueprint, f)
+    # Speed, and T<i> per moving clip; compiling once, as recompiling mid-build crashes the editor
+    for var in ["Speed"] + [f"T{i}" for i in range(1, len(clips))]:
+        bel.add_member_variable(abp, var, bel.get_basic_type_by_name("real"))
+    bel.compile_blueprint(abp)
+    ev = unreal.BlueprintGraphEditor.get_graph_editor(bel.find_event_graph(abp))
+    pawn = ev.add_call_function_node("/Script/Engine.AnimInstance:TryGetPawnOwner")
+    vel = ev.add_call_function_node("/Script/Engine.Actor:GetVelocity")
+    size = ev.add_call_function_node("/Script/Engine.KismetMathLibrary:VSizeXY")
+    setv = ev.add_set_member_variable_node("Speed")
+    link(bel.find_then_pin(ev.find_event_node("BlueprintUpdateAnimation")), bel.find_execute_pin(setv))
+    link(out(pawn, "ReturnValue"), pin(vel, "self"))
+    link(out(vel, "ReturnValue"), pin(size, "A"))
+    link(out(size, "ReturnValue"), pin(setv, "Speed"))
+
+    # Each moving clip's time advances at speed / its gait speed, wrapping at its length:
+    # T += dt * Speed / gait, then T %= length.
+    then = bel.find_then_pin(setv)
+    dt = out(ev.find_event_node("BlueprintUpdateAnimation"), "DeltaTimeX")
+    math = "/Script/Engine.KismetMathLibrary:"
+    for i, (seq, v) in enumerate(clips[1:], 1):
+        var = f"T{i}"
+        mul = ev.add_call_function_node(math + "Multiply_DoubleDouble")
+        div = ev.add_call_function_node(math + "Divide_DoubleDouble")
+        add = ev.add_call_function_node(math + "Add_DoubleDouble")
+        mod = ev.add_call_function_node(math + "Percent_FloatFloat")
+        sett = ev.add_set_member_variable_node(var)
+        link(dt, pin(mul, "A"))
+        link(out(ev.add_get_member_variable_node("Speed"), "Speed"), pin(mul, "B"))
+        link(out(mul, "ReturnValue"), pin(div, "A"))
+        unreal.BlueprintGraphPinLibrary.set_pin_value(pin(div, "B"), str(v * 100))
+        link(out(div, "ReturnValue"), pin(add, "A"))
+        link(out(ev.add_get_member_variable_node(var), var), pin(add, "B"))
+        link(out(add, "ReturnValue"), pin(mod, "A"))
+        unreal.BlueprintGraphPinLibrary.set_pin_value(pin(mod, "B"), str(seq.get_play_length()))
+        link(out(mod, "ReturnValue"), pin(sett, var))
+        link(then, bel.find_execute_pin(sett))
+        then = bel.find_then_pin(sett)
+
+    ag = unreal.BlueprintGraphEditor.get_graph_editor(abp.get_animation_graphs()[0])
+    speed = lambda: out(ag.add_get_member_variable_node("Speed"), "Speed")  # noqa: E731
+    players = []
+    for i, (seq, v) in enumerate(clips):
+        kind = "Evaluate" if v > 0 else "Play"
+        node = ag.create_node_from_name(f"Animation|Sequences|{kind}'{seq.get_name()}'", unreal.Vector2D(-900, 250 * i), [])
+        if v > 0:
+            link(out(ag.add_get_member_variable_node(f"T{i}"), f"T{i}"), pin(node, "ExplicitTime"))
+        players.append(node)
+    pose = out(players[0], "Pose")
+    for (_, lo), (_, hi), node in zip(clips, clips[1:], players[1:]):
+        blend = ag.create_node_from_name("Animation|Blends|TwoWayBlend", unreal.Vector2D(-300, 0), [])
+        alpha = ag.create_node_from_name("Math|Float|MapRangeClamped", unreal.Vector2D(-600, -300), [])
+        link(speed(), pin(alpha, "Value"))
+        for name, value in (("InRangeA", lo * 100), ("InRangeB", hi * 100), ("OutRangeA", 0), ("OutRangeB", 1)):
+            unreal.BlueprintGraphPinLibrary.set_pin_value(pin(alpha, name), str(value))
+        link(out(alpha, "ReturnValue"), pin(blend, "Alpha"))
+        link(pose, pin(blend, "A"))
+        link(out(node, "Pose"), pin(blend, "B"))
+        pose = out(blend, "Pose")
+    link(pose, pin(abp.get_nodes_of_class(unreal.AnimGraphNode_Root)[0], "Result"))
+    bel.compile_blueprint(abp)
+    bad = [str(n.get_name()) for g in (ev, ag) for n in g.list_nodes_with_errors()]
+    if bad:
+        raise RuntimeError(f"ABP_Walker: nodes with errors {bad}")
+    unreal.EditorAssetLibrary.save_loaded_asset(abp)
+    return abp
+
+
+def import_walker(walker):
+    eal, bel = unreal.EditorAssetLibrary, unreal.BlueprintEditorLibrary
+    dest = f"/AnimaSim/Walkers/{walker['name']}"
+    if eal.does_directory_exist(dest):
+        eal.delete_directory(dest)
+    task = unreal.AssetImportTask()
+    for k, v in (("filename", walker["fbx"]), ("destination_path", dest), ("automated", True),
+                 ("save", True), ("replace_existing", True), ("options", skeletal_options())):
+        task.set_editor_property(k, v)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    master = unreal.load_asset(MASTER)
+    mesh, seqs = None, {}
+    for path in eal.list_assets(dest, recursive=True, include_folder=False):
+        asset = unreal.load_asset(path)
+        if isinstance(asset, unreal.MaterialInstanceConstant):
+            reparent(asset, master)
+        elif isinstance(asset, unreal.SkeletalMesh):
+            mesh = asset
+        elif isinstance(asset, unreal.AnimSequence):
+            seqs[str(asset.get_name())] = asset
+    clips = []
+    for clip, v in walker["clips"]:
+        (seq,) = [a for n, a in seqs.items() if n.endswith("_" + clip)]
+        clips.append((seq, v))
+    abp = anim_blueprint(dest, mesh.get_editor_property("skeleton"), clips)
+
+    bp = bel.create_blueprint_asset_with_parent(f"{dest}/BP_{walker['name']}", eal.load_blueprint_class(WALKER))
+    bel.compile_blueprint(bp)
+    cdo = unreal.get_default_object(bp.generated_class())
+    radius, half = (100 * x for x in walker["capsule"])
+    cdo.get_editor_property("capsule_component").set_capsule_size(radius, half)
+    skin = cdo.get_editor_property("mesh")
+    skin.set_skeletal_mesh_asset(mesh)
+    skin.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_BLUEPRINT)
+    skin.set_editor_property("anim_class", abp.generated_class())
+    skin.set_editor_property("relative_location", unreal.Vector(0, 0, -half))
+    skin.set_editor_property("relative_rotation", unreal.Rotator(roll=0, pitch=0, yaw=walker.get("yaw", -90)))
+    bel.compile_blueprint(bp)
+    eal.save_loaded_asset(bp)
+    e = mesh.get_bounds().box_extent
+    return {"name": walker["name"], "class": str(bp.generated_class().get_path_name()),
+            "clips": [str(s.get_name()) for s, _ in clips], "dims_m": [round(2 * v / 100.0, 3) for v in (e.x, e.y, e.z)]}
+
+
 def main():
     job = json.load(open(os.environ["CARLA_PACK_JOB"]))
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/AnimaSim"], True)
-    result = {"engine": str(unreal.SystemLibrary.get_engine_version()), "props": [], "errors": []}
+    result = {"engine": str(unreal.SystemLibrary.get_engine_version()), "props": [], "walkers": [], "errors": []}
     for prop in job["props"]:
         try:
             result["props"].append(import_one(prop))
         except Exception:
             result["errors"].append({"name": prop["name"], "traceback": traceback.format_exc()})
+    for walker in job.get("walkers", []):
+        try:
+            result["walkers"].append(import_walker(walker))
+        except Exception:
+            result["errors"].append({"name": walker["name"], "traceback": traceback.format_exc()})
     with open(job["result"], "w") as f:
         json.dump(result, f, indent=2)
     if result["errors"]:

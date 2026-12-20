@@ -25,14 +25,31 @@ open(f"{d}/AnimaSim.uplugin", "w").write(re.sub(r'"VersionName": "[^"]*"', f'"Ve
 PY
 fi
 
-# The editor job: every animal in the manifest, by its FBX in the import tree.
+# The editor job: every animal in the manifest, by its FBX in the import tree, as a prop and
+# as a walker. A walker's clips are Idle and its gaits, each with the body speed that keeps its
+# planted feet still (animasim.hulls); its capsule spans half the body's length, as CARLA's
+# walkers stand upright.
 mkdir -p "$HERE/out/pack"
-python3 - "$HERE/AnimaSim.json" "$HERE/out/pack/job.json" <<'PY'
+uv run --directory "$REPO" python - "$HERE/AnimaSim.json" "$HERE/out/pack/job.json" <<'PY'
 import json, sys
+import numpy as np
+from animasim import hulls
+from animasim.config import REGISTRY
+IMPORT = "/workspaces/animasim/platforms/carla/out/import/AnimaSim/"
 props = json.load(open(sys.argv[1]))["props"]
+walkers = []
+for a in REGISTRY.values():
+    h = hulls.load(a.name)
+    gaits = sorted((g["speed"], c) for c, g in h["gaits"].items())
+    w, l, _ = np.ptp(hulls.standing(h["clips"]["Walk"]["clip"]), axis=0)
+    r = max(w / 2, l / 4)
+    walkers.append({"name": a.source_stem, "id": a.name,
+                    "fbx": f"{IMPORT}Walkers/{a.source_stem}/SK_{a.source_stem}.fbx",
+                    "clips": [["Idle", 0]] + [[c, round(v, 4)] for v, c in gaits],
+                    "capsule": [round(r, 4), round(max(a.real_height_m / 2, r), 4)]})
 job = {"result": "/workspaces/animasim/platforms/carla/out/pack/imported.json",
-       "props": [{"name": p["name"], "fbx": "/workspaces/animasim/platforms/carla/out/import/AnimaSim/"
-                  + p["source"].removeprefix("./")} for p in props]}
+       "props": [{"name": p["name"], "fbx": IMPORT + p["source"].removeprefix("./")} for p in props],
+       "walkers": walkers}
 json.dump(job, open(sys.argv[2], "w"), indent=2)
 PY
 
@@ -48,7 +65,7 @@ set -euo pipefail
 PACK=Util/ContentPacks/carla-pack
 PLUGIN=Unreal/CarlaUnreal/Plugins/Packs/AnimaSim/AnimaSim.uplugin
 [ -f \$PLUGIN ] || \$PACK init AnimaSim --pack-version $VERSION \
-  --description 'AnimaSim animals as static props (static.prop.<animal>)'
+  --description 'AnimaSim animals as static props (static.prop.<animal>) and walkers (walker.pedestrian.<animal>)'
 # A commandlet only loads the pack with ExplicitlyLoaded off (Docs/content_authoring_packs.md).
 cp \$PLUGIN /tmp/uplugin && trap 'cp /tmp/uplugin \$PLUGIN' EXIT
 sed -i 's/\"ExplicitlyLoaded\": true/\"ExplicitlyLoaded\": false/' \$PLUGIN
@@ -67,8 +84,20 @@ for p in res['props']:
     props.append({'name': p['name'], 'path': f\"{mesh['path']}.{name}\", 'size': sizes[p['name']]})
     print(p['name'], mesh['dims_m'], mesh['materials'], 'materials')
 json.dump({'props': props}, open('/workspaces/animasim/platforms/carla/out/pack/AnimaSim.Package.json', 'w'), indent=2)
+job = {w['name']: w for w in json.load(open('/workspaces/animasim/platforms/carla/out/pack/job.json'))['walkers']}
+walkers = []
+for w in res['walkers']:
+    speeds = [v for _, v in job[w['name']]['clips']]
+    speeds += speeds[-1:] * (3 - len(speeds))  # CARLA's examples read [1] walk, [2] run
+    walkers.append({'Id': job[w['name']]['id'], 'Class': w['class'], 'Gender': 'Other', 'Age': 'Adult',
+                    'Speeds': [{'Speed': v} for v in speeds], 'Generation': 2, 'CanUseWheelChair': False})
+    print(w['name'], w['dims_m'], speeds)
+json.dump({'Walkers': walkers}, open('/workspaces/animasim/platforms/carla/out/pack/AnimaSim.Walkers.json', 'w'), indent=2)
+if res['errors']:
+    raise SystemExit(json.dumps(res['errors'], indent=1))
 PY
 \$PACK add AnimaSim --props /workspaces/animasim/platforms/carla/out/pack/AnimaSim.Package.json
+\$PACK add AnimaSim --walkers /workspaces/animasim/platforms/carla/out/pack/AnimaSim.Walkers.json
 \$PACK build AnimaSim --base $BASE
 ls -la Unreal/CarlaUnreal/Plugins/Packs/AnimaSim/Saved/CarlaPack/out/
 "
