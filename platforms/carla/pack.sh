@@ -68,10 +68,12 @@ PLUGIN=Unreal/CarlaUnreal/Plugins/Packs/AnimaSim/AnimaSim.uplugin
   --description 'AnimaSim animals as static props (static.prop.<animal>) and walkers (walker.pedestrian.<animal>)'
 # A commandlet only loads the pack with ExplicitlyLoaded off (Docs/content_authoring_packs.md).
 cp \$PLUGIN /tmp/uplugin && trap 'cp /tmp/uplugin \$PLUGIN' EXIT
+rm -f /workspaces/animasim/platforms/carla/out/pack/imported.json
 sed -i 's/\"ExplicitlyLoaded\": true/\"ExplicitlyLoaded\": false/' \$PLUGIN
 \$CARLA_UNREAL_ENGINE_PATH/Engine/Binaries/Linux/UnrealEditor-Cmd \$PWD/Unreal/CarlaUnreal/CarlaUnreal.uproject \
   -run=pythonscript -script=/workspaces/animasim/platforms/carla/ue5_import.py \
-  -EnablePlugins=AnimaSim -NullRHI -unattended -nosplash > /workspaces/animasim/platforms/carla/out/pack/import.log 2>&1
+  -EnablePlugins=AnimaSim -NullRHI -unattended -nosplash > /workspaces/animasim/platforms/carla/out/pack/import.log 2>&1 \
+  || echo 'the import failed; see platforms/carla/out/pack/import.log' >&2
 cp /tmp/uplugin \$PLUGIN
 python3 - <<'PY'
 import json

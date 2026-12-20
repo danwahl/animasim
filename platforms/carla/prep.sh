@@ -25,17 +25,18 @@ if ! command -v "$BLENDER" >/dev/null 2>&1; then
 fi
 
 # Read the animal registry once:
-# "<name>\t<source_stem>\t<real_height_m>\t<source_path>\t<fur JSON, or {}>".
+# "<name>\t<source_stem>\t<real_height_m>\t<source_path>\t<fur JSON, or {}>\t<paw-scrape clips>".
 REGISTRY=$(uv run --directory "$REPO" python -c "
 import json
 from animasim.config import REGISTRY, vendored_path
+from animasim.pipeline import PAW_SCRAPES
 from animasim.shading import TEXTURES, TEXTURES_DIR, Fur
 for a in REGISTRY.values():
     kind = 'fbx' if 'fbx' in a.source.formats else a.source.animated
     f = TEXTURES.get(a.name)
     fur = {'materials': list(f.materials), 'span_m': f.span_m,
            'detail': str(TEXTURES_DIR / f.texture)} if isinstance(f, Fur) else {}
-    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}\t{json.dumps(fur)}')
+    print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}\t{json.dumps(fur)}\t{\",\".join(PAW_SCRAPES.get(a.name, ()))}')
 ")
 
 if [ $# -gt 0 ]; then
@@ -56,6 +57,7 @@ for animal in "${SELECTED[@]}"; do
     height=$(cut -f3 <<<"$row")
     src=$(cut -f4 <<<"$row")
     fur=$(cut -f5 <<<"$row")
+    scrapes=$(cut -f6 <<<"$row")
     if [ ! -f "$src" ]; then
         echo "  $animal: source not vendored at ${src#"$REPO"/}; import it first (see README)" >&2
         continue
@@ -71,7 +73,7 @@ for animal in "${SELECTED[@]}"; do
         --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
     mkdir -p "$PKG/Walkers/$stem"
     "$BLENDER" --background --factory-startup --python "$HERE/prep_fbx.py" -- \
-        --src "$src" --animal "$animal" --skinned --textured-dst "$PKG/Walkers/$stem/SK_$stem.fbx" \
+        --src "$src" --animal "$animal" --skinned --paw-scrapes "$scrapes" --textured-dst "$PKG/Walkers/$stem/SK_$stem.fbx" \
         --height "$height" ${fur_args[@]+"${fur_args[@]}"} >/dev/null
     echo "  $animal -> Props/$stem/SM_$stem.fbx, Walkers/$stem/SK_$stem.fbx (h=${height}m)"
 done

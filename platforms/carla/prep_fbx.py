@@ -38,6 +38,8 @@ parser.add_argument("--src", required=True)
 parser.add_argument("--dst", help="the untextured static FBX (not with --skinned)")
 parser.add_argument("--animal", required=True, help="registry name, for fixups.apply")
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
+parser.add_argument("--paw-scrapes", default="",
+                    help="comma-separated clips to remove the paw scrape from (pipeline.PAW_SCRAPES)")
 parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
 parser.add_argument("--textured-dst", required=True,
                     help="the FBX for CARLA's import; its textures go beside it")
@@ -143,6 +145,74 @@ def fcurves(action):
                 yield from bag.fcurves
 
 
+def remove_paw_scrapes(clips):
+    """animasim.pipeline._remove_paw_scrape on this rig's clips, so the walkers match the glb:
+    between the still keys on either side of the scrape, each rotation and location key of
+    FrontShoulder.L, of IKFrontLeg.L and of the bones under them becomes an interpolation from
+    one to the other. The scrape is where FrontLowerLeg.L turns fastest, and spans the keys
+    around that which turn more than half a degree."""
+    import re
+
+    import numpy as np
+
+    if not clips:
+        return
+    leg, todo = set(), [arm.pose.bones["FrontShoulder.L"], arm.pose.bones["IKFrontLeg.L"]]
+    while todo:
+        bone = todo.pop()
+        leg.add(bone.name)
+        todo += bone.children
+    for action in bpy.data.actions:
+        clip = action.name.rsplit("|", 1)[-1]
+        if clip not in clips:
+            continue
+        groups = {}
+        for fc in fcurves(action):
+            m = re.fullmatch(r'pose\.bones\["(.+)"\]\.(location|rotation_quaternion)', fc.data_path)
+            if m and m[1] in leg:
+                groups.setdefault((m[1], m[2]), []).append(fc)
+        groups = {k: sorted(v, key=lambda fc: fc.array_index) for k, v in groups.items()}
+        # The importer drops redundant keys, so sample every curve on the clip's frame grid.
+        times = np.arange(action.frame_range[0], action.frame_range[1] + 1)
+        sample = lambda group: np.array([[fc.evaluate(t) for fc in group] for t in times])  # noqa: E731
+        q = sample(groups["FrontLowerLeg.L", "rotation_quaternion"])
+        turn = np.degrees(2 * np.arccos(np.clip(np.abs(np.sum(q[1:] * q[:-1], axis=1)), 0, 1)))
+        if turn.max() < 10:
+            raise ValueError(f"{clip}: FrontLowerLeg.L turns at most {turn.max():.1f} deg a frame")
+        k0 = k1 = int(turn.argmax())
+        while k0 > 0 and turn[k0 - 1] > 0.5:
+            k0 -= 1
+        while k1 < len(turn) - 1 and turn[k1 + 1] > 0.5:
+            k1 += 1
+        k0, k1 = max(k0 - 1, 0), min(k1 + 2, len(times) - 1)
+        for (_, path), group in groups.items():
+            keys = sample(group)
+            if np.allclose(keys, keys[0]):
+                continue
+            a, b = keys[k0], keys[k1]
+            if path == "rotation_quaternion" and np.dot(a, b) < 0:
+                # the same rotations, with no sign flip across the held keys
+                for fc in group:
+                    for kp in fc.keyframe_points:
+                        if kp.co[0] >= times[k1]:
+                            for v in (kp.co, kp.handle_left, kp.handle_right):
+                                v[1] = -v[1]
+                b = -b
+            u = ((times[k0:k1 + 1] - times[k0]) / (times[k1] - times[k0]))[:, None]
+            held = a + u * (b - a)
+            if path == "rotation_quaternion":
+                held /= np.linalg.norm(held, axis=1, keepdims=True)
+            for i, fc in enumerate(group):
+                for kp in [kp for kp in fc.keyframe_points if times[k0] < kp.co[0] < times[k1]][::-1]:
+                    fc.keyframe_points.remove(kp)
+                for t, v in zip(times[k0:k1 + 1], held[:, i]):
+                    kp = fc.keyframe_points.insert(t, v, options={"FAST"})
+                    if t < times[k1]:  # the curve after the held keys keeps its interpolation
+                        kp.interpolation = "LINEAR"
+                fc.update()
+        print(f"PREP removed the paw scrape from {clip} (keys {k0}-{k1})")
+
+
 def bake_rig():
     """Scale the rig to --height with its feet at z = 0 and apply the armature's transform, so
     the skeleton exports at unit scale: an importer that drops the armature's own scale (UE's
@@ -178,6 +248,7 @@ def bake_rig():
 
 
 if arm:
+    remove_paw_scrapes(set(filter(None, args.paw_scrapes.split(","))))
     bake_rig()
 else:
     # Scale to real-world height, then apply so the size lives in the mesh data (no factor left).

@@ -109,9 +109,12 @@ def import_one(prop):
 def skeletal_options():
     ui = unreal.FbxImportUI()
     for k, v in (("import_mesh", True), ("import_as_skeletal", True), ("import_animations", True),
-                 ("create_physics_asset", True), ("import_materials", True), ("import_textures", True),
+                 ("import_materials", True), ("import_textures", True),
                  ("mesh_type_to_import", unreal.FBXImportType.FBXIT_SKELETAL_MESH)):
         ui.set_editor_property(k, v)
+    # The rat's and spider's clips are 24 fps and import at 30: snap each one's end to a whole
+    # frame rather than drop it.
+    ui.get_editor_property("anim_sequence_import_data").set_editor_property("snap_to_closest_frame_boundary", True)
     return ui
 
 
@@ -197,8 +200,42 @@ def anim_blueprint(dest, skeleton, clips):
     return abp
 
 
+def death_fallback(bp, death):
+    """On death CARLA's AWalkerBase::Kill plays a human death animation (deterministic_ragdolls,
+    the default) or ragdolls the mesh, and has no event to hook. The human animation cannot play
+    on an animal skeleton, so from BeginPlay a timer re-armed every frame checks bAlive and, unless
+    the mesh ragdolls, plays the animal's own `death` clip instead. A timer leaves BP_Walker's
+    Tick, which does the foot traces, alone."""
+    bel, pin, out = (unreal.BlueprintEditorLibrary, unreal.BlueprintEditorLibrary.find_input_pin,
+                     unreal.BlueprintEditorLibrary.find_output_pin)
+    eg = unreal.BlueprintGraphEditor.get_graph_editor(bel.find_event_graph(bp))
+
+    def next_tick():
+        node = eg.add_call_function_node("/Script/Engine.KismetSystemLibrary:K2_SetTimerForNextTick")
+        unreal.BlueprintGraphPinLibrary.set_pin_value(pin(node, "FunctionName"), "CheckDeath")
+        return bel.find_execute_pin(node)
+
+    begin = eg.find_event_node("ReceiveBeginPlay") or eg.create_node_from_name("Add Event|Event BeginPlay", unreal.Vector2D(0, 0), [])
+    link(bel.find_then_pin(begin), next_tick())
+    check = eg.add_custom_event_node("CheckDeath")
+    alive, ragdoll = eg.add_branch_node(), eg.add_branch_node()
+    mesh = lambda: out(eg.add_get_member_variable_node("Mesh"), "Mesh")  # noqa: E731
+    sim = eg.add_call_function_node("/Script/Engine.SceneComponent:IsSimulatingPhysics")
+    play = eg.add_call_function_node("/Script/Engine.SkeletalMeshComponent:PlayAnimation")
+    link(bel.find_then_pin(check), bel.find_execute_pin(alive))
+    link(out(eg.add_get_member_variable_node("bAlive"), "bAlive"), pin(alive, "Condition"))
+    link(out(alive, "then"), next_tick())
+    link(out(alive, "else"), bel.find_execute_pin(ragdoll))
+    link(mesh(), pin(sim, "self"))
+    link(out(sim, "ReturnValue"), pin(ragdoll, "Condition"))
+    link(out(ragdoll, "else"), bel.find_execute_pin(play))
+    link(mesh(), pin(play, "self"))
+    unreal.BlueprintGraphPinLibrary.set_pin_value(pin(play, "NewAnimToPlay"), death.get_path_name())
+
+
 def import_walker(walker):
-    eal, bel = unreal.EditorAssetLibrary, unreal.BlueprintEditorLibrary
+    """The walker's skeletal mesh and its AnimSequences by name."""
+    eal = unreal.EditorAssetLibrary
     dest = f"/AnimaSim/Walkers/{walker['name']}"
     if eal.does_directory_exist(dest):
         eal.delete_directory(dest)
@@ -217,6 +254,18 @@ def import_walker(walker):
             mesh = asset
         elif isinstance(asset, unreal.AnimSequence):
             seqs[str(asset.get_name())] = asset
+    # The ragdoll's bodies, as the editor's import would make them (Interchange makes none).
+    unreal.SkeletalMeshEditorSubsystem.create_physics_asset(mesh, True, 0)
+    eal.save_directory(dest, only_if_is_dirty=True, recursive=True)
+    return mesh, seqs
+
+
+def build_walker(walker, mesh, seqs):
+    """The walker's AnimBlueprint and its child of BP_Walker. Runs after every import: in a
+    commandlet the editor's node menu, which places the clip nodes, lists only the assets
+    present at its first use."""
+    eal, bel = unreal.EditorAssetLibrary, unreal.BlueprintEditorLibrary
+    dest = f"/AnimaSim/Walkers/{walker['name']}"
     clips = []
     for clip, v in walker["clips"]:
         (seq,) = [a for n, a in seqs.items() if n.endswith("_" + clip)]
@@ -234,7 +283,12 @@ def import_walker(walker):
     skin.set_editor_property("anim_class", abp.generated_class())
     skin.set_editor_property("relative_location", unreal.Vector(0, 0, -half))
     skin.set_editor_property("relative_rotation", unreal.Rotator(roll=0, pitch=0, yaw=walker.get("yaw", -90)))
+    (death,) = [a for n, a in seqs.items() if n.endswith("_Death")]
+    death_fallback(bp, death)
     bel.compile_blueprint(bp)
+    bad = [str(n.get_name()) for n in unreal.BlueprintGraphEditor.get_graph_editor(bel.find_event_graph(bp)).list_nodes_with_errors()]
+    if bad:
+        raise RuntimeError(f"BP_{walker['name']}: nodes with errors {bad}")
     eal.save_loaded_asset(bp)
     e = mesh.get_bounds().box_extent
     return {"name": walker["name"], "class": str(bp.generated_class().get_path_name()),
@@ -250,9 +304,15 @@ def main():
             result["props"].append(import_one(prop))
         except Exception:
             result["errors"].append({"name": prop["name"], "traceback": traceback.format_exc()})
+    imported = []
     for walker in job.get("walkers", []):
         try:
-            result["walkers"].append(import_walker(walker))
+            imported.append((walker, *import_walker(walker)))
+        except Exception:
+            result["errors"].append({"name": walker["name"], "traceback": traceback.format_exc()})
+    for walker, mesh, seqs in imported:
+        try:
+            result["walkers"].append(build_walker(walker, mesh, seqs))
         except Exception:
             result["errors"].append({"name": walker["name"], "traceback": traceback.format_exc()})
     with open(job["result"], "w") as f:
