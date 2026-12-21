@@ -12,16 +12,18 @@ VERSION="$(grep -m1 '^version' "$REPO/pyproject.toml" | cut -d'"' -f2)"
 IMPORT="$HERE/out/import/AnimaSim"
 [ -d "$IMPORT/Props" ] || { echo "no import tree: run platforms/carla/prep.sh first" >&2; exit 1; }
 
-# carla-pack init sets the pack's version once; keep an existing pack's in step.
+# carla-pack init sets the pack's version and description once; keep an existing pack's in step.
+DESCRIPTION='AnimaSim animals as static props (static.prop.<animal>) and walkers (walker.pedestrian.<animal>)'
 PACKDIR="$CARLA1/carla/Unreal/CarlaUnreal/Plugins/Packs/AnimaSim"
 if [ -f "$PACKDIR/carla-pack.json" ]; then
-  python3 - "$PACKDIR" "$VERSION" <<'PY'
+  python3 - "$PACKDIR" "$VERSION" "$DESCRIPTION" <<'PY'
 import json, re, sys
-d, v = sys.argv[1], sys.argv[2]
+d, v, desc = sys.argv[1:]
 m = json.load(open(f"{d}/carla-pack.json")); m["version"] = v
 json.dump(m, open(f"{d}/carla-pack.json", "w"), indent=2)
 u = open(f"{d}/AnimaSim.uplugin").read()
-open(f"{d}/AnimaSim.uplugin", "w").write(re.sub(r'"VersionName": "[^"]*"', f'"VersionName": "{v}"', u))
+u = re.sub(r'"VersionName": "[^"]*"', f'"VersionName": "{v}"', u)
+open(f"{d}/AnimaSim.uplugin", "w").write(re.sub(r'"Description": "[^"]*"', f'"Description": "{desc}"', u))
 PY
 fi
 
@@ -65,7 +67,7 @@ set -euo pipefail
 PACK=Util/ContentPacks/carla-pack
 PLUGIN=Unreal/CarlaUnreal/Plugins/Packs/AnimaSim/AnimaSim.uplugin
 [ -f \$PLUGIN ] || \$PACK init AnimaSim --pack-version $VERSION \
-  --description 'AnimaSim animals as static props (static.prop.<animal>) and walkers (walker.pedestrian.<animal>)'
+  --description '$DESCRIPTION'
 # A commandlet only loads the pack with ExplicitlyLoaded off (Docs/content_authoring_packs.md).
 cp \$PLUGIN /tmp/uplugin && trap 'cp /tmp/uplugin \$PLUGIN' EXIT
 rm -f /workspaces/animasim/platforms/carla/out/pack/imported.json

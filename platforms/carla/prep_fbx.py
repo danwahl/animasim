@@ -213,13 +213,20 @@ def remove_paw_scrapes(clips):
         print(f"PREP removed the paw scrape from {clip} (keys {k0}-{k1})")
 
 
+UNITS = 1.0  # Blender units per metre
+
+
 def bake_rig():
     """Scale the rig to --height with its feet at z = 0 and apply the armature's transform, so
-    the skeleton exports at unit scale: an importer that drops the armature's own scale (UE's
-    Interchange glTF does) then still gets a reference pose at true size. Bone location keys
-    are in bone space, so a uniform scale multiplies them; rotations need nothing."""
+    the skeleton exports at unit scale. The rig is built in centimetres, Unreal's unit: a
+    metre FBX imports with a x100 root bone, which scales every bone's frame and so hides
+    the mesh from the physics asset generator. Bone location keys are in bone space, so a
+    uniform scale multiplies them; rotations need nothing."""
+    global UNITS
+    UNITS = 100.0
+    bpy.context.scene.unit_settings.scale_length = 1 / UNITS
     lo, hi = mesh_bbox(mesh)
-    k = mathutils.Matrix.Diagonal((*[args.height / (hi[2] - lo[2])] * 3, 1.0))
+    k = mathutils.Matrix.Diagonal((*[UNITS * args.height / (hi[2] - lo[2])] * 3, 1.0))
     arm_world, mesh_world = arm.matrix_world.copy(), mesh.matrix_world.copy()
     arm.parent = None
     arm.matrix_world = k @ arm_world
@@ -287,7 +294,7 @@ def bake_fur():
             u, v = planes[max(range(3), key=lambda k: abs(poly.normal[k]))]
             for li in poly.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
-                uv.data[li].uv = (co[u] / fur["span_m"], co[v] / fur["span_m"])
+                uv.data[li].uv = (co[u] / UNITS / fur["span_m"], co[v] / UNITS / fur["span_m"])
 
     det = bpy.data.images.load(fur["detail"])
     det.colorspace_settings.name = "Non-Color"
@@ -378,4 +385,4 @@ if fur:
 export(args.textured_dst)
 
 lo, hi = mesh_bbox(mesh)
-print(f"PREP_OK size={[round(hi[i] - lo[i], 4) for i in range(3)]} feet_z={round(lo[2], 4)}")
+print(f"PREP_OK size={[round((hi[i] - lo[i]) / UNITS, 4) for i in range(3)]} feet_z={round(lo[2] / UNITS, 4)}")

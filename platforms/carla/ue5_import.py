@@ -256,6 +256,22 @@ def import_walker(walker):
             seqs[str(asset.get_name())] = asset
     # The ragdoll's bodies, as the editor's import would make them (Interchange makes none).
     unreal.SkeletalMeshEditorSubsystem.create_physics_asset(mesh, True, 0)
+    # A small animal's ragdoll may be one capsule, which once spinning rolls on at the solver's
+    # spin limit: make a lone body the capsule's box, which tumbles and comes to rest.
+    pa = mesh.get_editor_property("physics_asset")
+    bodies = [b for b in (unreal.find_object(pa, f"SkeletalBodySetup_{i}") for i in range(256)) if b]
+    if len(bodies) == 1:
+        geom = bodies[0].get_editor_property("agg_geom")
+        (cap,) = geom.get_editor_property("sphyl_elems")
+        r, length = cap.get_editor_property("radius"), cap.get_editor_property("length")
+        box = unreal.KBoxElem()
+        box.set_editor_properties({"center": cap.get_editor_property("center"),
+                                   "rotation": cap.get_editor_property("rotation"),
+                                   "x": 2 * r, "y": 2 * r, "z": length + 2 * r})
+        geom.set_editor_property("sphyl_elems", [])
+        geom.set_editor_property("box_elems", [box])
+        bodies[0].set_editor_property("agg_geom", geom)
+        eal.save_loaded_asset(pa, only_if_is_dirty=False)
     eal.save_directory(dest, only_if_is_dirty=True, recursive=True)
     return mesh, seqs
 
