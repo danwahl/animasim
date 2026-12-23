@@ -34,6 +34,22 @@ for entity in rat._objs:
     animasim.sapien.fur(entity, "rat")
 ```
 
+### Animation
+
+`animasim.sapien.Animation` adds an animal's skinned mesh to a scene and plays its clips. It skins the animated MJCF's meshes (`get_mjcf(animal, skinned=True)`) as MuJoCo does, on the CPU, and writes the vertices and normals into the meshes' GPU buffers, so it needs a GPU renderer. The mesh has no collider: give it a body to follow.
+
+```python
+from animasim.clips import blend
+from animasim.sapien import Animation
+
+rat = Animation(scene, "rat")                    # in ManiSkill, scene.sub_scenes[0]
+scene.update_render()                            # the buffers exist from the first render
+rat.show(rat.pose("Walk", t), sapien.Pose(p))    # bone poses at t s, and where the animal stands
+rat.show(blend(rat.pose("Walk", t), rat.pose("Idle", t), 0.5))
+```
+
+`animasim.sapien.contacts` and `state` read a body's contacts and motion for `animasim.injury.Scorer`.
+
 ## Run
 
 SAPIEN is a Python library, so this runs in the uv environment. Rendering needs a Vulkan GPU:
@@ -45,6 +61,6 @@ cd platforms/sapien && uv run --with sapien --with pillow python menagerie.py
 
 ## Notes
 
-- The animal is one rigid body in its rest pose: SAPIEN has **no skeletal animation**. Its collider is the convex hull of its trunk, extended down to the ground so it stands on its feet, and its mass is the animal's, spread evenly through that hull.
+- The URDF animal is one rigid body in its rest pose (for animation, see above). Its collider is the convex hull of its trunk, extended down to the ground so it stands on its feet, and its mass is the animal's, spread evenly through that hull.
 - A single-link URDF loads as an actor, so use `loader.parse` or `loader.load_multiple`; `loader.load` expects an articulation.
 - Each visual mesh carries its material's coat colour. SAPIEN draws a material's texture in place of its colour, not multiplied by it, so the URDF leaves the fur texture out and `animasim.sapien.fur` restores it after loading: a copy of the grey texture tinted per furred material, as MuJoCo draws it. At 1024 px a material takes about 5 MB of GPU memory; at the full 4096, about 85 MB (the deer has four). The examples render at full resolution.

@@ -68,7 +68,8 @@ The ten Ultimate Animated Animals share one skeleton and the rat and spider each
 | Isaac Sim / USD | yes (UsdSkel) | **all** — one `SkelAnimation` prim per clip, CI-validated |
 | esmini (`.osgb`) | no (static scene-graph model) | n/a |
 | MuJoCo (MJCF) | yes (`<skin>` on a mocap body per bone) | **all** — `get_mjcf(name, skinned=True)`, played by `animasim.mujoco.Animation` |
-| CARLA (`.fbx` prop) | no (static prop) | n/a |
+| SAPIEN | yes (the MJCF's skins, skinned into GPU vertex buffers) | **all** — played by `animasim.sapien.Animation` |
+| CARLA (`.fbx`) | walkers yes, props no | walkers: Idle, Walk, Gallop (Run for the rat) and Death |
 
 Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur scaled to each species' hair length ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).
 
