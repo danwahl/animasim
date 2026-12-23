@@ -3,6 +3,7 @@ message: If you use AnimaSim, please cite it as below.
 title: "AnimaSim: Animal models and animations for robotics simulators"
 version: 0.9.0
 date-released: "2026-12-23"
+doi: 10.5281/zenodo.25578850
 authors:
   - family-names: Wahl
     given-names: Daniel

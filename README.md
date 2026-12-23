@@ -1,5 +1,8 @@
 # AnimaSim
 
+[![PyPI](https://img.shields.io/pypi/v/animasim)](https://pypi.org/project/animasim/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25578850.svg)](https://doi.org/10.5281/zenodo.25578850)
+
 A standard set of animal models and animations for robotics/AV simulators (**esmini**, **MuJoCo**, **SAPIEN**, **Isaac Sim**, and **CARLA**) which today ship almost no animal assets. When animals are missing from the asset libraries, they tend to be left out of the algorithms engineers build and the scenarios regulators design, even though real-world deer-on-highway and dog-in-driveway interactions are common. AnimaSim ports open animal models into these platforms with a small, dockerized conversion pipeline plus a runnable example per platform.
 
 ## Install
