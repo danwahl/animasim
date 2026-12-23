@@ -90,3 +90,26 @@ def test_mujoco_skin_follows_the_glb():
             a, n = scene.skinvertadr[i], scene.skinvertnum[i]
             got = np.asarray(scene.skinvert[3 * a : 3 * (a + n)]).reshape(-1, 3)
             np.testing.assert_allclose(got, truth[u], atol=1e-4)  # float32 clips
+
+
+def test_sapien_skin_matches_mujoco():
+    mujoco = pytest.importorskip("mujoco")
+    from animasim import sapien
+    from animasim.clips import Clips
+    from animasim.mujoco import Animation
+
+    model = mujoco.MjModel.from_xml_path(str(get_mjcf("rat", skinned=True)))
+    data = mujoco.MjData(model)
+    rat, clips = Animation(model, "rat"), Clips("rat")
+    skins = sapien._skins(get_mjcf("rat", skinned=True), clips.bodies)
+    scene = mujoco.MjvScene(model, maxgeom=100)
+    args = (mujoco.MjvOption(), mujoco.MjvPerturb(), mujoco.MjvCamera())
+    for clip, t in (("Walk", 0.37), ("Idle", 1.1), ("Death", 9.0)):
+        rat.apply(data, clip, t, loop=clip != "Death")
+        mujoco.mj_forward(model, data)
+        mujoco.mjv_updateScene(model, data, *args, mujoco.mjtCatBit.mjCAT_ALL, scene)
+        bones = clips.pose(clip, t, loop=clip != "Death")
+        for i, skin in enumerate(skins):
+            a, n = scene.skinvertadr[i], scene.skinvertnum[i]
+            got = np.asarray(scene.skinvert[3 * a : 3 * (a + n)]).reshape(-1, 3)
+            np.testing.assert_allclose(sapien._skin(skin, bones)[0], got, atol=1e-6)

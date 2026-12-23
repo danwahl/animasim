@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .assets import get_mjcf
+from .clips import Clips
 
 
 def _qmul(a, b):
@@ -38,50 +38,20 @@ def _rotate(q, v):
     return v + 2 * np.cross(u, np.cross(u, v) + w * v)  # v: (..., 3)
 
 
-class Animation:
+class Animation(Clips):
     """An animal's clips, for its animated MJCF loaded in ``model`` (alone or merged into a
     scene, its body names unchanged)."""
 
     def __init__(self, model, animal: str):
         import mujoco
 
-        with np.load(get_mjcf(animal, skinned=True).with_suffix(".npz")) as f:
-            names = [str(c) for c in f["clips"]]
-            self.loops = dict(zip(names, f["loops"].astype(float), strict=True))
-            self.frames = {c: f[f"clip_{c}"].astype(float) for c in names}
-            self.times = {c: f[f"times_{c}"].astype(float) for c in names}
-            bodies = [str(b) for b in f["bodies"]]
+        super().__init__(animal)
         self.mocap = np.array(
             [
                 model.body(mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, b)).mocapid[0]
-                for b in bodies
+                for b in self.bodies
             ]
         )
-
-    @property
-    def clips(self) -> list[str]:
-        return list(self.frames)
-
-    def duration(self, clip: str) -> float:
-        return float(self.times[clip][-1])
-
-    def pose(self, clip: str, t: float, loop: bool = True) -> np.ndarray:
-        """Each bone's pose (x, y, z, qw, qx, qy, qz) at time t (s) of clip, in the animal's
-        frame: looped over ``loops[clip]``, else held at the clip's end."""
-        frames, times = self.frames[clip], self.times[clip]
-        t = t % self.loops[clip] if loop else min(max(t, 0.0), self.duration(clip))
-        if t > times[-1]:  # a loop that runs a frame past the end, back to the first
-            a = (t - times[-1]) / (self.loops[clip] - times[-1])
-            first = frames[0].copy()
-            dot = np.sum(first[:, 3:] * frames[-1][:, 3:], axis=1)
-            first[:, 3:] *= np.where(dot < 0, -1.0, 1.0)[:, None]
-            p = (1 - a) * frames[-1] + a * first
-        else:
-            i = min(int(np.searchsorted(times, t, side="right")) - 1, len(times) - 2)
-            a = (t - times[i]) / (times[i + 1] - times[i])
-            p = (1 - a) * frames[i] + a * frames[i + 1]
-        p[:, 3:] /= np.linalg.norm(p[:, 3:], axis=1, keepdims=True)
-        return p
 
     def apply(
         self,

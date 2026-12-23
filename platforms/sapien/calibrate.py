@@ -30,36 +30,9 @@ from scipy.spatial import ConvexHull
 
 from animasim import calibration, config, injury
 from animasim.calibration import Case
+from animasim.sapien import contacts, state
 
 HERE = Path(__file__).resolve().parent
-
-
-def state(body: px.PhysxRigidDynamicComponent) -> injury.Body:
-    """A body's centre of mass and its velocity and angular velocity (world)."""
-    com = (body.entity_pose * body.cmass_local_pose).p
-    return injury.Body(
-        np.array(com, float),
-        np.array(body.linear_velocity, float),
-        np.array(body.angular_velocity, float),
-    )
-
-
-def contacts(scene: sapien.Scene, body: px.PhysxRigidDynamicComponent) -> list[injury.Contact]:
-    """The last step's contacts on a body, each point with the impulse on it. SAPIEN's
-    impulse acts on ``bodies[0]``. A body is its entity's name (SAPIEN's ground is
-    ``"ground"``), or ``body<id>`` if unnamed."""
-    out = []
-    for contact in scene.get_contacts():
-        a, b = contact.bodies
-        if body not in (a, b) or a is b:
-            continue
-        other = b if a is body else a
-        sign = 1.0 if a is body else -1.0
-        name = other.entity.name or f"body{other.entity.per_scene_id}"
-        for p in contact.points:
-            at, n, j = (np.array(v, float) for v in (p.position, p.normal, p.impulse))
-            out.append(injury.Contact(name, at, n, sign * j))
-    return out
 
 
 def _shape(vertices, mass: float, offset: float) -> px.PhysxCollisionShapeConvexMesh:
