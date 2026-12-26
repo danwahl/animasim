@@ -114,7 +114,8 @@ def skeletal_options():
         ui.set_editor_property(k, v)
     # The rat's and spider's clips are 24 fps and import at 30: snap each one's end to a whole
     # frame rather than drop it.
-    ui.get_editor_property("anim_sequence_import_data").set_editor_property("snap_to_closest_frame_boundary", True)
+    data = ui.get_editor_property("anim_sequence_import_data")
+    data.set_editor_property("snap_to_closest_frame_boundary", True)
     return ui
 
 
@@ -125,14 +126,17 @@ def link(a, b):
 
 def anim_blueprint(dest, skeleton, clips):
     """An AnimBlueprint (parent WalkerAnim, which CARLA's bone control expects) over
-    [(AnimSequence, gait speed m/s)], the first at rest. Speed is the pawn's horizontal speed in cm/s.
-    A blend space would be the usual tool, but one built from Python plays nothing once cooked."""
+    [(AnimSequence, gait speed m/s)], the first at rest. Speed is the pawn's horizontal speed in
+    cm/s. A blend space would be the usual tool, but one built from Python plays nothing once
+    cooked."""
     bel, pin = unreal.BlueprintEditorLibrary, unreal.BlueprintEditorLibrary.find_input_pin
     out = unreal.BlueprintEditorLibrary.find_output_pin
     f = unreal.AnimBlueprintFactory()
     f.set_editor_property("target_skeleton", skeleton)
     f.set_editor_property("parent_class", unreal.WalkerAnim)
-    abp = unreal.AssetToolsHelpers.get_asset_tools().create_asset("ABP_Walker", dest, unreal.AnimBlueprint, f)
+    abp = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        "ABP_Walker", dest, unreal.AnimBlueprint, f
+    )
     # Speed, and T<i> per moving clip; compiling once, as recompiling mid-build crashes the editor
     for var in ["Speed"] + [f"T{i}" for i in range(1, len(clips))]:
         bel.add_member_variable(abp, var, bel.get_basic_type_by_name("real"))
@@ -142,7 +146,10 @@ def anim_blueprint(dest, skeleton, clips):
     vel = ev.add_call_function_node("/Script/Engine.Actor:GetVelocity")
     size = ev.add_call_function_node("/Script/Engine.KismetMathLibrary:VSizeXY")
     setv = ev.add_set_member_variable_node("Speed")
-    link(bel.find_then_pin(ev.find_event_node("BlueprintUpdateAnimation")), bel.find_execute_pin(setv))
+    link(
+        bel.find_then_pin(ev.find_event_node("BlueprintUpdateAnimation")),
+        bel.find_execute_pin(setv),
+    )
     link(out(pawn, "ReturnValue"), pin(vel, "self"))
     link(out(vel, "ReturnValue"), pin(size, "A"))
     link(out(size, "ReturnValue"), pin(setv, "Speed"))
@@ -176,16 +183,27 @@ def anim_blueprint(dest, skeleton, clips):
     players = []
     for i, (seq, v) in enumerate(clips):
         kind = "Evaluate" if v > 0 else "Play"
-        node = ag.create_node_from_name(f"Animation|Sequences|{kind}'{seq.get_name()}'", unreal.Vector2D(-900, 250 * i), [])
+        node = ag.create_node_from_name(
+            f"Animation|Sequences|{kind}'{seq.get_name()}'", unreal.Vector2D(-900, 250 * i), []
+        )
         if v > 0:
             link(out(ag.add_get_member_variable_node(f"T{i}"), f"T{i}"), pin(node, "ExplicitTime"))
         players.append(node)
     pose = out(players[0], "Pose")
-    for (_, lo), (_, hi), node in zip(clips, clips[1:], players[1:]):
-        blend = ag.create_node_from_name("Animation|Blends|TwoWayBlend", unreal.Vector2D(-300, 0), [])
-        alpha = ag.create_node_from_name("Math|Float|MapRangeClamped", unreal.Vector2D(-600, -300), [])
+    for (_, lo), (_, hi), node in zip(clips, clips[1:], players[1:], strict=False):
+        blend = ag.create_node_from_name(
+            "Animation|Blends|TwoWayBlend", unreal.Vector2D(-300, 0), []
+        )
+        alpha = ag.create_node_from_name(
+            "Math|Float|MapRangeClamped", unreal.Vector2D(-600, -300), []
+        )
         link(speed(), pin(alpha, "Value"))
-        for name, value in (("InRangeA", lo * 100), ("InRangeB", hi * 100), ("OutRangeA", 0), ("OutRangeB", 1)):
+        for name, value in (
+            ("InRangeA", lo * 100),
+            ("InRangeB", hi * 100),
+            ("OutRangeA", 0),
+            ("OutRangeB", 1),
+        ):
             unreal.BlueprintGraphPinLibrary.set_pin_value(pin(alpha, name), str(value))
         link(out(alpha, "ReturnValue"), pin(blend, "Alpha"))
         link(pose, pin(blend, "A"))
@@ -206,16 +224,23 @@ def death_fallback(bp, death):
     on an animal skeleton, so from BeginPlay a timer re-armed every frame checks bAlive and, unless
     the mesh ragdolls, plays the animal's own `death` clip instead. A timer leaves BP_Walker's
     Tick, which does the foot traces, alone."""
-    bel, pin, out = (unreal.BlueprintEditorLibrary, unreal.BlueprintEditorLibrary.find_input_pin,
-                     unreal.BlueprintEditorLibrary.find_output_pin)
+    bel, pin, out = (
+        unreal.BlueprintEditorLibrary,
+        unreal.BlueprintEditorLibrary.find_input_pin,
+        unreal.BlueprintEditorLibrary.find_output_pin,
+    )
     eg = unreal.BlueprintGraphEditor.get_graph_editor(bel.find_event_graph(bp))
 
     def next_tick():
-        node = eg.add_call_function_node("/Script/Engine.KismetSystemLibrary:K2_SetTimerForNextTick")
+        node = eg.add_call_function_node(
+            "/Script/Engine.KismetSystemLibrary:K2_SetTimerForNextTick"
+        )
         unreal.BlueprintGraphPinLibrary.set_pin_value(pin(node, "FunctionName"), "CheckDeath")
         return bel.find_execute_pin(node)
 
-    begin = eg.find_event_node("ReceiveBeginPlay") or eg.create_node_from_name("Add Event|Event BeginPlay", unreal.Vector2D(0, 0), [])
+    begin = eg.find_event_node("ReceiveBeginPlay") or eg.create_node_from_name(
+        "Add Event|Event BeginPlay", unreal.Vector2D(0, 0), []
+    )
     link(bel.find_then_pin(begin), next_tick())
     check = eg.add_custom_event_node("CheckDeath")
     alive, ragdoll = eg.add_branch_node(), eg.add_branch_node()
@@ -240,8 +265,14 @@ def import_walker(walker):
     if eal.does_directory_exist(dest):
         eal.delete_directory(dest)
     task = unreal.AssetImportTask()
-    for k, v in (("filename", walker["fbx"]), ("destination_path", dest), ("automated", True),
-                 ("save", True), ("replace_existing", True), ("options", skeletal_options())):
+    for k, v in (
+        ("filename", walker["fbx"]),
+        ("destination_path", dest),
+        ("automated", True),
+        ("save", True),
+        ("replace_existing", True),
+        ("options", skeletal_options()),
+    ):
         task.set_editor_property(k, v)
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     master = unreal.load_asset(MASTER)
@@ -259,15 +290,23 @@ def import_walker(walker):
     # A small animal's ragdoll may be one capsule, which once spinning rolls on at the solver's
     # spin limit: make a lone body the capsule's box, which tumbles and comes to rest.
     pa = mesh.get_editor_property("physics_asset")
-    bodies = [b for b in (unreal.find_object(pa, f"SkeletalBodySetup_{i}") for i in range(256)) if b]
+    bodies = [
+        b for b in (unreal.find_object(pa, f"SkeletalBodySetup_{i}") for i in range(256)) if b
+    ]
     if len(bodies) == 1:
         geom = bodies[0].get_editor_property("agg_geom")
         (cap,) = geom.get_editor_property("sphyl_elems")
         r, length = cap.get_editor_property("radius"), cap.get_editor_property("length")
         box = unreal.KBoxElem()
-        box.set_editor_properties({"center": cap.get_editor_property("center"),
-                                   "rotation": cap.get_editor_property("rotation"),
-                                   "x": 2 * r, "y": 2 * r, "z": length + 2 * r})
+        box.set_editor_properties(
+            {
+                "center": cap.get_editor_property("center"),
+                "rotation": cap.get_editor_property("rotation"),
+                "x": 2 * r,
+                "y": 2 * r,
+                "z": length + 2 * r,
+            }
+        )
         geom.set_editor_property("sphyl_elems", [])
         geom.set_editor_property("box_elems", [box])
         bodies[0].set_editor_property("agg_geom", geom)
@@ -288,7 +327,9 @@ def build_walker(walker, mesh, seqs):
         clips.append((seq, v))
     abp = anim_blueprint(dest, mesh.get_editor_property("skeleton"), clips)
 
-    bp = bel.create_blueprint_asset_with_parent(f"{dest}/BP_{walker['name']}", eal.load_blueprint_class(WALKER))
+    bp = bel.create_blueprint_asset_with_parent(
+        f"{dest}/BP_{walker['name']}", eal.load_blueprint_class(WALKER)
+    )
     bel.compile_blueprint(bp)
     cdo = unreal.get_default_object(bp.generated_class())
     radius, half = (100 * x for x in walker["capsule"])
@@ -298,23 +339,39 @@ def build_walker(walker, mesh, seqs):
     skin.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_BLUEPRINT)
     skin.set_editor_property("anim_class", abp.generated_class())
     skin.set_editor_property("relative_location", unreal.Vector(0, 0, -half))
-    skin.set_editor_property("relative_rotation", unreal.Rotator(roll=0, pitch=0, yaw=walker.get("yaw", -90)))
+    skin.set_editor_property(
+        "relative_rotation", unreal.Rotator(roll=0, pitch=0, yaw=walker.get("yaw", -90))
+    )
     (death,) = [a for n, a in seqs.items() if n.endswith("_Death")]
     death_fallback(bp, death)
     bel.compile_blueprint(bp)
-    bad = [str(n.get_name()) for n in unreal.BlueprintGraphEditor.get_graph_editor(bel.find_event_graph(bp)).list_nodes_with_errors()]
+    bad = [
+        str(n.get_name())
+        for n in unreal.BlueprintGraphEditor.get_graph_editor(
+            bel.find_event_graph(bp)
+        ).list_nodes_with_errors()
+    ]
     if bad:
         raise RuntimeError(f"BP_{walker['name']}: nodes with errors {bad}")
     eal.save_loaded_asset(bp)
     e = mesh.get_bounds().box_extent
-    return {"name": walker["name"], "class": str(bp.generated_class().get_path_name()),
-            "clips": [str(s.get_name()) for s, _ in clips], "dims_m": [round(2 * v / 100.0, 3) for v in (e.x, e.y, e.z)]}
+    return {
+        "name": walker["name"],
+        "class": str(bp.generated_class().get_path_name()),
+        "clips": [str(s.get_name()) for s, _ in clips],
+        "dims_m": [round(2 * v / 100.0, 3) for v in (e.x, e.y, e.z)],
+    }
 
 
 def main():
     job = json.load(open(os.environ["CARLA_PACK_JOB"]))
     unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(["/AnimaSim"], True)
-    result = {"engine": str(unreal.SystemLibrary.get_engine_version()), "props": [], "walkers": [], "errors": []}
+    result = {
+        "engine": str(unreal.SystemLibrary.get_engine_version()),
+        "props": [],
+        "walkers": [],
+        "errors": [],
+    }
     for prop in job["props"]:
         try:
             result["props"].append(import_one(prop))

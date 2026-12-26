@@ -38,13 +38,20 @@ parser.add_argument("--src", required=True)
 parser.add_argument("--dst", help="the untextured static FBX (not with --skinned)")
 parser.add_argument("--animal", required=True, help="registry name, for fixups.apply")
 parser.add_argument("--height", type=float, default=1.4, help="target standing height (m)")
-parser.add_argument("--paw-scrapes", default="",
-                    help="comma-separated clips to remove the paw scrape from (pipeline.PAW_SCRAPES)")
+parser.add_argument(
+    "--paw-scrapes",
+    default="",
+    help="comma-separated clips to remove the paw scrape from (pipeline.PAW_SCRAPES)",
+)
 parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
-parser.add_argument("--textured-dst", required=True,
-                    help="the FBX for CARLA's import; its textures go beside it")
-parser.add_argument("--skinned", action="store_true",
-                    help="keep the skeleton and every clip, for a CARLA walker; writes --textured-dst only")
+parser.add_argument(
+    "--textured-dst", required=True, help="the FBX for CARLA's import; its textures go beside it"
+)
+parser.add_argument(
+    "--skinned",
+    action="store_true",
+    help="keep the skeleton and every clip, for a CARLA walker; writes --textured-dst only",
+)
 args = parser.parse_args(argv)
 if not args.skinned and not args.dst:
     parser.error("--dst is required without --skinned")
@@ -134,6 +141,7 @@ remaining = [m.name for m in bpy.data.materials if any(s in m.name.lower() for s
 if remaining:
     raise SystemExit(f"materials still triggering CARLA's substring filter: {remaining}")
 
+
 def fcurves(action):
     """Every F-curve of an action, slotted (Blender 4.4+) or else legacy."""
     layers = getattr(action, "layers", ())
@@ -174,7 +182,10 @@ def remove_paw_scrapes(clips):
         groups = {k: sorted(v, key=lambda fc: fc.array_index) for k, v in groups.items()}
         # The importer drops redundant keys, so sample every curve on the clip's frame grid.
         times = np.arange(action.frame_range[0], action.frame_range[1] + 1)
-        sample = lambda group: np.array([[fc.evaluate(t) for fc in group] for t in times])  # noqa: E731
+
+        def sample(group, times=times):
+            return np.array([[fc.evaluate(t) for fc in group] for t in times])
+
         q = sample(groups["FrontLowerLeg.L", "rotation_quaternion"])
         turn = np.degrees(2 * np.arccos(np.clip(np.abs(np.sum(q[1:] * q[:-1], axis=1)), 0, 1)))
         if turn.max() < 10:
@@ -198,14 +209,15 @@ def remove_paw_scrapes(clips):
                             for v in (kp.co, kp.handle_left, kp.handle_right):
                                 v[1] = -v[1]
                 b = -b
-            u = ((times[k0:k1 + 1] - times[k0]) / (times[k1] - times[k0]))[:, None]
+            u = ((times[k0 : k1 + 1] - times[k0]) / (times[k1] - times[k0]))[:, None]
             held = a + u * (b - a)
             if path == "rotation_quaternion":
                 held /= np.linalg.norm(held, axis=1, keepdims=True)
             for i, fc in enumerate(group):
-                for kp in [kp for kp in fc.keyframe_points if times[k0] < kp.co[0] < times[k1]][::-1]:
+                inside = [kp for kp in fc.keyframe_points if times[k0] < kp.co[0] < times[k1]]
+                for kp in inside[::-1]:
                     fc.keyframe_points.remove(kp)
-                for t, v in zip(times[k0:k1 + 1], held[:, i]):
+                for t, v in zip(times[k0 : k1 + 1], held[:, i], strict=True):
                     kp = fc.keyframe_points.insert(t, v, options={"FAST"})
                     if t < times[k1]:  # the curve after the held keys keeps its interpolation
                         kp.interpolation = "LINEAR"
@@ -385,4 +397,7 @@ if fur:
 export(args.textured_dst)
 
 lo, hi = mesh_bbox(mesh)
-print(f"PREP_OK size={[round((hi[i] - lo[i]) / UNITS, 4) for i in range(3)]} feet_z={round(lo[2] / UNITS, 4)}")
+print(
+    f"PREP_OK size={[round((hi[i] - lo[i]) / UNITS, 4) for i in range(3)]}",
+    f"feet_z={round(lo[2] / UNITS, 4)}",
+)
