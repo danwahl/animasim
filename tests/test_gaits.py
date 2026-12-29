@@ -39,3 +39,4 @@ def test_at_rest_it_idles_and_a_deer_walks_across_a_road():
     assert gaits.at("deer", 0.0) == ("Idle", 1.0)
     assert gaits.at("deer", 2.0) == ("Walk", pytest.approx(2.34, abs=0.05))
     assert gaits.at("deer", 6.0)[0] == "Gallop"
+    assert gaits.ranges("deer")["Gallop"][0] == pytest.approx(3.17, abs=0.02)  # the README's 3.2

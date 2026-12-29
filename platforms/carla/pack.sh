@@ -27,10 +27,10 @@ open(f"{d}/AnimaSim.uplugin", "w").write(re.sub(r'"Description": "[^"]*"', f'"De
 PY
 fi
 
-# The editor job: every animal in the manifest, by its FBX in the import tree, as a prop and
-# as a walker. A walker's clips are Idle and its gaits, each with the body speed that keeps its
-# planted feet still and the speed from which it plays (animasim.gaits); its capsule spans half the body's length, as CARLA's
-# walkers stand upright.
+# The editor job: every animal in the manifest, by its FBX in the import tree, as a prop and as a
+# walker. A walker's clips are Idle and its gaits, each with the body speed that keeps its planted
+# feet still and the speed from which it plays (animasim.gaits); its capsule spans half the body's
+# length, as CARLA's walkers stand upright.
 mkdir -p "$HERE/out/pack"
 uv run --directory "$REPO" python - "$HERE/AnimaSim.json" "$HERE/out/pack/job.json" <<'PY'
 import json, sys
