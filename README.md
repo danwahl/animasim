@@ -81,20 +81,21 @@ Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antl
 For a simulation where animals get touched, the wheel ships per-animal data and a simulator-agnostic injury scorer:
 
 ```python
-from animasim import hulls, injury
+from animasim import gaits, hulls, injury
 
 rat = hulls.load("rat")
 body = hulls.standing(rat["clips"]["Walk"]["clip"])  # one rigid convex hull, on the ground
 injured = hulls.lying(rat["clips"]["Death"]["end"])  # the Death clip's last pose, on the ground
 speed = rat["gaits"]["Walk"]["speed"]                # m/s that keeps the planted feet still
 period = rat["loops"]["Walk"]                        # s per loop of the clip
+clip, rate = gaits.at("deer", 2.0)                   # the gait for 2 m/s, and its playback rate
 
 scorer = injury.Scorer(injury.thresholds("rat"))     # or thresholds("horse", mass=50) for a foal
 records = scorer.step(dt, contacts, before, after, others_before, others_after)
 ```
 
 - **Hulls** (`hulls.load`): each clip's trunk hull, over the whole clip and in its last frame, plus a hull per trunk bone with its pose per frame, for a body of several rigid parts. Every hull has at most 64 vertices, Isaac's limit, so every simulator collides with the same shape.
-- **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period.
+- **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period. `gaits.at` picks the clip for any other speed: the one whose strides per second come nearer a real animal's of that mass ([Heglund & Taylor 1988](https://doi.org/10.1242/jeb.138.1.301)), played at the rate that keeps the feet planted. A deer walks up to 3.2 m/s and gallops from there; the assets have no trot, so a fast walk stands in for it.
 - **Injury** (`injury.Scorer`): judges each physics step from the contact impulses on the animal and the body velocities. An impact injures at `impact_j` of contact work, a crush at `clamp_n` held over `clamp_s`. The thresholds are the rat's, scaled to each animal's mass. `injury.crush` and `Thresholds` are there to call directly, for another mass or other limits.
 
 [docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for all 12 animals in MuJoCo, Isaac Sim and SAPIEN (both PhysX), with adapters in `platforms/mujoco/calibrate.py`, `platforms/isaacsim/calibrate.py` and `platforms/sapien/calibrate.py`.

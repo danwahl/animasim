@@ -32,6 +32,7 @@ src/animasim/
   shading.py       USD shading variant set: flat / smooth / textured (default)
   hulls.py         convex colliders (per clip, per bone with poses), loop periods and gait
                    speeds from the generated glb; `write` regenerates generated/hulls/
+  gaits.py         which gait clip to play at a given speed, and its playback rate
   injury.py        simulator-agnostic injury scorer (impact work, crush) and thresholds
   mujoco.py        Animation: plays the animated MJCF's clips on its mocap bones
   sapien.py        fur: restores the fur texture on a loaded URDF animal

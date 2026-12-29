@@ -12,11 +12,12 @@ CARLA release does not ship: cooked into a pack, its shaders are not the release
 the mesh does not draw. Each instance is reparented to CARLA's M_SimpleMaster with the
 diffuse texture, or white tinted to the diffuse colour, so it uses the release's shaders.
 
-Each walker ({"name", "fbx", "clips": [[clip, speed m/s], ...], "capsule": [radius, half
-height] m}) is a skeletal mesh in /AnimaSim/Walkers/<name>/ with a child of CARLA's BP_Walker,
+Each walker ({"name", "fbx", "clips": [[clip, speed, from], ...], "capsule": [radius,
+half height] m}) is a skeletal mesh in /AnimaSim/Walkers/<name>/ with a child of CARLA's BP_Walker,
 so CARLA lists it as walker.pedestrian.<name> and drives it like a pedestrian. Its animation
-blueprint crossfades the clips by ground speed, the first (Idle) at 0, and advances each
-moving clip at speed / its gait speed, which keeps the planted feet still as in Isaac Sim.
+blueprint plays the last clip whose "from" speed (m/s) the ground speed exceeds, the first
+(Idle) at rest, and advances each moving clip at ground speed / its gait speed, which keeps the
+planted feet still as in Isaac Sim.
 """
 
 import json
@@ -27,6 +28,8 @@ import unreal
 
 MASTER = "/Game/Carla/Static/GenericMaterials/000_Masters/M_SimpleMaster.M_SimpleMaster"
 WALKER = "/Game/Carla/Blueprints/Walkers/BP_Walker"
+STILL = 1.0  # cm/s, at or under which a walker idles
+BLEND = 0.2  # s to change gait
 SIZES = ((0.5, "Tiny"), (2.0, "Small"), (8.0, "Medium"), (float("inf"), "Big"))
 
 
@@ -126,9 +129,8 @@ def link(a, b):
 
 def anim_blueprint(dest, skeleton, clips):
     """An AnimBlueprint (parent WalkerAnim, which CARLA's bone control expects) over
-    [(AnimSequence, gait speed m/s)], the first at rest. Speed is the pawn's horizontal speed in
-    cm/s. A blend space would be the usual tool, but one built from Python plays nothing once
-    cooked."""
+    [(AnimSequence, gait speed, speed it plays from)] (m/s), the first at rest. Speed is the
+    pawn's horizontal speed in cm/s."""
     bel, pin = unreal.BlueprintEditorLibrary, unreal.BlueprintEditorLibrary.find_input_pin
     out = unreal.BlueprintEditorLibrary.find_output_pin
     f = unreal.AnimBlueprintFactory()
@@ -159,7 +161,7 @@ def anim_blueprint(dest, skeleton, clips):
     then = bel.find_then_pin(setv)
     dt = out(ev.find_event_node("BlueprintUpdateAnimation"), "DeltaTimeX")
     math = "/Script/Engine.KismetMathLibrary:"
-    for i, (seq, v) in enumerate(clips[1:], 1):
+    for i, (seq, v, _) in enumerate(clips[1:], 1):
         var = f"T{i}"
         mul = ev.add_call_function_node(math + "Multiply_DoubleDouble")
         div = ev.add_call_function_node(math + "Divide_DoubleDouble")
@@ -181,7 +183,7 @@ def anim_blueprint(dest, skeleton, clips):
     ag = unreal.BlueprintGraphEditor.get_graph_editor(abp.get_animation_graphs()[0])
     speed = lambda: out(ag.add_get_member_variable_node("Speed"), "Speed")  # noqa: E731
     players = []
-    for i, (seq, v) in enumerate(clips):
+    for i, (seq, v, _) in enumerate(clips):
         kind = "Evaluate" if v > 0 else "Play"
         node = ag.create_node_from_name(
             f"Animation|Sequences|{kind}'{seq.get_name()}'", unreal.Vector2D(-900, 250 * i), []
@@ -190,24 +192,21 @@ def anim_blueprint(dest, skeleton, clips):
             link(out(ag.add_get_member_variable_node(f"T{i}"), f"T{i}"), pin(node, "ExplicitTime"))
         players.append(node)
     pose = out(players[0], "Pose")
-    for (_, lo), (_, hi), node in zip(clips, clips[1:], players[1:], strict=False):
+    for (_, _, start), node in zip(clips[1:], players[1:], strict=True):
         blend = ag.create_node_from_name(
-            "Animation|Blends|TwoWayBlend", unreal.Vector2D(-300, 0), []
+            "Animation|Blends|BlendPosesbybool", unreal.Vector2D(-300, 0), []
         )
-        alpha = ag.create_node_from_name(
-            "Math|Float|MapRangeClamped", unreal.Vector2D(-600, -300), []
-        )
-        link(speed(), pin(alpha, "Value"))
-        for name, value in (
-            ("InRangeA", lo * 100),
-            ("InRangeB", hi * 100),
-            ("OutRangeA", 0),
-            ("OutRangeB", 1),
+        faster = ag.add_call_function_node(math + "Greater_DoubleDouble")
+        link(speed(), pin(faster, "A"))
+        link(out(faster, "ReturnValue"), pin(blend, "bActiveValue"))
+        link(out(node, "Pose"), pin(blend, "BlendPose_0"))  # true
+        link(pose, pin(blend, "BlendPose_1"))
+        for name, node_, value in (
+            ("B", faster, max(start * 100, STILL)),
+            ("BlendTime_0", blend, BLEND),
+            ("BlendTime_1", blend, BLEND),
         ):
-            unreal.BlueprintGraphPinLibrary.set_pin_value(pin(alpha, name), str(value))
-        link(out(alpha, "ReturnValue"), pin(blend, "Alpha"))
-        link(pose, pin(blend, "A"))
-        link(out(node, "Pose"), pin(blend, "B"))
+            unreal.BlueprintGraphPinLibrary.set_pin_value(pin(node_, name), str(value))
         pose = out(blend, "Pose")
     link(pose, pin(abp.get_nodes_of_class(unreal.AnimGraphNode_Root)[0], "Result"))
     bel.compile_blueprint(abp)
@@ -322,9 +321,9 @@ def build_walker(walker, mesh, seqs):
     eal, bel = unreal.EditorAssetLibrary, unreal.BlueprintEditorLibrary
     dest = f"/AnimaSim/Walkers/{walker['name']}"
     clips = []
-    for clip, v in walker["clips"]:
+    for clip, *speeds in walker["clips"]:
         (seq,) = [a for n, a in seqs.items() if n.endswith("_" + clip)]
-        clips.append((seq, v))
+        clips.append((seq, *speeds))
     abp = anim_blueprint(dest, mesh.get_editor_property("skeleton"), clips)
 
     bp = bel.create_blueprint_asset_with_parent(
@@ -358,7 +357,7 @@ def build_walker(walker, mesh, seqs):
     return {
         "name": walker["name"],
         "class": str(bp.generated_class().get_path_name()),
-        "clips": [str(s.get_name()) for s, _ in clips],
+        "clips": [str(s.get_name()) for s, *_ in clips],
         "dims_m": [round(2 * v / 100.0, 3) for v in (e.x, e.y, e.z)],
     }
 
