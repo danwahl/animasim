@@ -225,6 +225,21 @@ def remove_paw_scrapes(clips):
         print(f"PREP removed the paw scrape from {clip} (keys {k0}-{k1})")
 
 
+def close_loops():
+    """End each gait on its first pose. Some stop a frame short of it, a gap that
+    animasim.clips blends over but Unreal, which plays keys alone, jumps."""
+    for action in bpy.data.actions:
+        if action.name.rsplit("|", 1)[-1] not in ("Walk", "Run", "Gallop"):
+            continue
+        start, end = action.frame_range
+        curves = [(fc, fc.evaluate(start)) for fc in fcurves(action)]
+        if max(abs(fc.evaluate(end) - first) for fc, first in curves) < 1e-4:
+            continue
+        for fc, first in curves:
+            fc.keyframe_points.insert(end + 1, first)
+        print(f"PREP closed the loop of {action.name}")
+
+
 UNITS = 1.0  # Blender units per metre
 
 
@@ -268,6 +283,7 @@ def bake_rig():
 
 if arm:
     remove_paw_scrapes(set(filter(None, args.paw_scrapes.split(","))))
+    close_loops()
     bake_rig()
 else:
     # Scale to real-world height, then apply so the size lives in the mesh data (no factor left).
