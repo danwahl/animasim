@@ -26,8 +26,8 @@ Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.dee
 In a CARLA 1.0 release (the `carlasim/carla:1.0` image, or the Linux package), with the pack from the release:
 
 ```bash
-gh release download v0.7.0 -p 'AnimaSim-*-carla-1.0-Linux.tar.gz'
-python3 "$CARLA_ROOT/Tools/carla_pack.py" install --server "$CARLA_ROOT" AnimaSim-0.7.0-carla-1.0-Linux.tar.gz
+gh release download v0.10.0 -p 'AnimaSim-*-carla-1.0-Linux.tar.gz'
+python3 "$CARLA_ROOT/Tools/carla_pack.py" install --server "$CARLA_ROOT" AnimaSim-0.10.0-carla-1.0-Linux.tar.gz
 "$CARLA_ROOT/CarlaUnreal.sh" &                # start the server, then:
 python platforms/carla/spawn_menagerie.py --x -47.8 --y 20.4   # a Town10HD junction
 ```

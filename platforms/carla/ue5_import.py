@@ -115,8 +115,8 @@ def skeletal_options():
                  ("import_materials", True), ("import_textures", True),
                  ("mesh_type_to_import", unreal.FBXImportType.FBXIT_SKELETAL_MESH)):
         ui.set_editor_property(k, v)
-    # The rat's and spider's clips are 24 fps and import at 30: snap each one's end to a whole
-    # frame rather than drop it.
+    # The alpaca's, rat's and spider's clips are 24 fps and import at 30: snap each one's end to
+    # a whole frame rather than drop it.
     data = ui.get_editor_property("anim_sequence_import_data")
     data.set_editor_property("snap_to_closest_frame_boundary", True)
     return ui

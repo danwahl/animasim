@@ -226,7 +226,7 @@ def remove_paw_scrapes(clips):
 
 
 def close_loops():
-    """End each gait on its first pose. Some stop a frame short of it, a gap that
+    """End each Walk, Run and Gallop on its first pose. Some stop a frame short of it, a gap that
     animasim.clips blends over but Unreal, which plays keys alone, jumps."""
     for action in bpy.data.actions:
         if action.name.rsplit("|", 1)[-1] not in ("Walk", "Run", "Gallop"):
