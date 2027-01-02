@@ -81,18 +81,24 @@ class Thresholds:
 
 
 RAT = Thresholds(mass=0.3, impact_j=0.8, impact_tau=0.15, clamp_n=30.0, clamp_s=0.08)
+# A 3.6 J blow breaks the keel of half of hens at 44 to 48 weeks, near their most fragile age, by
+# a model fitted to drop tests on carcasses (Toscano et al. 2018,
+# doi:10.1371/journal.pone.0200025, Fig 1). The rest is the rat's: no crush limit was found.
+CHICKEN = replace(RAT.scaled(2.0), impact_j=3.6)
+_MEASURED = {"chicken": CHICKEN}
 
 
 def thresholds(animal, mass: float | None = None) -> Thresholds:
-    """An animal's thresholds (a ``config.Animal`` or its name): the rat's, scaled to its
-    ``mass_kg``, or to ``mass`` for a lighter or heavier one. For other values, build
-    ``Thresholds`` directly or ``replace`` fields of these. Past the mammals' masses, and for
-    the spider's exoskeleton, they are a rough extrapolation."""
+    """An animal's thresholds (a ``config.Animal`` or its name): its own where measured
+    (``CHICKEN``), else the rat's, scaled to its ``mass_kg``, or to ``mass`` for a lighter or
+    heavier one. For other values, build ``Thresholds`` directly or ``replace`` fields of these.
+    Past the mammals' masses, and for the spider's exoskeleton, they are a rough extrapolation."""
     if isinstance(animal, str):
         from . import config
 
         animal = config.get(animal)
-    return RAT.scaled(animal.mass_kg if mass is None else mass)
+    own = _MEASURED.get(animal.name, RAT)
+    return own.scaled(animal.mass_kg if mass is None else mass)
 
 
 class Body(NamedTuple):

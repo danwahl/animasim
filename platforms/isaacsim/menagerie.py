@@ -1,4 +1,4 @@
-"""Render all 12 AnimaSim animals walking together in Isaac Sim.
+"""Render every AnimaSim animal but the spider, too small to show, walking together in Isaac Sim.
 
 Same animal lineup as ``platforms/mujoco/menagerie.py``, rotated so the herd faces +X,
 the pilot's walking direction. Each animal is referenced under its own rig Xform
@@ -23,7 +23,7 @@ OUT = REPO / "platforms/isaacsim/out"
 
 # MuJoCo's menagerie grid, remapped to the herd's march along +X: the MuJoCo row axis
 # (back-to-front) becomes Isaac's X axis and the MuJoCo column axis becomes Isaac's -Y axis.
-# Both cameras sit at the front corner by the spider, so this view reads mirrored. The animal
+# Both cameras sit at the front corner by the rat, so this view reads mirrored. The animal
 # order matches platforms/mujoco/menagerie.py.
 PLACEMENTS = (
     # back row (x=-2.5): big hoofed, the stag beside the deer
@@ -36,11 +36,11 @@ PLACEMENTS = (
     ("alpaca",     0.0,   0.0),
     ("wolf",       0.0,  -1.0),
     ("husky",      0.0,  -2.0),
-    # front row (x=+1.5): the smallest, the spider nearest the camera
+    # front row (x=+1.5): the smallest, the rat nearest the camera
     ("shibainu",  +1.5,  +1.0),
     ("fox",       +1.5,   0.0),
-    ("rat",       +1.5,  -1.0),
-    ("spider",    +1.5,  -2.0),
+    ("chicken",   +1.5,  -1.0),
+    ("rat",       +1.5,  -2.0),
 )
 CLIP = "Walk"
 
@@ -55,10 +55,11 @@ BODY_LENGTH_M = {
     "alpaca": 1.33, "cow": 2.64, "deer": 1.56, "donkey": 1.68,
     "fox": 0.93, "horse": 2.44, "husky": 0.96,
     "shibainu": 0.71, "stag": 1.90, "wolf": 1.57, "rat": 0.35, "spider": 0.06,
+    "chicken": 0.40,
 }
 
 # Pilot's camera: 3/4 front-right framing of the origin. The grid is centred roughly
-# under the same lookat, so the same camera covers all 12 with room to spare.
+# under the same lookat, so the same camera covers all of them with room to spare.
 _CAM_EYE = [4.0, -4.5, 2.4]
 _CAM_TARGET = [0.0, 0.0, 0.6]
 _LIGHT_EMISSION = (-1.0, 1.0, -1.6)

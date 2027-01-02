@@ -51,7 +51,7 @@ def main() -> None:
     try:
         for animal, dx, dy in _placements():
             x, y = _world(dx, dy)
-            loc = carla.Location(x=x, y=y, z=ground_z(world, x, y))  # z=0 would bury the spider
+            loc = carla.Location(x=x, y=y, z=ground_z(world, x, y))  # the road is above z=0
             actors.append(
                 world.spawn_actor(
                     lib.find(f"static.prop.{animal}"),

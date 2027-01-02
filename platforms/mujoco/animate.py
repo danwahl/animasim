@@ -1,4 +1,4 @@
-"""Render all 12 animals playing a clip in place, in the menagerie's grid, to an MP4.
+"""Render the menagerie's animals playing a clip in place, in its grid, to an MP4.
 
     uv run python platforms/mujoco/animate.py [clip] [seconds]
 

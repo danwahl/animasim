@@ -44,7 +44,7 @@ bpy.ops.wm.obj_export(
     export_selected_objects=True,
     export_animation=False,
     apply_modifiers=True,
-    export_uv=False,
+    export_uv=True,
     export_normals=True,
     export_materials=True,
     forward_axis="NEGATIVE_Z",

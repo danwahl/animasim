@@ -116,5 +116,14 @@
             </BoundingBox>
             <Properties><Property name="model_id" value="113" /></Properties>
         </Pedestrian>
+        <Pedestrian name="chicken" mass="2.0" model="chicken" pedestrianCategory="animal"
+            model3d="../models/chicken.osgb">
+            <ParameterDeclarations />
+            <BoundingBox>
+                <Center x="0.0" y="0.0" z="0.208" />
+                <Dimensions width="0.20" length="0.40" height="0.416" />
+            </BoundingBox>
+            <Properties><Property name="model_id" value="114" /></Properties>
+        </Pedestrian>
     </Catalog>
 </OpenSCENARIO>

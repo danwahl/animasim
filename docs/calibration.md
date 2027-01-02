@@ -19,7 +19,7 @@ uv run --with sapien python platforms/sapien/calibrate.py [animal ...]
 
 ## Results
 
-All 84 cases pass in each simulator: every x2 case injures by its own cause and no x0.5 case injures. Readings over loads, MuJoCo 3.8 / Isaac Sim 6.0 (PhysX, CPU, TGS) / SAPIEN 3.0 (PhysX, CPU, TGS):
+All 91 cases pass in each simulator: every x2 case injures by its own cause and no x0.5 case injures. Readings over loads, MuJoCo 3.8 / Isaac Sim 6.0 (PhysX, CPU, TGS) / SAPIEN 3.0 (PhysX, CPU, TGS):
 
 | Animal | drop x0.5 | drop x2 | press x0.5 | press x2 | pin x0.5 | pin x2 |
 |---|---|---|---|---|---|---|
@@ -33,6 +33,7 @@ All 84 cases pass in each simulator: every x2 case injures by its own cause and 
 | husky | 0.92 / 0.92 / 0.89 | 0.93 / 0.95 / 0.91 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.97 / 0.98 / 1.00 | 0.98 / 1.00 / 1.00 |
 | shibainu | 0.86 / 0.90 / 0.91 | 0.93 / 0.91 / 0.92 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 |
 | wolf | 1.08 / 0.99 / 0.94 | 1.02 / 0.95 / 0.94 | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 |
+| chicken | 0.88 / 0.91 / 0.82 | 0.94 / 0.94 / 0.84 | 1.00 / 1.00 / 1.00 | 1.01 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 |
 | rat | 0.81 / 0.86 / 0.88 | 0.88 / 0.91 / 0.90 | 1.01 / 1.00 / 1.00 | 1.00 / 1.00 / 1.00 | 0.98 / 1.02 / 0.99 | 0.97 / 1.02 / 1.00 |
 | spider | 0.91 / 0.66 / 0.94 | 0.93 / 0.65 / 0.93 | 0.98 / 1.00 / 1.00 | 0.97 / 1.00 / 1.00 | 0.98 / 0.99 / 0.99 | 0.97 / 1.00 / 0.99 |
 

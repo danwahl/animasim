@@ -4,7 +4,7 @@
 #   ./run.sh convert [animal]   # out/flat/<animal>.glb -> <animal>.usd (all clips) + shading variants; default deer
 #   ./run.sh spawn              # spawn the deer USD on a ground plane (headless; screenshot)
 #   ./run.sh pilot              # play a clip and drive the deer along a path
-#   ./run.sh menagerie          # all 12 animals walking together
+#   ./run.sh menagerie          # the animals walking together
 #   ./run.sh calibrate [animal ...]  # the injury calibration cases in PhysX (all animals by default)
 #
 # Append --windowed to spawn/pilot/menagerie for an interactive session (needs display/livestream).

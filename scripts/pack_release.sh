@@ -19,6 +19,7 @@ cp "$REPO"/assets/generated/osgb/*.osgb     "$ESMINI/models/"
 cp "$REPO"/assets/generated/textures/*_detail.png "$ESMINI/textures/"  # models/ reference ../textures
 cp "$REPO"/platforms/esmini/scenarios/*.xosc "$ESMINI/scenarios/"
 cp "$REPO"/platforms/esmini/roads/*.xodr     "$ESMINI/roads/"
+cp "$REPO/LICENSE" "$ESMINI/"
 cat > "$ESMINI/README.md" <<'EOF'
 # AnimaSim — esmini asset pack
 
@@ -50,6 +51,7 @@ ISAAC="$(mktemp -d)/AnimaSim"
 mkdir -p "$ISAAC/textures"
 cp -r "$REPO"/assets/generated/usd "$ISAAC/usd"
 cp "$REPO"/assets/generated/textures/*_detail.png "$ISAAC/textures/"  # usd/ references ../textures
+cp "$REPO/LICENSE" "$ISAAC/"
 cat > "$ISAAC/README.md" <<'EOF'
 # AnimaSim — Isaac Sim / USD asset pack
 

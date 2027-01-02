@@ -357,66 +357,69 @@ def _smooth_obj(src: Path, dst: Path) -> None:
 
 def _texture_obj(obj: Path, animal: Animal, scale: float) -> None:
     """Give obj, in place, the animal's textured look (shading.TEXTURES) in the form every
-    engine reads: box UVs on fur faces, in the shading module's span; fur materials get
-    Kd = 2 * base colour and map_Kd the shared detail texture, whose mean is 0.5, as the fur
-    MDL does. Engines multiply the two, so the colour stays on the material and one grey texture
-    serves every animal; a colour baked into the texture would darken under MuJoCo's lighting,
-    which saturates before the texture multiplies. Every material is matte (Ks 0) but a gloss,
-    and Ka = Kd: the source's white Ka washes out untextured colours in OpenSceneGraph."""
+    engine reads: box UVs on fur faces, in the shading module's span, or the source's own; fur
+    materials get Kd = base colour / the texture's mean and map_Kd the shared detail texture,
+    as the fur MDL does. Engines multiply the two, so the colour stays on the material and
+    animals share grey textures; a colour baked into the texture would darken under MuJoCo's
+    lighting, which saturates before the texture multiplies. Every material is matte (Ks 0) but a
+    gloss, and Ka = Kd: the source's white Ka washes out untextured colours in OpenSceneGraph."""
     import os
 
     import numpy as np
 
-    from .shading import TEXTURES, TEXTURES_DIR, Fur, Gloss
+    from .shading import TEXTURE_MEAN, TEXTURES_DIR, Fur, Gloss, looks
 
-    look = TEXTURES.get(animal.name)
-    named = set(look.materials) if look else set()
-    fur = look if isinstance(look, Fur) else None
+    named = looks(animal.name)
 
-    def is_named(mat: str | None) -> bool:  # glTF writes Blender's "Material.001" as "Material_001"
-        return mat is not None and mat.replace(".", "_") in named
+    def look_of(mat: str | None):  # glTF writes Blender's "Material.001" as "Material_001"
+        return named.get(mat.replace(".", "_")) if mat else None
 
     mtl = obj.with_suffix(".mtl")
-    out, mat, kd = [], None, {}
+    out, mat, look, kd = [], None, None, {}
     for ln in mtl.read_text().splitlines():
         w = ln.split()
         if w[:1] == ["newmtl"]:
             mat = w[1]
+            look = look_of(mat)
         elif w[:1] == ["Kd"]:
-            kd[mat] = np.array([float(x) for x in w[1:4]]) * (2 if fur and is_named(mat) else 1)
+            mean = TEXTURE_MEAN[look.texture] if isinstance(look, Fur) else 1
+            kd[mat] = np.array([float(x) for x in w[1:4]]) / mean
             rgb = " ".join(f"{c:.6f}" for c in np.minimum(kd[mat], 1))
             out += [f"Ka {rgb}", f"Kd {rgb}"]
-            if fur and is_named(mat):
-                tex = Path(os.path.relpath(TEXTURES_DIR / fur.texture, obj.parent)).as_posix()
+            if isinstance(look, Fur):
+                tex = Path(os.path.relpath(TEXTURES_DIR / look.texture, obj.parent)).as_posix()
                 out.append(f"map_Kd {tex}")
             continue
         elif w[:1] in (["Ka"], ["map_Kd"]):
             continue
         elif w[:1] == ["Ks"]:
-            gloss = isinstance(look, Gloss) and is_named(mat)
-            ln = "Ks 0.500000 0.500000 0.500000" if gloss else "Ks 0.000000 0.000000 0.000000"
-        elif w[:1] == ["Ns"] and isinstance(look, Gloss) and is_named(mat):
+            ks = 0.5 if isinstance(look, Gloss) else 0
+            ln = f"Ks {ks:.6f} {ks:.6f} {ks:.6f}"
+        elif w[:1] == ["Ns"] and isinstance(look, Gloss):
             ln = f"Ns {1000 * (1 - look.roughness) ** 2:.6f}"
         out.append(ln)
     mtl.write_text("\n".join(out) + "\n")
 
     planes = np.array([[2, 1], [2, 0], [0, 1]])  # as shading.box_uvs: Y-up, body along +Z
-    points, uvs, lines, mat = [], [], [], None
+    points, source, uvs, lines, look = [], [], [], [], None
     for ln in obj.read_text().splitlines():
         w = ln.split()
         if w[:1] == ["v"]:
             points.append([float(x) for x in w[1:4]])
         elif w[:1] == ["vt"]:
+            source.append([float(x) for x in w[1:3]])
             continue
         elif w[:1] == ["usemtl"]:
-            mat = w[1]
+            look = look_of(w[1])
         elif w[:1] == ["f"]:
             corners = [c.split("/") for c in w[1:]]
-            if fur and is_named(mat):
+            if isinstance(look, Fur) and look.span_m is None:
+                uv = np.array([source[int(c[1]) - 1] for c in corners])
+            elif isinstance(look, Fur):
                 p = np.array([points[int(c[0]) - 1 if int(c[0]) > 0 else int(c[0])]
                               for c in corners]) * scale
                 n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))
-                uv = p[:, planes[np.abs(n).argmax()]] / fur.span_m
+                uv = p[:, planes[np.abs(n).argmax()]] / look.span_m
             else:
                 uv = np.zeros((len(corners), 2))
             ids = []
@@ -497,9 +500,11 @@ _OSGCONV_ORIENT = "90-0,0,1"
 
 def _srgb_mtl(src: Path, dst: Path) -> None:
     """Write src's MTL to dst with Ka and Kd sRGB-encoded. A fur material (one with a map_Kd)
-    holds twice its base colour (_texture_obj), so its base is encoded and doubled again;
-    pale coats clip at 1, as they do in the linear MTL."""
+    holds its base colour over the texture's mean (_texture_obj), so its base is encoded and
+    divided again; pale coats clip at 1, as they do in the linear MTL."""
     import numpy as np
+
+    from .shading import TEXTURE_MEAN
 
     def encode(c):
         return np.where(c <= 0.0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - 0.055)
@@ -513,12 +518,13 @@ def _srgb_mtl(src: Path, dst: Path) -> None:
     blocks.append(block)
     out = []
     for block in blocks:
-        fur = any(ln.startswith("map_Kd ") for ln in block)
+        texture = next((Path(ln.split()[1]).name for ln in block if ln.startswith("map_Kd ")), None)
+        mean = TEXTURE_MEAN[texture] if texture else 1
         for ln in block:
             w = ln.split()
             if w[:1] in (["Ka"], ["Kd"]):
                 c = np.array([float(x) for x in w[1:4]])
-                c = np.minimum(2 * encode(c / 2), 1) if fur else encode(c)
+                c = np.minimum(encode(c * mean) / mean, 1)
                 ln = f"{w[0]} " + " ".join(f"{x:.6f}" for x in c)
             out.append(ln)
     dst.write_text("\n".join(out) + "\n")
@@ -585,7 +591,7 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         work = Path(tmp)
         shutil.copy(obj_path, work / obj_path.name)
         mtl = obj_path.with_suffix(".mtl")
-        textures, kd, mat = {}, {}, None  # texture file name -> its path; material -> Kd
+        textures, kd, mat = {}, {}, None  # material -> its texture's path; material -> Kd
         if mtl.exists():
             lines = []
             for line in mtl.read_text().splitlines():
@@ -596,7 +602,7 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
                     kd[mat] = w[1].strip()
                 elif w[:1] == ["map_Kd"]:  # obj2mjcf reads textures beside the OBJ
                     path = (mtl.parent / w[1].strip()).resolve()
-                    textures[path.name] = path
+                    textures[mat] = path
                     shutil.copy(path, work / path.name)
                     line = f"map_Kd {path.name}"
                 lines.append(line)
@@ -620,18 +626,17 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         for mesh in root.iter("mesh"):
             mesh.set("name", f"{name}_{part(Path(mesh.get('file')).stem)}")
             mesh.set("scale", f"{scale:.6f} {scale:.6f} {scale:.6f}")
-        # An animal's fur shares one texture, which stays in TEXTURES_DIR. MuJoCo multiplies it
-        # by rgba, which obj2mjcf drops for textured materials, so restore Kd.
-        assert len(textures) <= 1, f"{obj_path.name}: more than one texture"
+        # Textures stay in TEXTURES_DIR. MuJoCo multiplies them by rgba, which obj2mjcf drops for
+        # textured materials, so restore Kd.
         asset = root.find("asset")
         for texture in asset.findall("texture"):
             asset.remove(texture)
-        for path in textures.values():
+        for path in dict.fromkeys(textures.values()):
             ET.SubElement(asset, "texture", type="2d", name=f"{name}_{path.stem}",
                           file=Path(os.path.relpath(path, dst.parent)).as_posix())
         for material in root.iter("material"):
             if material.get("texture"):
-                material.set("texture", f"{name}_{path.stem}")
+                material.set("texture", f"{name}_{textures[material.get('name')].stem}")
                 material.set("rgba", f"{kd[material.get('name')]} 1")
             material.set("name", f"{name}_{material.get('name')}")
         body = root.find(".//body")
@@ -663,10 +668,11 @@ def _obj_to_mjcf(obj_path: Path, dst: Path, scale: float) -> None:
         # obj2mjcf's material.mtl keeps only its last material; every split mesh names it, so
         # rewrite it whole for other OBJ readers (SAPIEN's URDF), the texture where MJCF has it.
         if mtl.exists():
+            files = {path.name: path for path in textures.values()}
             lines = []
             for line in (work / mtl.name).read_text().splitlines():
                 if line.startswith("map_Kd"):
-                    path = textures[line.split(maxsplit=1)[1]]
+                    path = files[line.split(maxsplit=1)[1]]
                     line = f"map_Kd {Path(os.path.relpath(path, dst.parent)).as_posix()}"
                 lines.append(line)
             (dst.parent / "material.mtl").write_text("\n".join(lines) + "\n")
@@ -683,6 +689,7 @@ def _add_collider(animal: Animal) -> None:
     from scipy.spatial import ConvexHull
 
     from . import hulls
+    from .shading import TEXTURE_MEAN
 
     def numbers(xs) -> str:
         return " ".join(f"{x:.6g}" for x in np.ravel(xs))
@@ -735,13 +742,14 @@ def _add_collider(animal: Animal) -> None:
     })
     # One visual per material mesh, coloured as its MJCF material. URDF readers take a texture
     # or a colour, not both, so the fur's detail texture is left out, and a furred material
-    # keeps its coat colour: the MJCF's is twice it, for a texture of mean 0.5 (docs/fur.md).
+    # keeps its coat colour: the MJCF's is that over the texture's mean (docs/fur.md).
     meshes = {m.get("name"): m for m in asset.findall("mesh")}
+    files = {t.get("name"): Path(t.get("file")).name for t in asset.findall("texture")}
     rgba = {}
     for m in asset.findall("material"):
         r, g, b, a = (float(x) for x in m.get("rgba").split())
-        half = 0.5 if m.get("texture") else 1.0
-        rgba[m.get("name")] = numbers([r * half, g * half, b * half, a])
+        mean = TEXTURE_MEAN[files[m.get("texture")]] if m.get("texture") else 1
+        rgba[m.get("name")] = numbers([r * mean, g * mean, b * mean, a])
     for geom in body.findall("geom[@class='visual']"):
         mesh = meshes[geom.get("mesh")]
         visual = ET.SubElement(link, "visual")
@@ -769,10 +777,11 @@ def _joint_weights(s):
     return weights
 
 
-def skin_parts(s):
+def skin_parts(s, own_uvs: bool = False):
     """The animated MJCF's skins for Skin s, one per glb material: (material, each skin
     vertex's source vertex, faces). A skin vertex is a position, a smoothing group of
-    ``shading.crease_normals`` and a set of joint weights."""
+    ``shading.crease_normals`` and a set of joint weights, and, for a skin drawn with the source's
+    own UVs, a UV."""
     import numpy as np
 
     from .hulls import _Z_UP
@@ -784,6 +793,8 @@ def skin_parts(s):
     _, weight = np.unique(_joint_weights(s).round(4), axis=0, return_inverse=True)
     corner = s.faces.ravel()
     keys = np.c_[position.ravel()[corner], normal, weight.ravel()[corner]]
+    if own_uvs:
+        keys = np.c_[keys, s.uv[corner].round(5)]
     _, group = np.unique(keys, axis=0, return_inverse=True)
     group = group.ravel()
     first = np.zeros(group.max() + 1, int)
@@ -804,13 +815,13 @@ def _add_skin(animal: Animal) -> None:
     as the glb does; bones are rigid, so a clip that scales one (the spider's Attack) plays
     it unscaled. MuJoCo shades a skin by its own vertex normals, so each skin vertex is a
     position and smoothing group of ``shading.crease_normals``, as the static model is shaded;
-    fur gets box UVs along each vertex's normal."""
+    fur gets box UVs along each vertex's normal, or the source's own."""
     import xml.etree.ElementTree as ET
 
     import numpy as np
 
     from . import hulls
-    from .shading import TEXTURES, Fur
+    from .shading import Fur, looks
 
     def numbers(xs) -> str:
         return " ".join(f"{x:.6g}" for x in np.ravel(xs))
@@ -838,7 +849,6 @@ def _add_skin(animal: Animal) -> None:
     for tag in ("texture", "material"):
         for e in static.find("asset").findall(tag):
             asset.append(e)
-    materials = {m.get("name"): m for m in asset.findall("material")}
     world = ET.SubElement(root, "worldbody")
     stored = hulls.load(animal)
     poses = s.bone_poses()
@@ -851,14 +861,18 @@ def _add_skin(animal: Animal) -> None:
             ET.SubElement(b, "geom", name=f"{body}_{i}", type="mesh", mesh=f"{body}_{i}",
                           group="3")
 
-    look = TEXTURES.get(name)
+    named = looks(name)
+    own_uvs = any(isinstance(f, Fur) and f.span_m is None for f in named.values())
     deformable = ET.SubElement(root, "deformable")
-    for gltf_material, used, faces in skin_parts(s):
+    for gltf_material, used, faces in skin_parts(s, own_uvs):
         material = f"{name}_{gltf_material}"
         v = vertices[used]
         skin = ET.SubElement(deformable, "skin", name=material, material=material,
                              vertex=numbers(v), face=numbers(faces))
-        if materials[material].get("texture") and isinstance(look, Fur):
+        look = named.get(gltf_material.replace(".", "_"))
+        if isinstance(look, Fur) and look.span_m is None:
+            skin.set("texcoord", numbers(s.uv[used]))
+        elif isinstance(look, Fur):
             normal = np.zeros_like(v)
             p = v[faces]
             n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])

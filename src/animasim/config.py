@@ -4,6 +4,7 @@ Each animal records the pack it came from (``Source``: author, URL, licence, dow
 date) and the rig it is animated with (``Rig``: skeleton root and clip names). Ten of
 Quaternius's "Ultimate Animated Animals" share one skeleton ("AnimalArmature") and split
 into two rigs by clip set; the rat and spider are single Quaternius models from Poly Pizza.
+The chicken is AnimaSim's own, built by scripts/animals/build_chicken.py.
 """
 
 from __future__ import annotations
@@ -75,6 +76,18 @@ POLY_PIZZA_SPIDER = Source(
     formats=("glb",),
 )
 
+# Built by scripts/animals/build_chicken.py; the vendored glb is the script's output.
+ANIMASIM_CHICKEN = Source(
+    key="animasim",
+    title="Chicken",
+    author="AnimaSim",
+    url="https://github.com/danwahl/animasim",
+    licence="MIT",
+    retrieved="2026-12-31",
+    animated="glb",
+    formats=("glb",),
+)
+
 # AnimalArmature's forelegs run FrontShoulder, FrontUpperLeg, FrontLowerLeg and its hind
 # legs BackShoulder, BackLeg, BackUpperLeg, BackLowerLeg; IK targets and poles weigh nothing.
 _QUADRUPED_LIMBS = r"LowerLeg|BackUpperLeg|Tail[2-9]|Ear|^IK|^FF|Pole"
@@ -98,6 +111,16 @@ RIG_CANINE = Rig(
         "Idle_2_HeadLow", "Idle_HitReact1", "Idle_HitReact2", "Jump_ToIdle", "Walk",
     ),
     _QUADRUPED_LIMBS,
+)
+
+RIG_CHICKEN = Rig(
+    "chicken",
+    "ChickenArmature",
+    (
+        "Attack", "Death", "Eating", "Flap", "Idle", "Idle_2", "Jump", "Preen", "Run",
+        "Scratch", "Sit", "Walk",
+    ),
+    r"Tibia|Metatarsus|Toes|HindToe|Wing|Tail",  # the legs below the thigh, and the feathers
 )
 
 RIG_RAT = Rig(
@@ -159,6 +182,8 @@ _ANIMALS: tuple[Animal, ...] = (
     Animal("husky", QUATERNIUS_UAA, "Husky", RIG_CANINE, 0.78, (0.24, 0.96, 0.78), 23),
     Animal("shibainu", QUATERNIUS_UAA, "ShibaInu", RIG_CANINE, 0.53, (0.18, 0.71, 0.53), 10),
     Animal("wolf", QUATERNIUS_UAA, "Wolf", RIG_CANINE, 0.80, (0.31, 1.57, 0.80), 40),
+    # A white laying hen, to the top of her comb.
+    Animal("chicken", ANIMASIM_CHICKEN, "Chicken", RIG_CHICKEN, 0.416, (0.20, 0.40, 0.416), 2.0),
     # Brown rat (0.10 m tall, 0.40 m with tail) and a large house spider (20 mm standing,
     # 60 mm front to back). Given to the millimetre: at this size, two decimals would be off
     # by 5-10%.

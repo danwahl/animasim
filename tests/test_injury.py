@@ -298,6 +298,9 @@ def test_every_animal_has_thresholds():
     assert horse.mass == 500 and horse.impact_j == pytest.approx(0.8 * 500 / 0.3)
     foal = thresholds(config.get("horse"), mass=50)
     assert foal == RAT.scaled(50) and foal.clamp_s < horse.clamp_s
+    hen = thresholds("chicken")
+    assert hen.impact_j == pytest.approx(3.6) and hen.clamp_n == RAT.scaled(2.0).clamp_n
+    assert thresholds("chicken", mass=1.0).impact_j == pytest.approx(1.8)
 
 
 @pytest.mark.parametrize("turn", [0, 1, 2])
