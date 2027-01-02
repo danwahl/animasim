@@ -80,6 +80,9 @@ def reparent(mi, master):
 
 def import_one(prop):
     dest = f"/AnimaSim/Static/Dynamic/{prop['name']}"
+    # A reimport keeps the materials reparent() has changed, whose colours it would then miss.
+    if unreal.EditorAssetLibrary.does_directory_exist(dest):
+        unreal.EditorAssetLibrary.delete_directory(dest)
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", prop["fbx"])
     task.set_editor_property("destination_path", dest)
