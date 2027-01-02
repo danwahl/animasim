@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="chicken">
+  <link name="chicken">
+    <inertial>
+      <origin xyz="5.59676e-05 -0.011839 0.163004" />
+      <mass value="2" />
+      <inertia ixx="0.0318853" ixy="-5.60229e-06" ixz="-2.08203e-05" iyy="0.0219403" iyz="0.00208505" izz="0.0160457" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_0.obj" />
+      </geometry>
+      <material name="chicken_Eyes_Black">
+        <color rgba="0.005 0.005 0.005 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_1.obj" />
+      </geometry>
+      <material name="chicken_Eyes_Iris">
+        <color rgba="0.62 0.17 0.015 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_2.obj" />
+      </geometry>
+      <material name="chicken_Beak">
+        <color rgba="0.5 0.3 0.11 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_3.obj" />
+      </geometry>
+      <material name="chicken_Skin">
+        <color rgba="0.6 0.36 0.085 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_4.obj" />
+      </geometry>
+      <material name="chicken_EarLobe">
+        <color rgba="0.82 0.79 0.72 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_5.obj" />
+      </geometry>
+      <material name="chicken_Comb">
+        <color rgba="0.55 0.02 0.018 1" />
+      </material>
+    </visual>
+    <visual>
+      <origin rpy="1.5707963 0 0" />
+      <geometry>
+        <mesh scale="0.999071 0.999071 0.999071" filename="../../mjcf/chicken/chicken_6.obj" />
+      </geometry>
+      <material name="chicken_Feathers">
+        <color rgba="0.8 0.77 0.7 1" />
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="chicken_collider.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

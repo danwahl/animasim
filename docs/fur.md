@@ -1,9 +1,11 @@
 # Fur scale
 
 Every platform's animals are textured (`src/animasim/shading.py`): each furred material's colour
-is multiplied by twice a fur-strand texture, `assets/generated/textures/fur_detail.png`, whose
-mean is 0.5, so the coat keeps its colour on average. Fur covers every hair-covered material,
-manes and tails included; eyes, noses, muzzles, hooves, horns, antlers and bare skin stay plain.
+is multiplied by a detail texture from `assets/generated/textures/` over the texture's mean, so the
+coat keeps its colour on average. Most take `fur_detail.png`, fur strands with a mean of 0.5; the
+alpaca takes fleece, and the chicken feathers and leg scales (below). Fur covers every hair-covered
+material, manes and tails included; eyes, noses, muzzles, hooves, horns, antlers, combs and bare
+skin stay plain.
 
 The texture starts from `fur_exemplar.png`, the luminance of TextureCan's "Fur Texture of
 Animals" (Fabrics 0037), scaled to a mean of 0.5. Repeated as is, its distinctive strand
@@ -44,13 +46,24 @@ TextureCan's "Stylized Fur and Hair Texture" (Fabric 0034). Its tufts read as lo
 spanning about **0.05** of a tile, paired with staple length. Alpacas are shorn once a year, so
 the tile uses half the 12-month staple, a fleece midway between shearings.
 
+The chicken takes two textures of its own, on UVs that `scripts/animals/build_chicken.py` gives
+its mesh, so that each follows the body: feathers run from head to tail, and along each flight
+feather, tail feather and thigh. Engines cap a material's colour over the texture's mean at 1, which would
+turn a white hen grey at a mean of 0.5, so both have a mean of 0.8. Their scale is by eye.
+
+- `feather_detail.png`: 3D Textures' [Stylized Feathers 002](https://3dtextures.me/2024/09/03/stylized-feathers-002/),
+  its luminance times its ambient occlusion, with the dark lines between feathers softened
+  (`scripts/feathers.py`).
+- `scale_detail.png`: drawn by `scripts/scales.py`, two rows of broad plates down the front of the
+  leg and small scales behind.
+
 The spider is glossy rather than furred, after a black widow's shiny abdomen.
 
 ## Per platform
 
-The USD's fur is an MDL material that computes colour × 2 × detail itself. MuJoCo and esmini
-multiply a material colour by its texture, so their materials carry twice the coat colour
-(capped at 1) and share the grey texture. CARLA's FBX import cannot multiply the two, so
+The USD's fur is an MDL material that computes colour × detail / mean itself. MuJoCo and esmini
+multiply a material colour by its texture, so their materials carry the coat colour over
+the texture's mean (capped at 1) and share the grey texture. CARLA's FBX import cannot multiply the two, so
 `platforms/carla/prep.sh` bakes a colour texture per furred material at the same resolution.
 SAPIEN's shaders likewise draw a texture in place of the colour, so the URDF carries the coat
 colour alone and `animasim.sapien.fur` tints a copy per material in memory after loading.

@@ -8,14 +8,15 @@ A second FBX, for CARLA's import, goes to --textured-dst with its textures besid
 names them without a path). UE's FBX import sets material inputs other than base colour only
 from a texture, so each material gets a flat roughness texture there, or it would import at
 UE's glossy default.
-With --fur, the named materials also get box UVs and a colour texture per material, the base
-colour times twice the shared detail texture, as animasim.shading's fur does; UE's import
-cannot multiply a texture by a colour, so the colour is baked in. --dst stays untextured, so
+With --fur, the named materials also get box UVs, or keep the source's own, and get a colour
+texture per material, the base colour times the shared detail texture over its mean, as
+animasim.shading's fur does; UE's import cannot multiply a texture by a colour, so the colour is
+baked in. --dst stays untextured, so
 it is complete on its own.
 
     blender --background --factory-startup --python prep_fbx.py -- --src IN --dst OUT.fbx \
         --animal NAME --textured-dst DIR/SM.fbx \
-        [--fur '{"materials": [...], "span_m": S, "detail": PNG}']
+        [--fur '[{"materials": [...], "span_m": S, "mean": M, "detail": PNG}]']
 """
 
 import argparse
@@ -43,7 +44,10 @@ parser.add_argument(
     default="",
     help="comma-separated clips to remove the paw scrape from (pipeline.PAW_SCRAPES)",
 )
-parser.add_argument("--fur", help="JSON: fur material names, span_m, detail texture path")
+parser.add_argument(
+    "--fur",
+    help="JSON list: fur material names, span_m (null: the source's UVs), detail texture, its mean",
+)
 parser.add_argument(
     "--textured-dst", required=True, help="the FBX for CARLA's import; its textures go beside it"
 )
@@ -55,7 +59,7 @@ parser.add_argument(
 args = parser.parse_args(argv)
 if not args.skinned and not args.dst:
     parser.error("--dst is required without --skinned")
-fur = json.loads(args.fur) if args.fur else None
+fur = json.loads(args.fur) if args.fur else []
 
 
 def mesh_bbox(obj):
@@ -124,9 +128,10 @@ bpy.ops.object.shade_smooth_by_angle(angle=math.radians(CREASE_DEG), keep_sharp_
 
 # Pick out the fur materials before the renames below. glTF writes Blender's "Material.001" as
 # "Material_001", the form animasim.shading uses.
-fur_mats = [m for m in bpy.data.materials if fur and m.name.replace(".", "_") in fur["materials"]]
-if fur and len(fur_mats) != len(fur["materials"]):
-    raise SystemExit(f"fur materials {fur['materials']} vs {[m.name for m in bpy.data.materials]}")
+fur_mats = {m: f for f in fur for m in bpy.data.materials
+            if m.name.replace(".", "_") in f["materials"]}
+if len(fur_mats) != sum(len(f["materials"]) for f in fur):
+    raise SystemExit(f"fur {fur} vs {[m.name for m in bpy.data.materials]}")
 
 # Rename materials whose source names CARLA's prop importer rejects (substring "light"
 # or "sign", case-insensitive — known to hit the Quaternius hoofed-rig materials). The
@@ -304,7 +309,8 @@ else:
 
 
 def bake_fur():
-    """Box UVs on fur faces, in metres over span_m, and a baked colour texture per material.
+    """Box UVs on fur faces, in metres over span_m, unless they use the source's own; and a baked
+    colour texture per material.
     Each face projects onto the plane of its dominant axis, with u along the body, as
     animasim.shading.box_uvs does in the source's frame."""
     import numpy as np
@@ -316,24 +322,25 @@ def bake_fur():
     width = 1 - length
     planes = {width: (length, 2), 2: (length, width), length: (width, 2)}
     slots = {s.material: i for i, s in enumerate(mesh.material_slots)}
-    fur_slots = {slots[m] for m in fur_mats if m in slots}
+    spans = {slots[m]: f["span_m"] for m, f in fur_mats.items() if m in slots and f["span_m"]}
     for poly in me.polygons:
-        if poly.material_index in fur_slots:
+        if poly.material_index in spans:
+            span = spans[poly.material_index]
             u, v = planes[max(range(3), key=lambda k: abs(poly.normal[k]))]
             for li in poly.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
-                uv.data[li].uv = (co[u] / UNITS / fur["span_m"], co[v] / UNITS / fur["span_m"])
+                uv.data[li].uv = (co[u] / UNITS / span, co[v] / UNITS / span)
 
-    det = bpy.data.images.load(fur["detail"])
-    det.colorspace_settings.name = "Non-Color"
-    w, h = det.size
-    pixels = np.empty(w * h * 4, dtype=np.float32)
-    det.pixels.foreach_get(pixels)
-    detail = pixels.reshape(h, w, 4)[..., :1]
-    for m in fur_mats:
+    for m, f in fur_mats.items():
+        det = bpy.data.images.load(f["detail"], check_existing=True)
+        det.colorspace_settings.name = "Non-Color"
+        w, h = det.size
+        pixels = np.empty(w * h * 4, dtype=np.float32)
+        det.pixels.foreach_get(pixels)
+        detail = pixels.reshape(h, w, 4)[..., :1]
         bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         base = np.array(bsdf.inputs["Base Color"].default_value[:3], dtype=np.float32)
-        lin = np.minimum(base * 2 * detail, 1)
+        lin = np.minimum(base / f["mean"] * detail, 1)
         rgb = np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * lin ** (1 / 2.4) - 0.055)
         img = bpy.data.images.new(f"T_{stem}_{m.name}", w, h)  # a byte image keeps values as set
         img.pixels.foreach_set(np.dstack([rgb, np.ones((h, w, 1), np.float32)]).ravel())

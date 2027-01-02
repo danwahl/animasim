@@ -1,0 +1,39 @@
+{
+  "animal": "chicken",
+  "source": {
+    "title": "Chicken",
+    "author": "AnimaSim",
+    "url": "https://github.com/danwahl/animasim",
+    "licence": "MIT",
+    "retrieved": "2026-12-31"
+  },
+  "source_stem": "Chicken",
+  "rig": "chicken",
+  "skeleton": "ChickenArmature",
+  "clip_count": 12,
+  "up_axis": "Y",
+  "source_bbox_units": {
+    "min": [
+      -0.098175,
+      -0.0,
+      -0.208889
+    ],
+    "max": [
+      0.098175,
+      0.416387,
+      0.194556
+    ],
+    "size": [
+      0.19635,
+      0.416387,
+      0.403445
+    ]
+  },
+  "real_height_m": 0.416,
+  "scale_to_meters": 0.9990705761707257,
+  "bbox_m": [
+    0.2,
+    0.4,
+    0.416
+  ]
+}

@@ -25,17 +25,17 @@ if ! command -v "$BLENDER" >/dev/null 2>&1; then
 fi
 
 # Read the animal registry once:
-# "<name>\t<source_stem>\t<real_height_m>\t<source_path>\t<fur JSON, or {}>\t<paw-scrape clips>".
+# "<name>\t<source_stem>\t<real_height_m>\t<source_path>\t<fur JSON list>\t<paw-scrape clips>".
 REGISTRY=$(uv run --directory "$REPO" python -c "
 import json
 from animasim.config import REGISTRY, vendored_path
 from animasim.pipeline import PAW_SCRAPES
-from animasim.shading import TEXTURES, TEXTURES_DIR, Fur
+from animasim.shading import TEXTURE_MEAN, TEXTURES_DIR, Fur, looks
 for a in REGISTRY.values():
     kind = 'fbx' if 'fbx' in a.source.formats else a.source.animated
-    f = TEXTURES.get(a.name)
-    fur = {'materials': list(f.materials), 'span_m': f.span_m,
-           'detail': str(TEXTURES_DIR / f.texture)} if isinstance(f, Fur) else {}
+    fur = [{'materials': list(f.materials), 'span_m': f.span_m, 'mean': TEXTURE_MEAN[f.texture],
+            'detail': str(TEXTURES_DIR / f.texture)}
+           for f in dict.fromkeys(looks(a.name).values()) if isinstance(f, Fur)]
     print(f'{a.name}\t{a.source_stem}\t{a.real_height_m}\t{vendored_path(a, kind)}\t{json.dumps(fur)}\t{\",\".join(PAW_SCRAPES.get(a.name, ()))}')
 ")
 
@@ -64,7 +64,7 @@ for animal in "${SELECTED[@]}"; do
     fi
     fbx="$REPO/assets/generated/fbx/$animal.fbx"
     fur_args=()
-    if [ "$fur" != "{}" ]; then
+    if [ "$fur" != "[]" ]; then
         fur_args=(--fur "$fur")
     fi
     mkdir -p "$PKG/Props/$stem"

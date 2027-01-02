@@ -1,4 +1,4 @@
-"""Render all 12 AnimaSim animals on a ground plane in a 4x3 grid, as MuJoCo's menagerie.py.
+"""Render the animals of MuJoCo's menagerie.py on a ground plane, in the same 4x3 grid.
 
 uv run --with sapien --with pillow python platforms/sapien/menagerie.py
 """
@@ -12,7 +12,7 @@ COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
     (+2.0, ("horse", "cow", "stag", "deer")),
     (-0.5, ("donkey", "alpaca", "wolf", "husky")),
-    (-2.0, ("shibainu", "fox", "rat", "spider")),  # the smallest nearest the camera
+    (-2.0, ("shibainu", "fox", "chicken", "rat")),  # the smallest nearest the camera
 )
 LOOKAT, DISTANCE, AZIMUTH, ELEVATION = np.array([0.8, -0.8, 0.7]), 5.5, 135.0, -25.0
 

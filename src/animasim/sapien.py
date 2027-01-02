@@ -34,7 +34,7 @@ from .clips import Clips
 
 
 def _texture(grey: np.ndarray, rgba: str):
-    """The greyscale fur texture (mean 0.5) times a material's colour (twice the coat's)."""
+    """The greyscale fur texture times a material's colour (the coat's over the texture's mean)."""
     import sapien
 
     tint = np.array(rgba.split(), np.float32)[:3]
@@ -75,10 +75,10 @@ class _Textures:
 
 
 def fur(entity, animal: str, size: int | None = 1024) -> None:
-    """Give a loaded URDF animal's furred materials their fur: the MJCF material's colour (twice
-    the coat's) times the greyscale fur texture (mean 0.5), as MuJoCo draws it, one tinted copy
-    per material. ``size`` is its side in pixels; ``None`` keeps the texture's own, 4096, at
-    about 85 MB of GPU memory per material, against 5 MB at 1024."""
+    """Give a loaded URDF animal's furred materials their fur: the MJCF material's colour (the
+    coat's over the texture's mean) times the greyscale fur texture, as MuJoCo draws it, one
+    tinted copy per material. ``size`` is its side in pixels; ``None`` keeps the texture's own, up
+    to 4096, at about 85 MB of GPU memory per material, against 5 MB at 1024."""
     import sapien
 
     mjcf = get_mjcf(animal)

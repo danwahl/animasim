@@ -1,4 +1,4 @@
-"""Render all 12 AnimaSim animals on a ground plane in a 4x3 grid.
+"""Render every AnimaSim animal but the spider, too small to show, on a ground plane in a 4x3 grid.
 
     uv run python platforms/mujoco/menagerie.py
 
@@ -28,7 +28,7 @@ COLUMNS_X = (-1.5, -0.5, +0.5, +1.5)
 ROWS = (
     {"y": +2.0, "animals": ("horse", "cow", "stag", "deer")},
     {"y": -0.5, "animals": ("donkey", "alpaca", "wolf", "husky")},
-    {"y": -2.0, "animals": ("shibainu", "fox", "rat", "spider")},  # the smallest nearest the camera
+    {"y": -2.0, "animals": ("shibainu", "fox", "chicken", "rat")},  # smallest nearest the camera
 )
 
 

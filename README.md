@@ -63,7 +63,7 @@ Each platform's README has the commands to reproduce its clip.
 
 ## Animation fidelity
 
-The ten Ultimate Animated Animals share one skeleton and the rat and spider each have their own; every animal carries 5 to 13 animation clips (Idle, Walk, Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
+The ten Ultimate Animated Animals share one skeleton and the rat, spider and chicken each have their own; every animal carries 5 to 13 animation clips (Idle, Walk, Gallop, Eating, …). Clips are preserved where the target supports skeletal animation:
 
 | Target | Skinned animation | Clips |
 |--------|-------------------|-------|
@@ -72,9 +72,9 @@ The ten Ultimate Animated Animals share one skeleton and the rat and spider each
 | esmini (`.osgb`) | no (static scene-graph model) | n/a |
 | MuJoCo (MJCF) | yes (`<skin>` on a mocap body per bone) | **all** — `get_mjcf(name, skinned=True)`, played by `animasim.mujoco.Animation` |
 | SAPIEN | yes (the MJCF's skins, skinned into GPU vertex buffers) | **all** — played by `animasim.sapien.Animation` |
-| CARLA (`.fbx`) | walkers yes, props no | walkers: Idle, Walk, Gallop (Run for the rat) and Death |
+| CARLA (`.fbx`) | walkers yes, props no | walkers: Idle, Walk, Gallop (Run for the rat and chicken) and Death |
 
-Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur scaled to each species' hair length ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).
+Every format is smooth-shaded, with edges sharper than 80° (hooves, horns, antlers) kept crisp, and every format but the glTF is textured with fur or feathers scaled to the species ([docs/fur.md](docs/fur.md)). The USD also carries the untextured and the source's faceted looks as [variants](platforms/isaacsim/README.md#shading).
 
 ## Colliders, gaits and injury
 
@@ -95,10 +95,10 @@ records = scorer.step(dt, contacts, before, after, others_before, others_after)
 ```
 
 - **Hulls** (`hulls.load`): each clip's trunk hull, over the whole clip and in its last frame, plus a hull per trunk bone with its pose per frame, for a body of several rigid parts. Every hull has at most 64 vertices, Isaac's limit, so every simulator collides with the same shape.
-- **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period. `gaits.at` picks the clip for any other speed: the one whose strides per second come nearer a real animal's of that mass ([Heglund & Taylor 1988](https://doi.org/10.1242/jeb.138.1.301)), starting at least 10% below the clip's own speed, and played at the rate that keeps the feet planted. A deer walks up to 3.2 m/s and gallops from there. The assets have no trot, so a fast walk stands in for it and large animals gallop sooner than real ones (a horse from 3.0 m/s).
-- **Injury** (`injury.Scorer`): judges each physics step from the contact impulses on the animal and the body velocities. An impact injures at `impact_j` of contact work, a crush at `clamp_n` held over `clamp_s`. The thresholds are the rat's, scaled to each animal's mass. `injury.crush` and `Thresholds` are there to call directly, for another mass or other limits.
+- **Gaits:** each Walk, Run and Gallop clip's body speed, from the feet's backward speed while planted, and each clip's loop period. `gaits.at` picks the clip for any other speed: the one whose strides per second come nearer a real animal's of that mass ([Heglund & Taylor 1988](https://doi.org/10.1242/jeb.138.1.301); for the chicken, [a hen's](docs/animals.md)), starting at least 10% below the clip's own speed, and played at the rate that keeps the feet planted. A deer walks up to 3.2 m/s and gallops from there. The assets have no trot, so a fast walk stands in for it and large animals gallop sooner than real ones (a horse from 3.0 m/s).
+- **Injury** (`injury.Scorer`): judges each physics step from the contact impulses on the animal and the body velocities. An impact injures at `impact_j` of contact work, a crush at `clamp_n` held over `clamp_s`. The thresholds are the rat's, scaled to each animal's mass, except the chicken's impact threshold, which is [measured on hens](docs/animals.md). `injury.crush` and `Thresholds` are there to call directly, for another mass or other limits.
 
-[docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for all 12 animals in MuJoCo, Isaac Sim and SAPIEN (both PhysX), with adapters in `platforms/mujoco/calibrate.py`, `platforms/isaacsim/calibrate.py` and `platforms/sapien/calibrate.py`.
+[docs/calibration.md](docs/calibration.md) checks the scorer against drop, press and pin cases for every animal in MuJoCo, Isaac Sim and SAPIEN (both PhysX), with adapters in `platforms/mujoco/calibrate.py`, `platforms/isaacsim/calibrate.py` and `platforms/sapien/calibrate.py`.
 
 ## How it fits together
 
@@ -114,6 +114,8 @@ docker/             pipeline (osgconv) and esmini images
 
 Add an entry to the registry in [`src/animasim/config.py`](src/animasim/config.py) (name, source pack, source file, rig, height, bbox) and run `uv run animasim convert <animal>`, pointing `ANIMASIM_SOURCE_PACK` at the original pack (or passing `--source`); `convert` vendors the source files on the way. The esmini catalog, the CARLA prop list and Isaac's `BODY_LENGTH_M` are kept by hand and need the new animal added too. Animals already in the registry ship with their source files vendored, so converting them needs no pack.
 
+The chicken is built by script: `scripts/animals/build_chicken.py` makes the hen, her skeleton and her clips, following the measurements in [docs/animals.md](docs/animals.md).
+
 ## License & assets
 
-Project code: MIT (see [`LICENSE`](LICENSE)). The bundled animal models are by Quaternius, released under CC0 (public domain): ten from the "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), and the [rat](https://poly.pizza/m/iltq5bVNaV) and [spider](https://poly.pizza/m/yRYJiAJyiM) from Poly Pizza. They are vendored and redistributed here under those terms. The fur and fleece textures in `assets/generated/textures/` are derived from TextureCan's ["Fur Texture of Animals"](https://www.texturecan.com/details/266/) (Fabrics 0037) and ["Stylized Fur and Hair Texture"](https://www.texturecan.com/details/219/) (Fabric 0034), released under CC0.
+Project code: MIT (see [`LICENSE`](LICENSE)). Twelve of the bundled animal models are by Quaternius, released under CC0 (public domain): ten from the "Ultimate Animated Animals" [pack](https://quaternius.com/packs/ultimateanimatedanimals.html), and the [rat](https://poly.pizza/m/iltq5bVNaV) and [spider](https://poly.pizza/m/yRYJiAJyiM) from Poly Pizza. They are vendored and redistributed here under those terms. The chicken is original to this project and, like the code, MIT; its leg-scale texture is too, and its feather texture is derived from 3D Textures' ["Stylized Feathers 002"](https://3dtextures.me/2024/09/03/stylized-feathers-002/), released under CC0. The fur and fleece textures in `assets/generated/textures/` are derived from TextureCan's ["Fur Texture of Animals"](https://www.texturecan.com/details/266/) (Fabrics 0037) and ["Stylized Fur and Hair Texture"](https://www.texturecan.com/details/219/) (Fabric 0034), released under CC0.

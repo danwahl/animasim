@@ -133,10 +133,12 @@ class Skin:
         else:  # column-major
             ibm = _accessor(g, skin.inverseBindMatrices).reshape(-1, 4, 4)
             self.inverse_bind = ibm.transpose(0, 2, 1)
-        positions, joints, weights, faces, materials, base = [], [], [], [], [], 0
+        positions, uvs, joints, weights, faces, materials, base = [], [], [], [], [], [], 0
         for prim in (p for n in nodes for p in g.meshes[n.mesh].primitives):
             a = prim.attributes
             positions.append(_accessor(g, a.POSITION))
+            uvs.append(np.zeros((len(positions[-1]), 2)) if a.TEXCOORD_0 is None
+                       else _accessor(g, a.TEXCOORD_0) * (1, -1) + (0, 1))
             faces.append(_accessor(g, prim.indices).reshape(-1, 3) + base)
             materials += [g.materials[prim.material].name] * len(faces[-1])
             base += len(positions[-1])
@@ -149,6 +151,7 @@ class Skin:
         joints = [np.pad(j, ((0, 0), (0, width - j.shape[1]))) for j in joints]
         weights = [np.pad(w, ((0, 0), (0, width - w.shape[1]))) for w in weights]
         self.positions, self.faces = np.vstack(positions), np.vstack(faces)
+        self.uv = np.vstack(uvs)  # v up, as in an OBJ; 0 where the glb has none
         self.materials = np.array(materials)  # each face's glTF material
         self.vertex_joints, w = np.vstack(joints), np.vstack(weights)
         self.weights = w / w.sum(axis=1, keepdims=True)

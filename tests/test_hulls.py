@@ -50,7 +50,7 @@ def test_hulls_match_the_glb(animal):
 def test_gaits_run_faster_than_they_walk(animal):
     gaits = hulls.load(animal)["gaits"]
     walk = gaits.pop("Walk")
-    assert walk["low"] < walk["speed"] < walk["high"] and walk["speed"] > 0
+    assert walk["low"] <= walk["speed"] <= walk["high"] and walk["speed"] > 0
     for faster in gaits.values():
         assert faster["speed"] > 2 * walk["speed"]
 

@@ -5,7 +5,7 @@ Animals as CARLA **static props** (`static.prop.<animal>`, e.g. `static.prop.dee
 | CARLA | Engine | Package | Install |
 |-------|--------|---------|---------|
 | **1.0** | UE 5.8 | content pack `AnimaSim-<version>-carla-1.0-Linux.tar.gz` | `Tools/carla_pack.py install --server` |
-| **0.9.16** | UE 4.26 | standalone package `animasim-carla-0.4.1.tar.gz` | `ImportAssets.sh` |
+| **0.9.16** | UE 4.26 | standalone package `animasim-carla-0.4.1.tar.gz` (without the chicken) | `ImportAssets.sh` |
 
 ## Files
 
@@ -40,7 +40,7 @@ Each animal is also a walker, driven like a pedestrian: `WalkerControl(direction
 python platforms/carla/cross_road.py --animal deer --x -47.8 --y 20.4 --gait run --trigger 30
 ```
 
-A walker's animation blueprint plays Idle, Walk or Gallop (Run for the rat; the spider only walks) by ground speed, changing gait where `animasim.gaits` does over 0.2 s, and advances each gait at speed / its gait speed, as in Isaac Sim, so planted feet stay put. Collision is CARLA's pedestrian setup: an upright capsule spanning half the body's length, and `sensor.other.collision` reports a car's hit. The hit kills the animal as it does a pedestrian, by the world setting `deterministic_ragdolls`: true, the default and what the leaderboard and ScenarioRunner set, plays the animal's Death clip, so it falls the same way every run; false makes it a ragdoll, thrown at the car's speed. Either way CARLA removes the body 10 s later. CARLA's deterministic death is a human animation, which an animal skeleton cannot play, so each walker checks every frame whether it has died and plays its own Death clip instead. The ragdoll's bodies are the editor's generated physics asset; the rat's is one rigid box, as a lone capsule rolls on without stopping. Semantic segmentation labels walkers `Pedestrian`; CARLA has no animal class.
+A walker's animation blueprint plays Idle, Walk or Gallop (Run for the rat and chicken; the spider only walks) by ground speed, changing gait where `animasim.gaits` does over 0.2 s, and advances each gait at speed / its gait speed, as in Isaac Sim, so planted feet stay put. Collision is CARLA's pedestrian setup: an upright capsule spanning half the body's length, and `sensor.other.collision` reports a car's hit. The hit kills the animal as it does a pedestrian, by the world setting `deterministic_ragdolls`: true, the default and what the leaderboard and ScenarioRunner set, plays the animal's Death clip, so it falls the same way every run; false makes it a ragdoll, thrown at the car's speed. Either way CARLA removes the body 10 s later. CARLA's deterministic death is a human animation, which an animal skeleton cannot play, so each walker checks every frame whether it has died and plays its own Death clip instead. The ragdoll's bodies are the editor's generated physics asset; the rat's is one rigid box, as a lone capsule rolls on without stopping. Semantic segmentation labels walkers `Pedestrian`; CARLA has no animal class.
 
 ### Build the pack
 
@@ -99,7 +99,9 @@ With the Docker cooker (`Util/Docker` in the CARLA repo), point it at the assemb
 (Native equivalent on a source build: copy the tree into `carla/Import/`, then `make import && make package ARGS="--packages=AnimaSim"`.) Either produces `AnimaSim*.tar.gz` (~240 MB). It ships as a **GitHub Release asset** under the standardized name, so consumers skip Phases 0–2:
 
 ```bash
-cp /path/to/dist/AnimaSim*.tar.gz animasim-carla-0.4.1.tar.gz
+gunzip -c /path/to/dist/AnimaSim_<commit>.tar.gz > AnimaSim.tar
+tar -rf AnimaSim.tar --transform 's,^,CarlaUE4/Content/AnimaSim/,' LICENSE   # from the repo's root
+gzip -c AnimaSim.tar > animasim-carla-0.4.1.tar.gz
 gh release upload v0.4.1 animasim-carla-0.4.1.tar.gz
 ```
 

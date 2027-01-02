@@ -25,7 +25,7 @@ def test_the_change_of_gait_is_even(animal):
     # At the change, the slower gait's strides are as much too quick as the faster's too slow,
     # unless that is too near the faster's own speed.
     loops, r = hulls.load(animal)["loops"], gaits.ranges(animal)
-    natural = gaits.stride_rate(animal.mass_kg)
+    natural = gaits.natural_rate(animal)
     for (slow, (_, v0)), (fast, (change, v1)) in zip(r.items(), list(r.items())[1:], strict=False):
         quick, lazy = change / v0 / loops[slow], change / v1 / loops[fast]
         capped = change == pytest.approx(gaits.MARGIN * v1)
@@ -40,3 +40,9 @@ def test_at_rest_it_idles_and_a_deer_walks_across_a_road():
     assert gaits.at("deer", 2.0) == ("Walk", pytest.approx(2.34, abs=0.05))
     assert gaits.at("deer", 6.0)[0] == "Gallop"
     assert gaits.ranges("deer")["Gallop"][0] == pytest.approx(3.17, abs=0.02)  # the README's 3.2
+
+
+def test_a_hen_breaks_into_a_run_as_birds_do():
+    change, hip = gaits.ranges("chicken")["Run"][0], 0.222  # m
+    assert change == pytest.approx(0.98, abs=0.01)  # docs/animals.md's
+    assert 0.4 < change**2 / (9.81 * hip) < 0.6  # its Froude number (Hancock et al. 2007)

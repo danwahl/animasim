@@ -1,8 +1,8 @@
 # AnimaSim — guidance for Claude
 
 AnimaSim ports open animal assets by Quaternius (ten quadrupeds from "Ultimate Animated
-Animals", plus a rat and a spider from Poly Pizza) into robotics/AV simulators that ship
-almost no animal assets: **MuJoCo**, **esmini**, **Isaac Sim**, and **CARLA**. Pilot
+Animals", plus a rat and a spider from Poly Pizza) and its own chicken into robotics/AV simulators
+that ship almost no animal assets: **MuJoCo**, **esmini**, **Isaac Sim**, and **CARLA**. Pilot
 animal: **Deer**.
 
 ## Conventions (important)
@@ -49,6 +49,8 @@ platforms/<name>/  per-platform assets + example scene + run.sh + README; mujoco
                    isaacsim/ also hold calibrate.py, the injury adapter and its cases;
                    sapien/ holds run.py, menagerie.py and calibrate.py
 docker/            pipeline.Dockerfile (osgconv), esmini.Dockerfile
+scripts/animals/   Blender scripts that build the chicken and its clips
+                   (docs/animals.md); scripts/feathers.py and scripts/scales.py make its textures
 tests/             pytest (cheap; runs in CI)
 .github/workflows/ ci.yml, commitlint.yml, sim-integration.yml (gated)
 ```
@@ -116,20 +118,20 @@ uv run --with sapien python platforms/sapien/calibrate.py     # the same in SAPI
 
 ## Status & next steps
 
-**Verified:** All 12 animals import cleanly across esmini/MuJoCo/Isaac/CARLA: glTF clip
+**Verified:** All 13 animals import cleanly across esmini/MuJoCo/SAPIEN/Isaac/CARLA 1.0: glTF clip
 counts and USD SkelAnimation counts preserved by the validators. Runtime renders verified
 for Deer specifically: MuJoCo (loads, steps, renders), esmini (headless run exits 0,
 deer.osgb loads via the AnimalCatalog), Isaac Sim on GPU (`run.sh convert`→13
 SkelAnimation prims; `spawn` renders an upright real-world deer; `pilot` plays the Walk
 clip while driving the deer along a path — both headless screenshots), CARLA on GPU
-(cooked `AnimaSim.tar.gz` drops into the public `carlasim/carla:0.9.16` image, all 12
-`static.prop.<animal>` spawn and render). Pipeline, validators/tests, CI green.
+(cooked `AnimaSim.tar.gz` drops into the public `carlasim/carla:0.9.16` image, where
+all 13 spawn and render as `static.prop.<animal>`). Pipeline, validators/tests, CI green.
 
 **Open / next:**
 1. **Shared quadruped skeleton + animation library** in USD (one skeleton + clip library
    reused across all animals, mirroring Isaac's human-character pattern) — currently each
    animal converts to a self-contained UsdSkel.
-2. **Example scenes for non-Deer animals** (all 12 are imported, discoverable via each
+2. **Example scenes for non-Deer animals** (all 13 are imported, discoverable via each
    platform's idiomatic mechanism and shown in the menageries; only Deer has runnable
    example scenes).
 3. **CARLA animation tiers** — current static prop is Tier 1; Tier 2 (`walker.pedestrian.*`

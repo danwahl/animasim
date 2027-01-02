@@ -17,7 +17,8 @@ prim, defaulting to textured:
 Welding moves no corner and changes no skin weight, so every variant deforms identically
 (validators.usd.validate_usd_shading checks this). Fur UVs are box-projected from the skinned
 pose in metres, where the body runs along +Z, so strands run head to tail. The tile's size is
-the hair length over the fraction of a tile one strand of the texture spans (docs/fur.md).
+the hair length over the fraction of a tile one strand of the texture spans (docs/fur.md). The
+chicken's source has UVs of its own, which run along each part of its body.
 
 Run after the Isaac import: ``animasim shade <animal>`` (``run.sh convert`` does this).
 """
@@ -34,11 +35,15 @@ from . import config
 CREASE_DEG = 80.0  # low-poly limbs are ~6-sided (60 degrees between faces); hoof soles are 90
 ROUGHNESS = 0.9
 SHEEN = 0.5
-# Fraction of a texture tile one hair (or fleece lock) spans; see docs/fur.md.
+# Fraction of a texture tile one hair spans, or fleece lock; see docs/fur.md.
 STRAND_FRACTION = {"mean": 0.25, "longest": 0.39, "staple": 0.05}
-# Exemplar tiles per side of each detail texture (scripts/tile_blend.py), so one UV unit spans
+# Tiles per side of the fur and fleece textures (scripts/tile_blend.py), so one UV unit spans
 # this many tiles.
 TEXTURE_TILES = 4
+# The mean of each detail texture. A material's colour is multiplied by the texture over its mean,
+# so it keeps its colour on average; engines cap colour / mean at 1, so pale coats need a light one.
+TEXTURE_MEAN = {"fur_detail.png": 0.5, "fleece_detail.png": 0.5,
+                "feather_detail.png": 0.8, "scale_detail.png": 0.8}
 VARIANTS = ("flat", "smooth", "textured")
 MATERIALS_DIR = config.GENERATED_DIR / "usd" / "materials"
 TEXTURES_DIR = config.GENERATED_DIR / "textures"  # shared by every platform's textured assets
@@ -46,15 +51,20 @@ TEXTURES_DIR = config.GENERATED_DIR / "textures"  # shared by every platform's t
 
 @dataclass(frozen=True)
 class Fur:
+    """A detail texture over materials: box-projected at the hair's scale, or, without a hair
+    length, on the source's own UVs."""
+
     materials: tuple[str, ...]
-    hair_mm: float
-    kind: str  # the STRAND_FRACTION key: the statistic the hair length source reports
+    hair_mm: float | None = None
+    kind: str | None = None  # the STRAND_FRACTION key: the statistic the hair length source reports
     texture: str = "fur_detail.png"
 
     @property
-    def span_m(self) -> float:
+    def span_m(self) -> float | None:
         """Metres one UV unit covers: TEXTURE_TILES exemplar tiles, each the hair length over the
-        fraction of a tile one strand spans."""
+        fraction of a tile one strand spans. None for the source's own UVs."""
+        if self.hair_mm is None:
+            return None
         return TEXTURE_TILES * self.hair_mm / 1000 / STRAND_FRACTION[self.kind]
 
 
@@ -65,7 +75,7 @@ class Gloss:
 
 
 # Summer coats; sources in docs/fur.md.
-TEXTURES: dict[str, Fur | Gloss] = {
+TEXTURES: dict[str, Fur | Gloss | tuple[Fur, ...]] = {
     "rat": Fur(("Grey",), 25, "longest"),
     "fox": Fur(("Main", "Main_Light", "Grey"), 60, "longest"),
     "wolf": Fur(("Main", "Main_Light"), 56, "longest"),
@@ -77,8 +87,18 @@ TEXTURES: dict[str, Fur | Gloss] = {
     "donkey": Fur(("Main", "Main_Light", "Main_Dark", "Hair"), 19, "mean"),
     "cow": Fur(("Main", "Main_Light"), 20, "longest"),
     "alpaca": Fur(("Main", "Main_Light", "Main_Dark"), 70, "staple", "fleece_detail.png"),
+    "chicken": (Fur(("Feathers",), texture="feather_detail.png"),
+                Fur(("Skin",), texture="scale_detail.png")),
     "spider": Gloss(("Material", "Material_001"), 0.25),  # a black widow's shiny abdomen
 }
+
+
+def looks(name: str) -> dict[str, Fur | Gloss]:
+    """Each textured or glossy material of the animal, by its glTF name with dots as
+    underscores, and its look."""
+    entry = TEXTURES.get(name, ())
+    return {m: look for look in (entry if isinstance(entry, tuple) else (entry,))
+            for m in look.materials}
 
 
 def skinned_points(stage) -> dict:
@@ -203,8 +223,25 @@ def _set_fur(stage, fur: Fur, props_dir: Path) -> None:
         detail = shader.CreateInput("detail_texture", Sdf.ValueTypeNames.Asset)
         detail.Set(Sdf.AssetPath(texture))
         detail.GetAttr().SetColorSpace("raw")
+        shader.CreateInput("detail_mean", Sdf.ValueTypeNames.Float).Set(TEXTURE_MEAN[fur.texture])
         shader.CreateInput("retro_weight", Sdf.ValueTypeNames.Float).Set(SHEEN)
         shader.CreateInput("retro_color", Sdf.ValueTypeNames.Color3f).Set(base)  # coat's own colour
+
+
+def _keep_uvs(mesh) -> None:
+    """Name the source's UVs "st", the set the fur MDL reads."""
+    from pxr import Sdf, UsdGeom
+
+    api = UsdGeom.PrimvarsAPI(mesh)
+    if api.HasPrimvar("st"):
+        return
+    found = [pv for pv in api.GetPrimvars()
+             if pv.GetTypeName() in (Sdf.ValueTypeNames.TexCoord2fArray,
+                                     Sdf.ValueTypeNames.Float2Array)]
+    if not found:
+        raise RuntimeError(f"{mesh.GetPath()}: the import dropped the source's UVs")
+    st = api.CreatePrimvar("st", Sdf.ValueTypeNames.TexCoord2fArray, found[0].GetInterpolation())
+    st.Set(found[0].ComputeFlattened())
 
 
 def props_path(animal: config.Animal, variant: str) -> Path:
@@ -217,20 +254,27 @@ def _write_variant(animal: config.Animal, variant: str) -> None:
 
     stage = Usd.Stage.Open(Usd.Stage.Open(str(props_path(animal, "flat"))).Flatten())
     posed = skinned_points(stage)
-    texture = TEXTURES.get(animal.name) if variant == "textured" else None
+    textures = set(looks(animal.name).values()) if variant == "textured" else set()
+    furs = [t for t in textures if isinstance(t, Fur)]
     for mesh in [UsdGeom.Mesh(p) for p in stage.Traverse() if p.IsA(UsdGeom.Mesh)]:
         welded = smooth_mesh(mesh, posed.get(mesh.GetPath()))
-        if isinstance(texture, Fur) and welded is not None:
+        if not furs or welded is None:
+            continue
+        (span_m,) = {f.span_m for f in furs}  # an animal's furs share their UVs
+        if span_m is None:
+            _keep_uvs(mesh)
+        else:
             tris = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
             st = UsdGeom.PrimvarsAPI(mesh).CreatePrimvar(
                 "st", Sdf.ValueTypeNames.TexCoord2fArray, UsdGeom.Tokens.faceVarying)
-            uv = box_uvs(welded, tris, texture.span_m)
+            uv = box_uvs(welded, tris, span_m)
             st.Set(Vt.Vec2fArray.FromNumpy(uv.astype(np.float32)))
     _set_finish(stage, ROUGHNESS)
-    if isinstance(texture, Fur):
-        _set_fur(stage, texture, props_path(animal, variant).parent)
-    elif isinstance(texture, Gloss):
-        _set_finish(stage, texture.roughness, texture.materials)
+    for texture in textures:
+        if isinstance(texture, Fur):
+            _set_fur(stage, texture, props_path(animal, variant).parent)
+        else:
+            _set_finish(stage, texture.roughness, texture.materials)
     stage.GetRootLayer().documentation = ""  # Flatten records the absolute source path
     stage.GetRootLayer().Export(str(props_path(animal, variant)))
 
